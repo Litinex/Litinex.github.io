@@ -2,6 +2,25 @@
 (() => {
   window.__BLOG_POSTS__ = [
     {
+      "id": "week20-rnn-scratch-concise-perplexity",
+      "href": "posts/week20-rnn-scratch-concise-perplexity.html",
+      "title": "第二十周学习复盘：RNN从零实现、隐状态与困惑度",
+      "date": "2026-12-01",
+      "updated": "2026-12-01",
+      "category": "学习札记",
+      "excerpt": "学习第8章8.4—8.6，核对手写RNN与nn.RNN的输出和梯度，记录字符级训练、隐状态截断、梯度裁剪及验证困惑度。",
+      "tags": [
+        "Python",
+        "PyTorch",
+        "深度学习",
+        "RNN",
+        "语言模型",
+        "周报"
+      ],
+      "words": 3465,
+      "readTime": 10
+    },
+    {
       "id": "week19-sequence-text-language-model-data",
       "href": "posts/week19-sequence-text-language-model-data.html",
       "title": "第十九周学习复盘：序列模型、文本预处理与采样",

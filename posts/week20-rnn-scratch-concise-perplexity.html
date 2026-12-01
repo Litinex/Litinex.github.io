@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+  <title>第二十周学习复盘：RNN从零实现、隐状态与困惑度 | 风迁夏回</title>
+  <meta name="description" content="学习第8章8.4—8.6，核对手写RNN与nn.RNN的输出和梯度，记录字符级训练、隐状态截断、梯度裁剪及验证困惑度。">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#11161f">
+  <link rel="canonical" href="https://yezizhuang.top/posts/week20-rnn-scratch-concise-perplexity.html">
+  <meta property="og:title" content="第二十周学习复盘：RNN从零实现、隐状态与困惑度 | 风迁夏回">
+  <meta property="og:description" content="学习第8章8.4—8.6，核对手写RNN与nn.RNN的输出和梯度，记录字符级训练、隐状态截断、梯度裁剪及验证困惑度。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://yezizhuang.top/posts/week20-rnn-scratch-concise-perplexity.html">
+  <meta property="og:image" content="https://yezizhuang.top/assets/pytorch-week20-rnn-perplexity.png">
+  <meta property="og:site_name" content="风迁夏回">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <!-- font-assets -->
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-341b1aa06d5df671.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=f6b429a3">
+  <link rel="stylesheet" href="../assets/fonts/page-week20-rnn-scratch-concise-perplexity.css?v=b8324f5f">
+  <!-- /font-assets -->
+  <!-- partial:article-assets -->
+  <link rel="stylesheet" href="../styles.css?v=9eaa5d51">
+  <script src="../posts-data.js?v=62f1b796" defer></script>
+  <script src="../related-posts-data.js?v=2757354b" defer></script>
+  <script src="../taxonomy.js?v=e3d35f98" defer></script>
+  <script src="../article-images.js?v=2d5510b7" defer></script>
+  <script src="../article-reader.js?v=0fb906c3" defer></script>
+  <script src="../learning-progress.js?v=3ed53dd0" defer></script>
+  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../code-blocks.js?v=74f8fbb6" defer></script>
+  <script src="../ambient-background.js?v=355ba8ac" defer></script>
+  <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
+  <script src="../music-player.js?v=3bd0e03f" defer></script>
+  <script src="../views.js?v=9ca75c39" defer></script>
+  <script src="../theme-toggle.js?v=925528ec" defer></script>
+  <script src="../page-transitions.js?v=909c2440" defer></script>
+  <script src="../surface-highlights.js?v=46fd80c0" defer></script>
+  <!-- /partial:article-assets -->
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第二十周学习复盘：RNN从零实现、隐状态与困惑度","description":"学习第8章8.4—8.6，核对手写RNN与nn.RNN的输出和梯度，记录字符级训练、隐状态截断、梯度裁剪及验证困惑度。","image":"https://yezizhuang.top/assets/pytorch-week20-rnn-perplexity.png","url":"https://yezizhuang.top/posts/week20-rnn-scratch-concise-perplexity.html","datePublished":"2026-12-01","dateModified":"2026-12-01","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+  </script>
+</head>
+<body class="article-page knn-article-page" data-post-id="week20-rnn-scratch-concise-perplexity">
+  <main class="article-shell">
+    <!-- partial:article-header -->
+    <header class="article-toolbar">
+      <a class="article-site-brand" href="../index.html" aria-label="风迁夏回首页">
+        <span class="article-site-brand-mark" aria-hidden="true"></span>
+        <span class="article-site-brand-copy"><strong>风迁夏回</strong><small>Personal Journal</small></span>
+      </a>
+      <div class="header-actions">
+        <nav class="article-site-nav" aria-label="主导航">
+          <a href="../index.html">主页</a>
+          <a href="../archive.html">归档</a>
+          <a href="../about.html">关于</a>
+        </nav>
+      </div>
+    </header>
+    <!-- /partial:article-header -->
+    <header class="article-header">
+      <p class="meta">2026.12.01 · 学习札记 · 约 10 分钟</p>
+      <h1>第二十周学习复盘：<span class="article-title-topic">RNN从零实现、隐状态与困惑度</span></h1>
+      <p class="article-deck">从隐状态和逐步矩阵运算出发，核对两种RNN实现并记录实际字符级训练。</p>
+    </header>
+
+    <article class="article-body knn-guide">
+      <p class="article-lead">第19周准备了字符词表和序列批次，本周按计划完成《动手学深度学习》第8章8.4—8.6：把词元送进循环隐状态，手写tanh循环，并用PyTorch的nn.RNN核对同一个计算过程，最后完成实际字符级语言模型训练。</p>
+      <p><b>本周完成：</b>8个编号示例及绘图脚本运行成功，9项自动测试通过。两实现使用相同初始参数，各训练100轮；最终验证困惑度为8.4172与8.5024，一元字符基线为16.9121。博客发布日期为2026年12月1日，周报日期按上一份顺延为12月6日。</p>
+      <h2>一、先把语料划分和词表范围固定</h2>
+      <p>沿用教材《时间机器》语料及上周的SHA-1校验、清洗和顺序采样代码。前10000个清洗字符作为训练片段，紧接着4000个字符作为验证片段；零基位置分别为0—9999与10000—13999。词表只用训练字符拟合，验证字符单独编码，本次未知词计数为0。</p>
+      <p>训练词表包含26个英文字母、空格及未知词，共28项。与上周的完整语料描述统计不同，本周实际训练的词表拟合范围限制在训练片段。分区间不传递隐状态；这只是同一本书的后续短片段验证，没有独立测试集，也没有跨语料评估。</p>
+      <h2>二、独热编码和隐状态的形状</h2>
+      <p>输入词元索引的形状是(batch,time)。先转置成(time,batch)，再做独热编码，得到(time,batch,vocab)；单向单层RNN的隐状态形状为(1,batch,hidden)。隐藏维数在本次训练中固定为128。</p>
+      <p>示例用2×3个索引、5个词表项和4个隐藏单元，得到3×2×5的独热输入、3×2×5的logits和1×2×4的隐状态。logits尚未经过softmax，训练直接交给交叉熵函数。标签也要转成相同的时间优先顺序，才能与输出一一对应。</p>
+      <pre data-code-id="week20-target-order"><code class="language-python"># logits: (time, batch, vocab)
+flat_logits = logits.reshape(-1, logits.shape[-1])
+flat_targets = targets.T.reshape(-1)
+loss = F.cross_entropy(flat_logits, flat_targets)</code></pre>
+      <h2>三、手写循环怎样与nn.RNN对齐</h2>
+      <p>每个时间步把当前词元与上一隐状态分别做线性变换，相加后经过tanh，再用线性层预测下一个字符。手写版本用矩阵运算逐步展开，简洁版本把这部分交给nn.RNN。两者均使用单层、单向tanh循环和同一线性输出层，各有23836个参数。</p>
+      <pre data-code-id="week20-scratch-step"><code class="language-python">hidden = torch.tanh(
+    F.linear(tokens, weight_ih, bias_ih)
+    + F.linear(hidden, weight_hh, bias_hh)
+)
+logits = output(hidden)</code></pre>
+      <p>为了逐参数对应PyTorch，手写版本保留输入和循环两项隐藏偏置。教材的手写示例使用合并的一项隐藏偏置，因此本次参数化作了明确调整。两项偏置的和参与同一个循环方程，但训练时分别更新；这不是宣称原封不动复现教材代码。</p>
+      <p>核对使用非零初始隐状态、float64和相同参数，同时比较输出、最终隐状态及六组参数梯度，结果如下：</p>
+      <div class="knn-table-wrap" role="region" aria-label="小批量float64两实现核对" tabindex="0"><table class="knn-table"><thead><tr><th>核对项</th><th>最大绝对差异</th></tr></thead><tbody><tr><td>logits</td><td>1.626e-19</td></tr><tr><td>最终隐状态</td><td>0.000e+00</td></tr><tr><td>六组参数梯度</td><td>2.776e-17</td></tr></tbody></table></div>
+      <p>自动测试还比较整段前向与分块后延续隐状态的前向结果。这里验证的是两种实现对同一个模型的计算一致性，不是比较两类网络谁的建模能力更强。</p>
+      <h2>四、延续状态与截断计算图</h2>
+      <p>顺序采样保持同行跨批次连续，因此同一轮中可以把上一批隐状态传给下一批；每一轮开始时则重新从零状态出发。传递前使用detach保留数值并切断上一批计算图，这让当前批次只沿自己的35个时间步反向传播。</p>
+      <pre data-code-id="week20-state-detach"><code class="language-python">state = model.begin_state(batch_size) if state is None else state.detach()
+logits, state = model(inputs, state)
+loss.backward()
+clip_gradients(model, max_norm=1.0)
+optimizer.step()</code></pre>
+      <p>梯度裁剪使用全部参数梯度的联合L2范数，阈值为1.0。独立例子把梯度[3,4]的范数从5裁到约1；小梯度保持不变，非有限梯度会明确报错。实际训练中，两实现的800个更新批次都未触发裁剪，最大裁剪前范数分别为0.707585与0.748618。因此本次不能据此声称裁剪改善了性能，也不能从中推断长序列不会发生梯度问题。</p>
+      <figure class="knn-figure"><picture><source type="image/webp" srcset="../assets/pytorch-week20-gradient-clipping-800.webp 800w, ../assets/pytorch-week20-gradient-clipping.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)"><img src="../assets/pytorch-week20-gradient-clipping.png" alt="每轮最大裁剪前梯度范数与触发裁剪批次数，阈值为1" width="1920" height="768" loading="lazy" decoding="async"></picture><figcaption>本次所有训练批次的范数均小于1，触发次数为0；裁剪操作本身由独立示例和自动测试验证。</figcaption></figure>
+      <h2>五、困惑度的计数和评估上下文</h2>
+      <p>困惑度等于对“按目标词元加权的平均交叉熵”取指数，交叉熵使用自然对数。均匀五类分布的检查值约为5。评估代码逐块累计损失总和和实际目标数，最后不足35个词元的块也计入，不把每个块的平均数简单平均。</p>
+      <p>训练过程每批更新前的损失来自不同参数状态，所以单独记为在线训练困惑度。训练结束后再从零状态完整读训练片段，评估9999个后继目标；验证也从零状态开始，评估3999个后继目标。两项轮末指标都使用前一个真实字符预测下一个字符，评估期间不更新参数；它们与贪心文本生成时反复回填预测字符的信息条件不同。</p>
+      <p>基线是一元字符分布，只根据训练字符计数并做Laplace平滑，alpha=1，再评估相同3999个验证目标。它没有利用顺序上下文，为这次教学实验提供一个无需循环网络的参照。</p>
+      <h2>六、固定100轮的实际结果</h2>
+      <p>训练前写定seed=42、CPU单线程、确定性算法、隐藏维数128、batch size=32、num_steps=35、SGD学习率1.0。每轮顺序采样seed为42+epoch，每轮8个完整批次、8960个目标，共800次更新。两模型从相同参数开始。</p>
+      <p>验证只在第1、20、40、60、80、100轮记录。报告固定第100轮，没有按验证最低点替换轮次。完整训练片段评估结果与验证结果如下：</p>
+      <div class="knn-table-wrap" role="region" aria-label="固定第100轮结果" tabindex="0"><table class="knn-table"><thead><tr><th>实现</th><th>参数量</th><th>在线训练困惑度</th><th>完整训练困惑度</th><th>验证困惑度</th><th>训练及定期验证秒数</th></tr></thead><tbody><tr><td>scratch</td><td>23,836</td><td>6.7288</td><td>7.0270</td><td>8.4172</td><td>6.37</td></tr><tr><td>concise</td><td>23,836</td><td>6.9290</td><td>7.1028</td><td>8.5024</td><td>3.30</td></tr></tbody></table></div>
+      <p>平滑一元字符基线的验证困惑度为16.9121。两模型在当前验证片段上的困惑度更低。手写与简洁实现的最终指标存在小幅差异；初始小批量float64核对通过，实际float32训练中的舍入差异可以在多次更新中累积，这些最终差异不用于判断哪一种实现更优。</p>
+      <figure class="knn-figure"><picture><source type="image/webp" srcset="../assets/pytorch-week20-rnn-perplexity-800.webp 800w, ../assets/pytorch-week20-rnn-perplexity.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)"><img src="../assets/pytorch-week20-rnn-perplexity.png" alt="两实现在线训练困惑度与固定轮次验证困惑度，含一元字符基线" width="1920" height="768" loading="lazy" decoding="async"></picture><figcaption>左图为在线训练统计，右图为每个验证目标均计入的轮末指标。两条曲线大部分重合。</figcaption></figure>
+      <p>表中耗时覆盖100轮训练及定期验证，不含最终完整训练片段评估、保存恢复和生成。执行顺序固定为手写再nn.RNN，单次CPU计时还受缓存等因素影响，不能当作严格速度基准。</p>
+      <h2>七、保留不完美的生成文本</h2>
+      <p>每个前缀先逐字符预热隐状态，再用argmax贪心生成50个字符。下面保存实际输出，没有修改拼写或手工删去重复片段：</p>
+      <div class="knn-table-wrap" role="region" aria-label="固定前缀贪心生成原始记录" tabindex="0"><table class="knn-table"><thead><tr><th>实现</th><th>前缀</th><th>前缀加50个生成字符</th></tr></thead><tbody><tr><td>scratch</td><td>time traveller</td><td>time traveller the pere the thing the pime that in the the thing</td></tr><tr><td>scratch</td><td>traveller</td><td>traveller an the the thing the pime that in the the thing t</td></tr><tr><td>concise</td><td>time traveller</td><td>time traveller the pere the thing th the the thing th the the th</td></tr><tr><td>concise</td><td>traveller</td><td>traveller an the the thing the pimentin this th the the thi</td></tr></tbody></table></div>
+      <p>已经能看到部分常见字符组合，但重复和拼写错误仍明显。较低困惑度不等于生成自然、连贯的长文本；本次只有10000个训练字符、100轮和128个隐藏单元，不能作为教材500轮、更大隐藏层配置的完整复现。</p>
+      <h2>八、验证结果与下一周安排</h2>
+      <p>8个示例与绘图脚本实际运行成功，9项自动测试覆盖输出、状态、梯度、分块连续性、标签顺序、裁剪、detach、仅训练片段拟合词表、尾块计数、两批真实参数更新与前缀生成。两模型保存恢复后的logits和隐状态均逐位一致，权重中同时保留词表顺序、隐藏维数与轮次。</p>
+      <p>第21周学习第8章8.7与第9章9.1—9.2，继续理解通过时间反向传播、GRU和LSTM，核对各门与记忆单元，再在统一语料划分和训练预算下设计基础RNN、GRU、LSTM小规模对照。</p>
+      <ul><li><a href="https://zh.d2l.ai/chapter_recurrent-neural-networks/rnn.html">8.4 循环神经网络</a></li><li><a href="https://zh.d2l.ai/chapter_recurrent-neural-networks/rnn-scratch.html">8.5 从零实现</a></li><li><a href="https://zh.d2l.ai/chapter_recurrent-neural-networks/rnn-concise.html">8.6 简洁实现</a></li></ul>
+    </article>
+
+    <nav class="article-pagination" aria-label="文章导航">
+      <a class="article-pagination-link article-pagination-link-prev" href="week19-sequence-text-language-model-data.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：序列模型、文本预处理与采样</span></a>
+      <span class="article-pagination-link article-pagination-link-next is-disabled" aria-disabled="true"><span class="article-pagination-link-text">已经是最新一篇</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+    </nav>
+  </main>
+</body>
+</html>
