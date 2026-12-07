@@ -2,6 +2,27 @@
 (() => {
   window.__BLOG_POSTS__ = [
     {
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
+      "href": "posts/week21-bptt-rnn-gru-lstm-comparison.html",
+      "title": "第二十一周学习复盘：BPTT、GRU与LSTM对照",
+      "date": "2026-12-07",
+      "updated": "2026-12-07",
+      "category": "学习札记",
+      "excerpt": "学习8.7与9.1—9.2，展开BPTT和门控方程，记录RNN、GRU、LSTM固定100轮的字符级训练、状态核对与验证困惑度。",
+      "tags": [
+        "Python",
+        "PyTorch",
+        "深度学习",
+        "RNN",
+        "GRU",
+        "LSTM",
+        "语言模型",
+        "周报"
+      ],
+      "words": 4010,
+      "readTime": 12
+    },
+    {
       "id": "week20-rnn-scratch-concise-perplexity",
       "href": "posts/week20-rnn-scratch-concise-perplexity.html",
       "title": "第二十周学习复盘：RNN从零实现、隐状态与困惑度",

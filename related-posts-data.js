@@ -1,7 +1,11 @@
 /* eslint-disable */
 (() => {
   window.__BLOG_RELATED_POSTS__ = {
-  "week20-rnn-scratch-concise-perplexity": [
+  "week21-bptt-rnn-gru-lstm-comparison": [
+    {
+      "id": "week20-rnn-scratch-concise-perplexity",
+      "reason": "共同标签：Python、PyTorch、深度学习"
+    },
     {
       "id": "week19-sequence-text-language-model-data",
       "reason": "共同标签：Python、PyTorch、深度学习"
@@ -9,23 +13,33 @@
     {
       "id": "week18-resnet-densenet-controlled-comparison",
       "reason": "共同标签：Python、PyTorch、深度学习"
+    }
+  ],
+  "week20-rnn-scratch-concise-perplexity": [
+    {
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
+      "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week17-batchnorm-resnet-densenet-review",
+      "id": "week19-sequence-text-language-model-data",
+      "reason": "共同标签：Python、PyTorch、深度学习"
+    },
+    {
+      "id": "week18-resnet-densenet-controlled-comparison",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
   "week19-sequence-text-language-model-data": [
+    {
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
+      "reason": "共同标签：Python、PyTorch、深度学习"
+    },
     {
       "id": "week20-rnn-scratch-concise-perplexity",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
       "id": "week18-resnet-densenet-controlled-comparison",
-      "reason": "共同标签：Python、PyTorch、深度学习"
-    },
-    {
-      "id": "week17-batchnorm-resnet-densenet-review",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -35,11 +49,11 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week20-rnn-scratch-concise-perplexity",
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week19-sequence-text-language-model-data",
+      "id": "week20-rnn-scratch-concise-perplexity",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -49,11 +63,11 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week20-rnn-scratch-concise-perplexity",
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week19-sequence-text-language-model-data",
+      "id": "week20-rnn-scratch-concise-perplexity",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -63,11 +77,11 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week20-rnn-scratch-concise-perplexity",
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week19-sequence-text-language-model-data",
+      "id": "week20-rnn-scratch-concise-perplexity",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -81,7 +95,7 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week20-rnn-scratch-concise-perplexity",
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -91,11 +105,11 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week20-rnn-scratch-concise-perplexity",
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week19-sequence-text-language-model-data",
+      "id": "week20-rnn-scratch-concise-perplexity",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -133,11 +147,11 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week20-rnn-scratch-concise-perplexity",
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week19-sequence-text-language-model-data",
+      "id": "week20-rnn-scratch-concise-perplexity",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -157,15 +171,15 @@
   ],
   "week12-mlp-regularization-review": [
     {
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
+      "reason": "共同标签：Python、PyTorch、深度学习"
+    },
+    {
       "id": "week20-rnn-scratch-concise-perplexity",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
       "id": "week19-sequence-text-language-model-data",
-      "reason": "共同标签：Python、PyTorch、深度学习"
-    },
-    {
-      "id": "week18-resnet-densenet-controlled-comparison",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -175,11 +189,11 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week20-rnn-scratch-concise-perplexity",
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week19-sequence-text-language-model-data",
+      "id": "week20-rnn-scratch-concise-perplexity",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -193,7 +207,7 @@
       "reason": "共同标签：Python、线性回归、周报"
     },
     {
-      "id": "week20-rnn-scratch-concise-perplexity",
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -231,11 +245,11 @@
       "reason": "共同标签：Python、PyTorch、张量"
     },
     {
-      "id": "week20-rnn-scratch-concise-perplexity",
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week19-sequence-text-language-model-data",
+      "id": "week20-rnn-scratch-concise-perplexity",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -497,11 +511,11 @@
       "reason": "共同标签：写作"
     },
     {
-      "id": "week20-rnn-scratch-concise-perplexity",
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
       "reason": "同属“学习札记”分类"
     },
     {
-      "id": "week19-sequence-text-language-model-data",
+      "id": "week20-rnn-scratch-concise-perplexity",
       "reason": "同属“学习札记”分类"
     }
   ],
