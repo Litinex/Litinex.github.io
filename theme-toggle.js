@@ -30,19 +30,27 @@
   let button = null;
   let pixels = [];
 
+  // A 9x9 lattice keeps every dot visible at the control's real size; the
+  // 13x13 grid it replaced rendered each square under a pixel wide.
+  const gridSize = 9;
+  const gridScale = gridSize / 13;
+
   function shapePoints(shape) {
     const points = [];
-    for (let row = 1; row < 14; row += 1) {
-      for (let column = 1; column < 14; column += 1) {
-        const x = column - 7;
-        const y = row - 7;
+    const center = (gridSize + 1) / 2;
+    for (let row = 1; row <= gridSize; row += 1) {
+      for (let column = 1; column <= gridSize; column += 1) {
+        const x = column - center;
+        const y = row - center;
         const distance = Math.hypot(x, y);
         const rayDistance = Math.abs(Math.sin(Math.atan2(y, x) * 4));
         // Float equality is brittle here; treat the ring as a thin band instead.
-        const ring = Math.abs(distance - 3) < 0.05;
+        const ring = Math.abs(distance - 3 * gridScale) < 0.05;
         const visible = shape === "moon"
-          ? distance < 5.8 && Math.hypot(x - 3, y + 2) > 5.2
-          : distance < 2.9 || ring || (distance > 4.2 && distance < 6.3 && rayDistance < 0.36);
+          ? distance < 5.8 * gridScale &&
+            Math.hypot(x - 3 * gridScale, y + 2 * gridScale) > 5.2 * gridScale
+          : distance < 2.9 * gridScale || ring ||
+            (distance > 4.2 * gridScale && distance < 6.3 * gridScale && rayDistance < 0.36);
         if (visible) points.push({ x: column * 2 + 1, y: row * 2 + 1 });
       }
     }
@@ -94,14 +102,8 @@
 
   function renderMotion() {
     if (!button) return;
-    const progress = Math.min(1, Math.max(0, motion.position));
-    const visibility = progress * progress * (3 - 2 * progress);
-    const pixelProgress = Math.min(1, Math.max(0, pixelMotion.position));
     button.style.setProperty("--toggle-position", motion.position.toFixed(5));
-    button.style.setProperty("--toggle-mix", `${(progress * 100).toFixed(3)}%`);
-    button.style.setProperty("--toggle-light", visibility.toFixed(5));
-    button.style.setProperty("--toggle-pixel-mix", `${(pixelProgress * 100).toFixed(3)}%`);
-    renderPixels(pixelProgress);
+    renderPixels(Math.min(1, Math.max(0, pixelMotion.position)));
   }
 
   function settleMotion() {
@@ -179,7 +181,7 @@
     button.setAttribute("data-theme-toggle", "");
     button.setAttribute("role", "switch");
     button.setAttribute("aria-label", label);
-    button.innerHTML = `<span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"><svg class="theme-toggle-pixels" viewBox="0 0 32 32"></svg></span></span>`;
+    button.innerHTML = `<span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"><svg class="theme-toggle-pixels" viewBox="0 0 24 24"></svg></span></span>`;
     pixels = createPixels(button.querySelector("svg"));
     target.appendChild(button);
     applyTheme(appliedTheme);

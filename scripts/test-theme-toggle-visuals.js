@@ -25,8 +25,9 @@
     assert.equal(await toggle.getAttribute("aria-label"), "浅色外观");
     assert.equal(await toggle.getAttribute("aria-pressed"), null, "A switch exposes aria-checked, not aria-pressed");
     const coordinates = await pixelCoordinates(page);
-    assert.equal(coordinates.length, 45, "The same 45 squares form both shapes");
-    assert.equal(new Set(coordinates).size, 45, "Endpoint squares do not stack or disappear");
+    // A 9x9 lattice yields 21 crescent dots; both endpoints reuse the same nodes.
+    assert.equal(coordinates.length, 21, "The same 21 squares form both shapes");
+    assert.equal(new Set(coordinates).size, 21, "Endpoint squares do not stack or disappear");
     const layout = await toggle.evaluate((button) => {
       const track = button.querySelector(".theme-toggle-track").getBoundingClientRect();
       const thumb = button.querySelector(".theme-toggle-thumb").getBoundingClientRect();
@@ -100,8 +101,7 @@
     const animation = await sampling;
     await page.waitForFunction(() => {
       const button = document.querySelector("[data-theme-toggle]");
-      return Math.abs(Number(button.style.getPropertyValue("--toggle-position")) - 1) < 0.0005 &&
-        parseFloat(button.style.getPropertyValue("--toggle-pixel-mix")) === 100;
+      return Math.abs(Number(button.style.getPropertyValue("--toggle-position")) - 1) < 0.0005;
     });
     const sun = await assertEndpoint(page, "light");
     assert.notDeepEqual(sun, moon, "Sun and crescent are distinct endpoint shapes");
@@ -115,8 +115,8 @@
 
     await page.locator("[data-theme-toggle]").click();
     await page.waitForFunction(() => {
-      const mix = parseFloat(document.querySelector("[data-theme-toggle]").style.getPropertyValue("--toggle-pixel-mix"));
-      return mix > 5 && mix < 90;
+      const position = Number(document.querySelector("[data-theme-toggle]").style.getPropertyValue("--toggle-position"));
+      return position > 0.05 && position < 0.95;
     });
     await page.locator("[data-theme-toggle]").press("Enter");
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -195,7 +195,7 @@
       await checkFirstPaintTheme(browser, origin);
       await checkBlockedStorage(browser, origin);
       assert.deepEqual(errors, [], "Theme integration has no uncaught browser errors");
-      console.log("PASS: first-paint theme, glass toggle, visible pixel morph, reversal, persistence, responsive pages, keyboard and reduced motion");
+      console.log("PASS: first-paint theme, paper toggle, visible pixel morph, reversal, persistence, responsive pages, keyboard and reduced motion");
     } finally {
       if (browser) await browser.close();
       await closeServer(server);

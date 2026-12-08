@@ -987,19 +987,16 @@ html[data-theme="light"] .site-nav a[aria-current="page"] {
   background: rgba(29, 37, 48, 0.08);
 }
 
-/* Glass theme control: the same pixels rearrange while the lens slides. */
+/* Theme control: a paper capsule; the same pixels rearrange while the disc slides. */
 .theme-toggle {
-  --toggle-width: 84px;
+  --toggle-width: 76px;
   --toggle-position: 0;
-  --toggle-mix: 0%;
-  --toggle-light: 0;
-  --toggle-pixel-mix: 0%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
   width: var(--toggle-width);
-  height: 44px;
+  height: 38px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -1011,100 +1008,46 @@ html[data-theme="light"] .site-nav a[aria-current="page"] {
 .theme-toggle:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 4px;
-  border-radius: 15px;
+  border-radius: 999px;
 }
 
 .theme-toggle-track {
   position: relative;
   display: block;
   width: var(--toggle-width);
-  height: 40px;
-  border: 1px solid #ffffff3d;
-  border: 1px solid color-mix(in srgb, #ffffff0d, #ffffffb3 var(--toggle-mix));
-  border-radius: 15px;
-  background:
-    radial-gradient(ellipse at 20% 100%, #6877c01a, transparent 65%),
-    #090c12;
-  background:
-    radial-gradient(ellipse at 20% 100%, #6877c01a, transparent 65%),
-    color-mix(in srgb, #090c12, #c9d2df var(--toggle-mix));
-  box-shadow: inset 0 3px 9px #00000068, 0 1px 0 #ffffff12, 0 6px 16px #0000001c;
+  height: 34px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  transition: border-color 180ms ease;
+}
+
+.theme-toggle:hover .theme-toggle-track,
+.theme-toggle:focus-visible .theme-toggle-track {
+  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
 }
 
 .theme-toggle-thumb {
   position: absolute;
-  left: 4%;
-  top: 8%;
-  width: 44%;
-  height: 84%;
-  border: 1px solid #ffffff55;
-  border-radius: 32%;
-  background:
-    radial-gradient(ellipse at 20% 4%, #ffffff4d, transparent 60%),
-    linear-gradient(145deg, #ffffff22 0%, #d0d8ff08 48%, #ffffff1f 100%),
-    #bac7f01c;
-  background:
-    radial-gradient(ellipse at 20% 4%, #ffffff4d, transparent 60%),
-    linear-gradient(145deg, #ffffff22 0%, #d0d8ff08 48%, #ffffff1f 100%),
-    color-mix(in srgb, #bac7f01c, #fff8e030 var(--toggle-mix));
-  box-shadow:
-    inset 0 2px 2px #ffffff80,
-    inset -2px -3px 7px #11182a55,
-    inset 3px 0 10px #ffffff0a,
-    3px 5px 10px #0000004d;
+  left: 6%;
+  top: 11%;
+  width: 40%;
+  height: 78%;
+  border: 1px solid color-mix(in srgb, var(--primary) 42%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
   transform: translate3d(calc(var(--toggle-width) * 0.48 * var(--toggle-position)), 0, 0);
   will-change: transform;
-  transition: scale 140ms ease-out;
   pointer-events: none;
-}
-
-.theme-toggle:active .theme-toggle-thumb {
-  scale: 0.985;
-}
-
-.theme-toggle-thumb::before,
-.theme-toggle-thumb::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border: 1px solid transparent;
-  border-radius: inherit;
-}
-
-.theme-toggle-thumb::before {
-  border-left-color: #e3e0ff;
-  border-bottom-color: #c4caff;
-  box-shadow: -2px 2px 6px #9d9fff85, -1px 2px 12px #8b83ff4d, inset 1px -1px 4px #c6caff73;
-  opacity: calc(1 - var(--toggle-light));
-}
-
-.theme-toggle-thumb::after {
-  border-top-color: #fffde6;
-  border-right-color: #ffebbd;
-  box-shadow: 2px -2px 6px #ffd17aa6, 1px -1px 12px #ffc06659, inset -1px 1px 4px #fff0c280;
-  opacity: var(--toggle-light);
 }
 
 .theme-toggle-pixels {
   position: absolute;
-  top: 22%;
-  left: 22%;
-  width: 56%;
-  height: 56%;
-  fill: #faf8ff;
-  fill: color-mix(in srgb, #faf8ff, #795222 var(--toggle-mix));
-  stroke: #171b2e80;
-  stroke: color-mix(in srgb, #171b2e80, #ffffff8c var(--toggle-mix));
-  stroke-width: 0.25;
-  paint-order: stroke fill;
-  filter: drop-shadow(0 0 2px #d2d0ffb3);
-  filter: drop-shadow(0 0 2px color-mix(in srgb, #d2d0ffb3, #fff2bd var(--toggle-pixel-mix)));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .theme-toggle:active .theme-toggle-thumb {
-    scale: 1;
-  }
+  top: 14%;
+  left: 14%;
+  width: 72%;
+  height: 72%;
+  fill: var(--ink-strong);
 }
 
 .hero-banner {
