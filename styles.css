@@ -1019,8 +1019,12 @@ html[data-theme="light"] .site-nav a[aria-current="page"] {
   display: block;
   width: var(--toggle-width);
   height: 40px;
+  border: 1px solid #ffffff3d;
   border: 1px solid color-mix(in srgb, #ffffff0d, #ffffffb3 var(--toggle-mix));
   border-radius: 15px;
+  background:
+    radial-gradient(ellipse at 20% 100%, #6877c01a, transparent 65%),
+    #090c12;
   background:
     radial-gradient(ellipse at 20% 100%, #6877c01a, transparent 65%),
     color-mix(in srgb, #090c12, #c9d2df var(--toggle-mix));
@@ -1035,6 +1039,10 @@ html[data-theme="light"] .site-nav a[aria-current="page"] {
   height: 84%;
   border: 1px solid #ffffff55;
   border-radius: 32%;
+  background:
+    radial-gradient(ellipse at 20% 4%, #ffffff4d, transparent 60%),
+    linear-gradient(145deg, #ffffff22 0%, #d0d8ff08 48%, #ffffff1f 100%),
+    #bac7f01c;
   background:
     radial-gradient(ellipse at 20% 4%, #ffffff4d, transparent 60%),
     linear-gradient(145deg, #ffffff22 0%, #d0d8ff08 48%, #ffffff1f 100%),
@@ -1083,10 +1091,13 @@ html[data-theme="light"] .site-nav a[aria-current="page"] {
   left: 22%;
   width: 56%;
   height: 56%;
+  fill: #faf8ff;
   fill: color-mix(in srgb, #faf8ff, #795222 var(--toggle-mix));
+  stroke: #171b2e80;
   stroke: color-mix(in srgb, #171b2e80, #ffffff8c var(--toggle-mix));
   stroke-width: 0.25;
   paint-order: stroke fill;
+  filter: drop-shadow(0 0 2px #d2d0ffb3);
   filter: drop-shadow(0 0 2px color-mix(in srgb, #d2d0ffb3, #fff2bd var(--toggle-pixel-mix)));
 }
 

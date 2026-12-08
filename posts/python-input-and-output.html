@@ -7,7 +7,23 @@
   <title>Python 中输入与输出 | 风迁夏回</title>
   <meta name="description" content="Python 输入与输出基础：使用 input() 获取用户输入，用 print() 与 f-string 输出格式化内容。">
   <meta name="robots" content="index,follow">
-  <meta name="theme-color" content="#11161f">
+  <meta name="theme-color" content="#111318">
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      let theme = "";
+      try {
+        const stored = localStorage.getItem("blog-theme");
+        if (stored === "light" || stored === "dark") theme = stored;
+      } catch (error) {
+        // Storage can be blocked; fall back to the system preference.
+      }
+      if (!theme) theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      root.dataset.theme = theme;
+      if (meta) meta.content = theme === "light" ? "#edf0f4" : "#111318";
+    })();
+  </script>
   <link rel="canonical" href="https://yezizhuang.top/posts/python-input-and-output.html">
   <meta property="og:title" content="Python 中输入与输出 | 风迁夏回">
   <meta property="og:description" content="Python 输入与输出基础：使用 input() 获取用户输入，用 print() 与 f-string 输出格式化内容。">
@@ -24,7 +40,7 @@
   <link rel="stylesheet" href="../assets/fonts/page-python-input-and-output.css?v=13fda573">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
-  <link rel="stylesheet" href="../styles.css?v=9eaa5d51">
+  <link rel="stylesheet" href="../styles.css?v=c136b3a1">
   <script src="../posts-data.js?v=d8b7a55d" defer></script>
   <script src="../related-posts-data.js?v=5cff277b" defer></script>
   <script src="../taxonomy.js?v=e3d35f98" defer></script>
@@ -37,7 +53,7 @@
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
   <script src="../music-player.js?v=3bd0e03f" defer></script>
   <script src="../views.js?v=9ca75c39" defer></script>
-  <script src="../theme-toggle.js?v=925528ec" defer></script>
+  <script src="../theme-toggle.js?v=963c3734" defer></script>
   <script src="../page-transitions.js?v=909c2440" defer></script>
   <script src="../surface-highlights.js?v=46fd80c0" defer></script>
   <!-- /partial:article-assets -->

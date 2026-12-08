@@ -7,7 +7,23 @@
   <title>结构化开发与数据流图：从看懂图到记住考点 | 风迁夏回</title>
   <meta name="description" content="整理软考课程第19集，用奶茶店订单贯穿抽象、模块化、耦合与内聚、数据字典、DFD分层与平衡，附记忆表、示意图和自测题。">
   <meta name="robots" content="index,follow">
-  <meta name="theme-color" content="#11161f">
+  <meta name="theme-color" content="#111318">
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      let theme = "";
+      try {
+        const stored = localStorage.getItem("blog-theme");
+        if (stored === "light" || stored === "dark") theme = stored;
+      } catch (error) {
+        // Storage can be blocked; fall back to the system preference.
+      }
+      if (!theme) theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      root.dataset.theme = theme;
+      if (meta) meta.content = theme === "light" ? "#edf0f4" : "#111318";
+    })();
+  </script>
   <link rel="canonical" href="https://yezizhuang.top/posts/structured-development-data-flow-diagram-guide.html">
   <meta property="og:title" content="结构化开发与数据流图：从看懂图到记住考点 | 风迁夏回">
   <meta property="og:description" content="整理软考课程第19集，用奶茶店订单贯穿抽象、模块化、耦合与内聚、数据字典、DFD分层与平衡，附记忆表、示意图和自测题。">
@@ -24,7 +40,7 @@
   <link rel="stylesheet" href="../assets/fonts/page-structured-development-data-flow-diagram-guide.css?v=627edfed">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
-  <link rel="stylesheet" href="../styles.css?v=9eaa5d51">
+  <link rel="stylesheet" href="../styles.css?v=c136b3a1">
   <script src="../posts-data.js?v=d8b7a55d" defer></script>
   <script src="../related-posts-data.js?v=5cff277b" defer></script>
   <script src="../taxonomy.js?v=e3d35f98" defer></script>
@@ -37,7 +53,7 @@
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
   <script src="../music-player.js?v=3bd0e03f" defer></script>
   <script src="../views.js?v=9ca75c39" defer></script>
-  <script src="../theme-toggle.js?v=925528ec" defer></script>
+  <script src="../theme-toggle.js?v=963c3734" defer></script>
   <script src="../page-transitions.js?v=909c2440" defer></script>
   <script src="../surface-highlights.js?v=46fd80c0" defer></script>
   <!-- /partial:article-assets -->

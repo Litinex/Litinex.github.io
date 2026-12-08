@@ -4,7 +4,13 @@
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const namespace = "http://www.w3.org/2000/svg";
-  const labels = { toLight: "切换到亮色主题", toDark: "切换到暗色主题" };
+  // One fixed name plus aria-checked keeps the switch semantics unambiguous.
+  const label = "浅色外观";
+  const themeColors = { dark: "#111318", light: "#edf0f4" };
+  const titles = {
+    light: "当前是浅色外观，点击切换到暗色",
+    dark: "当前是暗色外观，点击切换到浅色",
+  };
 
   function getStoredTheme() {
     try {
@@ -32,9 +38,11 @@
         const y = row - 7;
         const distance = Math.hypot(x, y);
         const rayDistance = Math.abs(Math.sin(Math.atan2(y, x) * 4));
+        // Float equality is brittle here; treat the ring as a thin band instead.
+        const ring = Math.abs(distance - 3) < 0.05;
         const visible = shape === "moon"
           ? distance < 5.8 && Math.hypot(x - 3, y + 2) > 5.2
-          : distance < 2.9 || distance === 3 || (distance > 4.2 && distance < 6.3 && rayDistance < 0.36);
+          : distance < 2.9 || ring || (distance > 4.2 && distance < 6.3 && rayDistance < 0.36);
         if (visible) points.push({ x: column * 2 + 1, y: row * 2 + 1 });
       }
     }
@@ -128,7 +136,8 @@
 
   function animateMotion(timestamp) {
     motion.frameId = 0;
-    const elapsed = Math.max(0, (timestamp - motion.lastTime) / 1000);
+    // Cap the step so a throttled tab slows the motion instead of teleporting it.
+    const elapsed = Math.min(0.05, Math.max(0, (timestamp - motion.lastTime) / 1000));
     motion.lastTime = timestamp;
     advanceSpring(motion, elapsed, 18, 0.86);
     // The pixels finish more slowly so the rearrangement remains visible.
@@ -143,14 +152,13 @@
 
   function applyTheme(theme, { animate = false } = {}) {
     appliedTheme = theme === "light" ? "light" : "dark";
-    root.dataset.theme = appliedTheme;
     const isLight = appliedTheme === "light";
-    if (metaThemeColor) metaThemeColor.content = isLight ? "#edf0f4" : "#111318";
+    // Writing the same value back would only re-trigger the mutation observer.
+    if (root.dataset.theme !== appliedTheme) root.dataset.theme = appliedTheme;
+    if (metaThemeColor) metaThemeColor.content = themeColors[appliedTheme];
     if (button) {
-      const label = isLight ? labels.toDark : labels.toLight;
-      button.setAttribute("aria-pressed", String(isLight));
-      button.setAttribute("aria-label", label);
-      button.title = label;
+      button.setAttribute("aria-checked", String(isLight));
+      button.title = isLight ? titles.light : titles.dark;
     }
     motion.target = isLight ? 1 : 0;
     pixelMotion.target = motion.target;
@@ -169,6 +177,8 @@
     button.className = "theme-toggle";
     button.type = "button";
     button.setAttribute("data-theme-toggle", "");
+    button.setAttribute("role", "switch");
+    button.setAttribute("aria-label", label);
     button.innerHTML = `<span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"><svg class="theme-toggle-pixels" viewBox="0 0 32 32"></svg></span></span>`;
     pixels = createPixels(button.querySelector("svg"));
     target.appendChild(button);

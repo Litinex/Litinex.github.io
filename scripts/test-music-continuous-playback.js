@@ -70,7 +70,7 @@ async function checkContinuousPlayback(page, origin) {
   await content.locator("[data-theme-toggle]").click();
   const frameTheme = await content.locator("html").getAttribute("data-theme");
   await page.waitForFunction((theme) => document.documentElement.dataset.theme === theme, frameTheme);
-  assert.equal(await page.locator("[data-theme-toggle]").getAttribute("aria-pressed"), String(frameTheme === "light"),
+  assert.equal(await page.locator("[data-theme-toggle]").getAttribute("aria-checked"), String(frameTheme === "light"),
     "The original page's theme control follows changes inside the music shell");
   assert.equal(await page.locator("[data-theme-toggle]").evaluate((button) =>
     Number(button.style.getPropertyValue("--toggle-position"))), frameTheme === "light" ? 1 : 0,

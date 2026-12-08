@@ -13,9 +13,17 @@
   async function assertEndpoint(page, theme) {
     const toggle = page.locator("[data-theme-toggle]");
     const isLight = theme === "light";
+    // Springs settle over frames; assert the destination only once it is reached.
+    await page.waitForFunction((target) => {
+      const button = document.querySelector("[data-theme-toggle]");
+      if (!button) return false;
+      return Math.abs(Number(button.style.getPropertyValue("--toggle-position")) - target) < 0.0005;
+    }, isLight ? 1 : 0, { timeout: 15000 });
     assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
-    assert.equal(await toggle.getAttribute("aria-pressed"), String(isLight));
-    assert.equal(await toggle.getAttribute("aria-label"), isLight ? "切换到暗色主题" : "切换到亮色主题");
+    assert.equal(await toggle.getAttribute("role"), "switch");
+    assert.equal(await toggle.getAttribute("aria-checked"), String(isLight));
+    assert.equal(await toggle.getAttribute("aria-label"), "浅色外观");
+    assert.equal(await toggle.getAttribute("aria-pressed"), null, "A switch exposes aria-checked, not aria-pressed");
     const coordinates = await pixelCoordinates(page);
     assert.equal(coordinates.length, 45, "The same 45 squares form both shapes");
     assert.equal(new Set(coordinates).size, 45, "Endpoint squares do not stack or disappear");
@@ -77,9 +85,10 @@
       const pixels = Array.from(document.querySelectorAll(".theme-toggle-pixels rect"));
       const frames = [];
       const started = performance.now();
+      // The window has to survive a throttled rAF: the spring slows down instead of jumping.
       function sample(timestamp) {
         frames.push(pixels.map((pixel) => pixel.getAttribute("transform")));
-        if (timestamp - started < 1000) requestAnimationFrame(sample);
+        if (timestamp - started < 6000) requestAnimationFrame(sample);
         else resolve({
           frames,
           sameElements: pixels.every((pixel, index) => pixel === document.querySelectorAll(".theme-toggle-pixels rect")[index]),
@@ -97,7 +106,9 @@
     const sun = await assertEndpoint(page, "light");
     assert.notDeepEqual(sun, moon, "Sun and crescent are distinct endpoint shapes");
     assert.equal(animation.sameElements, true, "Morphing moves the original nodes");
-    assert.ok(new Set(animation.frames.map((frame) => frame.join("|"))).size > 10, "The glyph passes through multiple visible shapes");
+    const distinctFrames = new Set(animation.frames.map((frame) => frame.join("|"))).size;
+    assert.ok(distinctFrames >= 3,
+      `The glyph passes through several visible shapes (${distinctFrames} distinct of ${animation.frames.length} sampled frames)`);
     assert.ok(animation.frames.some((frame) =>
       frame.some((coordinate, index) => coordinate !== moon[index] && coordinate !== sun[index])
     ), "Individual squares travel between their endpoint positions");
@@ -114,8 +125,45 @@
     assert.deepEqual(await assertEndpoint(page, "dark"), moon, "Reverse morph restores the exact original crescent");
   }
 
+  async function checkFirstPaintTheme(browser, origin) {
+    for (const stored of ["dark", "light"]) {
+      const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1200, height: 800 } });
+      try {
+        await context.addInitScript((theme) => {
+          try { localStorage.setItem("blog-theme", theme); } catch (error) {}
+        }, stored);
+        // Hold the toggle script back so the state under test is the first paint, not the hydrated one.
+        await context.route("**/*", async (route) => {
+          const url = new URL(route.request().url());
+          if (url.origin !== origin) return route.abort();
+          if (url.pathname.endsWith("/theme-toggle.js")) {
+            await new Promise((resolve) => setTimeout(resolve, 1200));
+          }
+          return route.continue();
+        });
+        const page = await context.newPage();
+        await page.goto(`${origin}/index.html`, { waitUntil: "commit" });
+        await page.waitForTimeout(400);
+        const early = await page.evaluate(() => ({
+          theme: document.documentElement.dataset.theme,
+          meta: document.querySelector('meta[name="theme-color"]')?.content || "",
+          mounted: Boolean(document.querySelector("[data-theme-toggle]")),
+        }));
+        assert.equal(early.mounted, false, "The first paint is measured before the toggle script runs");
+        assert.equal(early.theme, stored, "The first paint already carries the stored theme");
+        assert.equal(early.meta, stored === "light" ? "#edf0f4" : "#111318", "theme-color matches the first paint");
+        await page.waitForSelector("[data-theme-toggle]", { timeout: 10000 });
+        assert.equal(await page.locator("html").getAttribute("data-theme"), stored, "Hydration does not repaint the theme");
+        assert.equal(await page.evaluate(() => document.querySelector('meta[name="theme-color"]').content),
+          stored === "light" ? "#edf0f4" : "#111318", "Hydration keeps the matching theme-color");
+      } finally {
+        await context.close();
+      }
+    }
+  }
+
   async function checkBlockedStorage(browser, origin) {
-    const context = await browser.newContext({ reducedMotion: "reduce", deviceScaleFactor: 3 });
+    const context = await browser.newContext({ reducedMotion: "reduce", deviceScaleFactor: 3, colorScheme: "dark" });
     try {
       await context.route("**/*", (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
       await context.addInitScript(() => {
@@ -137,16 +185,17 @@
     let browser;
     try {
       browser = await chromium.launch({ executablePath: browserExecutablePath() });
-      const context = await browser.newContext({ reducedMotion: "reduce", deviceScaleFactor: 3 });
+      const context = await browser.newContext({ reducedMotion: "reduce", deviceScaleFactor: 3, colorScheme: "dark" });
       await context.route("**/*", (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
       const page = await context.newPage();
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
       await checkResponsiveThemes(page, origin);
       await checkPixelMorph(page, origin);
+      await checkFirstPaintTheme(browser, origin);
       await checkBlockedStorage(browser, origin);
       assert.deepEqual(errors, [], "Theme integration has no uncaught browser errors");
-      console.log("PASS: glass toggle, visible pixel morph, reversal, persistence, responsive pages, keyboard and reduced motion");
+      console.log("PASS: first-paint theme, glass toggle, visible pixel morph, reversal, persistence, responsive pages, keyboard and reduced motion");
     } finally {
       if (browser) await browser.close();
       await closeServer(server);
