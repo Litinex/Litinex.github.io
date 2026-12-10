@@ -3712,9 +3712,10 @@ html[data-theme="light"] .site-banner-content p:not(.eyebrow) {
   mask-image: linear-gradient(
     180deg,
     #000 0%,
-    #000 52%,
-    rgba(0, 0, 0, 0.75) 72%,
-    rgba(0, 0, 0, 0.25) 90%,
+    #000 50%,
+    rgba(0, 0, 0, 0.72) 70%,
+    rgba(0, 0, 0, 0.22) 88%,
+    transparent 98%,
     transparent 100%
   );
 }
