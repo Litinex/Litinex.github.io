@@ -525,7 +525,7 @@ html[data-theme="dark"] .knn-summary-words span {
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--gold), var(--coral));
+  background: var(--primary);
   transform-origin: left center;
   transition: transform 240ms ease;
 }
@@ -2291,21 +2291,17 @@ html[data-theme="dark"] .article-body .code-editor code {
 }
 
 .code-editor-dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid rgba(237, 243, 248, 0.24);
   border-radius: 50%;
+  background: transparent;
 }
 
-.code-editor-dot-red {
-  background: #ff6b6b;
-}
-
-.code-editor-dot-yellow {
-  background: #f7c948;
-}
-
+.code-editor-dot-red,
+.code-editor-dot-yellow,
 .code-editor-dot-green {
-  background: #4ade80;
+  background: rgba(237, 243, 248, 0.12);
 }
 
 .code-editor-meta {
@@ -2316,7 +2312,7 @@ html[data-theme="dark"] .article-body .code-editor code {
   color: rgba(237, 243, 248, 0.66);
   font-family: var(--font-mono);
   font-size: 0.74rem;
-  font-weight: 800;
+  font-weight: 500;
 }
 
 .code-editor-actions {
@@ -2328,21 +2324,22 @@ html[data-theme="dark"] .article-body .code-editor code {
 .code-editor-action,
 .code-editor-copy {
   min-height: 28px;
-  padding: 0 9px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.06);
+  padding: 0 11px;
+  border: 1px solid rgba(210, 225, 242, 0.18);
+  border-radius: 999px;
+  background: transparent;
   color: #edf3f8;
-  font-size: 0.76rem;
-  font-weight: 900;
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
 }
 
 .code-editor-action:hover,
 .code-editor-copy:hover,
 .code-editor-action.is-copied,
 .code-editor-copy.is-copied {
-  border-color: rgba(215, 180, 106, 0.42);
-  background: rgba(215, 180, 106, 0.14);
+  border-color: color-mix(in srgb, var(--primary) 48%, transparent);
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
 }
 
 .code-editor-body {
@@ -3275,8 +3272,13 @@ html.music-shell-loading * {
   --ink-strong: #f3f0e9;
   --muted: #a4afbd;
   --muted-strong: #c0c8d1;
-  --line: rgba(210, 225, 242, 0.085);
-  --line-strong: rgba(210, 225, 242, 0.16);
+  --line: rgba(210, 225, 242, 0.1);
+  --line-strong: rgba(210, 225, 242, 0.18);
+  --capsule-border: var(--line-strong);
+  --capsule-border-active: color-mix(in srgb, var(--primary) 44%, transparent);
+  --capsule-fill-subtle: color-mix(in srgb, var(--primary) 8%, transparent);
+  --capsule-fill-active: color-mix(in srgb, var(--primary) 16%, transparent);
+  --capsule-fill-active-hover: color-mix(in srgb, var(--primary) 24%, transparent);
   --gold: #9bc4ff;
   --coral: #ff8a7a;
   --teal: #8dd8c7;
@@ -3312,8 +3314,13 @@ html[data-theme="light"] {
   --ink-strong: #242e38;
   --muted: #586174;
   --muted-strong: #3f4857;
-  --line: rgba(20, 24, 30, 0.1);
-  --line-strong: rgba(20, 24, 30, 0.16);
+  --line: rgba(20, 24, 30, 0.11);
+  --line-strong: rgba(20, 24, 30, 0.18);
+  --capsule-border: var(--line-strong);
+  --capsule-border-active: color-mix(in srgb, var(--primary) 44%, transparent);
+  --capsule-fill-subtle: color-mix(in srgb, var(--primary) 8%, transparent);
+  --capsule-fill-active: color-mix(in srgb, var(--primary) 15%, transparent);
+  --capsule-fill-active-hover: color-mix(in srgb, var(--primary) 22%, transparent);
   --gold: #3867c8;
   --coral: #c85c4c;
   --teal: #287f73;
@@ -5658,64 +5665,15 @@ html[data-theme="light"] .site-nav {
 /* Small, consistent feedback for actions; reading surfaces stay still. */
 :is(.button, .hero-link, .learning-complete-button, .music-icon-button, .music-collapsed-button, .music-cover-button) {
   transition:
-    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 220ms ease,
     border-color 180ms ease,
     background-color 180ms ease,
-    color 180ms ease;
+    color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 :is(.button, .hero-link, .learning-complete-button, .music-icon-button, .music-collapsed-button, .music-cover-button):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 4px;
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :is(.button, .hero-link, .learning-complete-button, .music-icon-button, .music-collapsed-button, .music-cover-button):not(:disabled, [aria-disabled="true"]):hover {
-    transform: translateY(-1px) scale(1.025);
-  }
-
-  :is(.button, .hero-link):not(:disabled, [aria-disabled="true"]):hover {
-    box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 14%, transparent);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :is(.button, .hero-link, .learning-complete-button, .music-icon-button, .music-collapsed-button, .music-cover-button):not(:disabled, [aria-disabled="true"]):active {
-    transform: translateY(0) scale(0.97);
-    transition-duration: 90ms;
-  }
-}
-
-/* The highlight sits behind the content and never intercepts player controls. */
-.profile-card,
-.music-player {
-  position: relative;
-  isolation: isolate;
-}
-
-.profile-card::after,
-.music-player::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: radial-gradient(
-    240px circle at var(--surface-x, 50%) var(--surface-y, 35%),
-    color-mix(in srgb, var(--primary) 16%, transparent),
-    transparent 72%
-  );
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary) 22%, transparent);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 260ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :is(.profile-card, .music-player)[data-surface-lit]::after {
-    opacity: 1;
-  }
 }
 
 @media (max-width: 720px) {
@@ -5738,5 +5696,591 @@ html[data-theme="light"] .site-nav {
   .article-body h2,
   .article-section-heading {
     font-size: 1.4rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   2026-12 Paper Capsule & Hairline Editorial Unification
+   Anchors every control, header, card, list and floating surface on the same
+   visual grammar as .theme-toggle: 1px hairline borders, quiet opaque paper,
+   16% --primary tinted active capsules, zero glass glare and zero heavy slabs.
+   --------------------------------------------------------------------------- */
+
+/* 1. Unified Header & Navigation across Home, Archive, About and Articles */
+.site-header,
+.site-header-hero,
+.article-toolbar {
+  min-height: 66px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.site-brand {
+  border-radius: 999px;
+  transition: background-color 180ms ease;
+}
+
+.site-brand:hover {
+  background: var(--capsule-fill-subtle);
+  transform: none;
+}
+
+.site-brand-mark,
+.article-site-brand-mark {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--capsule-border);
+  box-shadow: none;
+}
+
+.site-brand strong,
+.article-site-brand-copy strong {
+  color: var(--ink-strong);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+
+.site-brand small,
+.article-site-brand-copy small {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.header-actions,
+.article-toolbar .header-actions {
+  gap: 12px;
+}
+
+.site-nav,
+.article-site-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.site-nav a,
+.article-site-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-strong);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.site-nav a:hover,
+.site-nav a:focus-visible,
+.article-site-nav a:hover,
+.article-site-nav a:focus-visible,
+html[data-theme="light"] .site-nav a:hover,
+html[data-theme="light"] .site-nav a:focus-visible {
+  border-color: var(--line);
+  background: var(--capsule-fill-subtle);
+  color: var(--ink-strong);
+  text-decoration: none;
+}
+
+.site-nav a[aria-current="page"],
+.article-site-nav a[aria-current="page"],
+html[data-theme="light"] .site-nav a[aria-current="page"],
+html[data-theme="light"] .article-site-nav a[aria-current="page"] {
+  border-color: var(--capsule-border-active);
+  background: var(--capsule-fill-active);
+  color: var(--ink-strong);
+  text-decoration: none;
+}
+
+/* 2. Quiet Paper Cards: remove redundant blur on opaque surfaces */
+.fuwari-card,
+.post-card,
+.writing-heatmap,
+.article-body,
+.article-toc,
+.article-series-card,
+.article-pagination-link,
+.resume-reading-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card-bg-solid);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.profile-card,
+.sidebar-card {
+  background: var(--card-bg-solid);
+}
+
+.profile-card::after,
+.music-player::after {
+  display: none;
+}
+
+.profile-avatar {
+  border: 1px solid var(--capsule-border);
+  box-shadow: none;
+}
+
+.profile-stats span {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg) 42%, var(--card-bg-solid));
+}
+
+.resume-reading-card {
+  border-color: var(--capsule-border);
+}
+
+/* 3. Buttons, Hero CTA & Inputs: Paper Capsule grammar, zero synthetic bold */
+.button,
+.button-primary,
+.button-secondary,
+.learning-complete-button,
+.hero-link {
+  border-radius: 999px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  box-shadow: none;
+}
+
+.button-primary,
+html[data-theme="light"] .button-primary {
+  border: 1px solid color-mix(in srgb, var(--primary) 48%, transparent);
+  background: var(--capsule-fill-active);
+  color: var(--ink-strong);
+  font-weight: 500;
+}
+
+.button-primary:hover,
+.button-primary:focus-visible,
+html[data-theme="light"] .button-primary:hover,
+html[data-theme="light"] .button-primary:focus-visible {
+  border-color: color-mix(in srgb, var(--primary) 68%, transparent);
+  background: var(--capsule-fill-active-hover);
+  color: var(--ink-strong);
+}
+
+.button-secondary,
+html[data-theme="light"] .button-secondary,
+.learning-complete-button {
+  border: 1px solid var(--capsule-border);
+  background: transparent;
+  color: var(--ink-strong);
+  font-weight: 500;
+}
+
+.button-secondary:hover,
+.button-secondary:focus-visible,
+html[data-theme="light"] .button-secondary:hover,
+html[data-theme="light"] .button-secondary:focus-visible,
+.learning-complete-button:hover,
+.learning-complete-button:focus-visible {
+  border-color: var(--capsule-border-active);
+  background: var(--capsule-fill-subtle);
+  color: var(--ink-strong);
+}
+
+.learning-complete-button.is-complete {
+  border-color: var(--capsule-border-active);
+  background: var(--capsule-fill-active);
+  color: var(--ink-strong);
+}
+
+.hero-link {
+  border-color: color-mix(in srgb, #ffffff 34%, transparent);
+  background: color-mix(in srgb, var(--bg) 24%, transparent);
+  color: #f3f0e9;
+}
+
+.hero-link:hover,
+.hero-link:focus-visible {
+  border-color: color-mix(in srgb, #ffffff 58%, transparent);
+  background: color-mix(in srgb, var(--primary) 18%, rgba(18, 23, 29, 0.36));
+  box-shadow: none;
+}
+
+html[data-theme="light"] .hero-link {
+  border-color: color-mix(in srgb, var(--ink-strong) 26%, transparent);
+  background: color-mix(in srgb, #ffffff 52%, transparent);
+  color: var(--ink-strong);
+}
+
+html[data-theme="light"] .hero-link:hover,
+html[data-theme="light"] .hero-link:focus-visible {
+  border-color: var(--capsule-border-active);
+  background: color-mix(in srgb, var(--primary) 14%, rgba(255, 255, 255, 0.72));
+}
+
+.sidebar-search input,
+.archive-search-input,
+.history-finder-input {
+  padding: 0 16px;
+  border: 1px solid var(--capsule-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 52%, var(--card-bg-solid));
+  color: var(--ink-strong);
+  font-size: 0.88rem;
+  font-weight: 400;
+}
+
+.archive-search-input {
+  padding-right: 42px;
+}
+
+.sidebar-search input:focus,
+.archive-search-input:focus,
+.history-finder-input:focus {
+  border-color: color-mix(in srgb, var(--primary) 62%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+.archive-search-clear {
+  right: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted-strong);
+  font-weight: 500;
+}
+
+.archive-search-clear:hover {
+  border-color: var(--capsule-border-active);
+  background: var(--capsule-fill-subtle);
+  color: var(--ink-strong);
+}
+
+/* 4. Unified Two-Tier Capsule Chips: Filters vs Subordinate Article Tags */
+.sidebar-links a,
+.archive-category-filters button,
+.archive-taxonomy-panel .tag-chip-button,
+html[data-theme="light"] .sidebar-links a,
+html[data-theme="light"] .archive-category-filters button,
+html[data-theme="light"] .archive-taxonomy-panel .tag-chip-button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--capsule-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-strong);
+  font-size: 0.82rem;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.sidebar-links a:hover,
+.sidebar-links a:focus-visible,
+.archive-category-filters button:hover,
+.archive-category-filters button:focus-visible,
+.archive-taxonomy-panel .tag-chip-button:hover,
+.archive-taxonomy-panel .tag-chip-button:focus-visible,
+html[data-theme="light"] .sidebar-links a:hover,
+html[data-theme="light"] .archive-category-filters button:hover,
+html[data-theme="light"] .archive-taxonomy-panel .tag-chip-button:hover {
+  border-color: var(--capsule-border-active);
+  background: var(--capsule-fill-subtle);
+  color: var(--ink-strong);
+}
+
+.archive-category-filters [aria-pressed="true"],
+.archive-taxonomy-panel .tag-chip-button[aria-pressed="true"],
+html[data-theme="light"] .archive-category-filters [aria-pressed="true"],
+html[data-theme="light"] .archive-taxonomy-panel .tag-chip-button[aria-pressed="true"] {
+  border-color: var(--capsule-border-active);
+  background: var(--capsule-fill-active);
+  color: var(--ink-strong);
+  box-shadow: none;
+}
+
+.tag-chip-count {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 400;
+}
+
+.archive-taxonomy-panel .tag-chip-button[aria-pressed="true"] .tag-chip-count {
+  color: var(--primary);
+}
+
+.post-tags .tag-chip,
+.article-header .tag-chip,
+html[data-theme="light"] .post-tags .tag-chip,
+html[data-theme="light"] .article-header .tag-chip {
+  min-height: 28px;
+  padding: 3px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+.post-tags .tag-chip:hover,
+.post-tags .tag-chip:focus-visible,
+.article-header .tag-chip:hover,
+.article-header .tag-chip:focus-visible,
+html[data-theme="light"] .post-tags .tag-chip:hover,
+html[data-theme="light"] .article-header .tag-chip:hover {
+  border-color: var(--capsule-border-active);
+  background: var(--capsule-fill-subtle);
+  color: var(--ink-strong);
+}
+
+.archive-page-button,
+.archive-pagination-control,
+html[data-theme="light"] .archive-page-button,
+html[data-theme="light"] .archive-pagination-control {
+  border: 1px solid var(--capsule-border);
+  border-radius: 999px;
+  background: var(--card-bg-solid);
+  color: var(--muted-strong);
+  font-weight: 500;
+}
+
+.archive-page-button:hover,
+.archive-pagination-control:hover,
+.archive-page-button[aria-current="page"],
+html[data-theme="light"] .archive-page-button:hover,
+html[data-theme="light"] .archive-pagination-control:hover,
+html[data-theme="light"] .archive-page-button[aria-current="page"] {
+  border-color: var(--capsule-border-active);
+  background: var(--capsule-fill-active);
+  color: var(--ink-strong);
+}
+
+.archive-empty {
+  font-weight: 500;
+}
+
+/* 5. Continuous Paper Sheet for BOTH Home & Archive Lists + Hairline Arrow Disc */
+.home-page .essay-list,
+.archive-list {
+  --feed-inset: clamp(20px, 2.2vw, 28px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card-bg-solid);
+}
+
+.home-page .essay-list .post-card,
+.archive-list .post-card {
+  border: 0;
+  border-radius: 0;
+  background: var(--card-bg-solid);
+  transition: background-color 180ms ease;
+}
+
+.home-page .essay-list .post-card:hover,
+.home-page .essay-list .post-card:focus-within,
+.archive-list .post-card:hover,
+.archive-list .post-card:focus-within {
+  background: color-mix(in srgb, var(--primary) 4.5%, var(--card-bg-solid));
+  transform: none;
+}
+
+.home-page .essay-list .post-card-inner,
+.archive-list .post-card-inner {
+  padding: 26px var(--feed-inset);
+}
+
+.home-page .essay-list .post-card:not(:last-child)::after,
+.archive-list .post-card:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--feed-inset) 0;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+
+.post-card-arrow {
+  width: 38px;
+  height: 38px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.4rem;
+  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.post-card:hover .post-card-arrow,
+.post-card:focus-within .post-card-arrow,
+html[data-theme="light"] .post-card:hover .post-card-arrow,
+html[data-theme="light"] .post-card:focus-within .post-card-arrow {
+  border-color: var(--capsule-border-active);
+  background: var(--capsule-fill-active);
+  color: var(--ink-strong);
+  transform: translateX(2px);
+}
+
+/* 6. Quiet Paper Music Player: echoes .theme-toggle disc & hairline craft */
+.music-collapsed-button {
+  border: 1px solid var(--capsule-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+
+html[data-theme="light"] .music-collapsed-button {
+  box-shadow: 0 4px 14px rgba(24, 34, 48, 0.08);
+}
+
+.music-collapsed-button:hover {
+  border-color: var(--capsule-border-active);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18), 0 0 0 3px var(--capsule-fill-subtle);
+}
+
+.music-player,
+.music-playlist-panel {
+  border: 1px solid var(--capsule-border);
+  border-radius: var(--radius-md);
+  background: var(--card-bg-solid);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-theme="light"] .music-player,
+html[data-theme="light"] .music-playlist-panel {
+  box-shadow: 0 10px 28px rgba(24, 34, 48, 0.08);
+}
+
+.music-player-heading {
+  font-weight: 500;
+}
+
+.music-cover-button {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+.music-title {
+  font-weight: 600;
+}
+
+.music-progress-bar::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border: 1px solid var(--card-bg-solid);
+  box-shadow: none;
+}
+
+.music-icon-button {
+  border: 1px solid transparent;
+}
+
+.music-icon-button:hover {
+  border-color: var(--line);
+  background: var(--capsule-fill-subtle);
+  color: var(--ink-strong);
+}
+
+.music-shuffle[aria-pressed="true"],
+.music-list-toggle[aria-expanded="true"] {
+  border-color: var(--capsule-border-active);
+  background: var(--capsule-fill-active);
+  color: var(--ink-strong);
+}
+
+.music-play {
+  border: 1px solid var(--capsule-border-active);
+  background: var(--capsule-fill-active);
+  color: var(--ink-strong);
+  box-shadow: none;
+}
+
+.music-play:hover {
+  border-color: color-mix(in srgb, var(--primary) 68%, transparent);
+  background: var(--capsule-fill-active-hover);
+  color: var(--ink-strong);
+}
+
+.music-playlist-search {
+  border: 1px solid var(--capsule-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 52%, var(--card-bg-solid));
+}
+
+.music-playlist-source {
+  font-weight: 600;
+}
+
+/* 7. Article Reading TOC & Dark-Mode Figures */
+.article-toc-item a {
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.article-toc-item a:hover {
+  background: var(--capsule-fill-subtle);
+  color: var(--ink-strong);
+}
+
+.article-toc-item a[aria-current="true"] {
+  border-color: var(--capsule-border-active);
+  background: var(--capsule-fill-active);
+  color: var(--ink-strong);
+  box-shadow: none;
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .article-body figure:not(.code-editor),
+html[data-theme="dark"] .knn-figure {
+  border: 1px solid var(--capsule-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+}
+
+/* 8. Writing Activity inner heatmap surface */
+.writing-heatmap {
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+}
+
+@media (max-width: 720px) {
+  .site-nav a,
+  .article-site-nav a {
+    min-height: 40px;
+    padding: 0 12px;
+  }
+
+  .home-page .essay-list,
+  .archive-list {
+    --feed-inset: 18px;
+  }
+
+  .archive-list .post-card-inner {
+    padding: 24px var(--feed-inset);
+  }
+
+  .post-card-arrow {
+    right: 14px;
+    bottom: 20px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .article-page .article-header .tag-chip {
+    min-height: 36px;
   }
 }

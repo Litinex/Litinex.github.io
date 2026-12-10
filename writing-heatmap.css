@@ -1,19 +1,19 @@
 :root {
   --writing-heatmap-cell: 12px;
   --writing-heatmap-gap: 5px;
-  --writing-heatmap-level-0: rgba(255, 255, 255, 0.055);
-  --writing-heatmap-level-1: rgba(115, 192, 182, 0.26);
-  --writing-heatmap-level-2: rgba(115, 192, 182, 0.48);
-  --writing-heatmap-level-3: rgba(215, 180, 106, 0.68);
-  --writing-heatmap-level-4: rgba(228, 111, 85, 0.86);
+  --writing-heatmap-level-0: color-mix(in srgb, var(--ink-strong) 4%, transparent);
+  --writing-heatmap-level-1: color-mix(in srgb, var(--primary) 26%, transparent);
+  --writing-heatmap-level-2: color-mix(in srgb, var(--primary) 48%, transparent);
+  --writing-heatmap-level-3: color-mix(in srgb, var(--primary) 72%, transparent);
+  --writing-heatmap-level-4: var(--primary);
 }
 
 html[data-theme="light"] {
-  --writing-heatmap-level-0: rgba(29, 37, 48, 0.08);
-  --writing-heatmap-level-1: rgba(58, 145, 136, 0.22);
-  --writing-heatmap-level-2: rgba(58, 145, 136, 0.44);
-  --writing-heatmap-level-3: rgba(169, 111, 31, 0.58);
-  --writing-heatmap-level-4: rgba(198, 93, 69, 0.78);
+  --writing-heatmap-level-0: color-mix(in srgb, var(--ink-strong) 4%, transparent);
+  --writing-heatmap-level-1: color-mix(in srgb, var(--primary) 20%, transparent);
+  --writing-heatmap-level-2: color-mix(in srgb, var(--primary) 42%, transparent);
+  --writing-heatmap-level-3: color-mix(in srgb, var(--primary) 68%, transparent);
+  --writing-heatmap-level-4: var(--primary);
 }
 
 .writing-heatmap {
@@ -21,18 +21,13 @@ html[data-theme="light"] {
   min-width: 0;
   padding: 20px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.025)),
-    rgba(21, 24, 33, 0.82);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
   box-shadow: none;
-  backdrop-filter: blur(18px);
 }
 
 html[data-theme="light"] .writing-heatmap {
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 250, 240, 0.48)),
-    rgba(255, 250, 240, 0.82);
+  background: var(--bg-elevated);
 }
 
 .writing-heatmap-header {
@@ -68,14 +63,14 @@ html[data-theme="light"] .writing-heatmap {
 .writing-heatmap-swatch {
   width: var(--writing-heatmap-cell);
   height: var(--writing-heatmap-cell);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--line-strong);
   border-radius: 3px;
   background: var(--writing-heatmap-level-0);
 }
 
 html[data-theme="light"] .writing-heatmap-swatch,
 html[data-theme="light"] .writing-heatmap-cell {
-  border-color: rgba(29, 37, 48, 0.12);
+  border-color: var(--line);
 }
 
 .writing-heatmap-chart {
@@ -174,19 +169,22 @@ html[data-theme="light"] .writing-heatmap-chart::-webkit-scrollbar-track {
   width: var(--writing-heatmap-cell);
   height: var(--writing-heatmap-cell);
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--line-strong);
   border-radius: 3px;
   outline: none;
   background: var(--writing-heatmap-level-0);
   cursor: pointer;
+  transition: border-color 140ms ease;
 }
 
 .writing-heatmap-cell:hover {
-  border-color: rgba(255, 248, 235, 0.58);
+  border-color: color-mix(in srgb, var(--primary) 65%, transparent);
 }
 
 .writing-heatmap-cell:focus-visible {
-  box-shadow: 0 0 0 4px rgba(215, 180, 106, 0.14);
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 .writing-heatmap-cell.is-outside-range {
@@ -222,10 +220,10 @@ html[data-theme="light"] .writing-heatmap-chart::-webkit-scrollbar-track {
   width: max-content;
   max-width: min(380px, calc(100% - 40px));
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  background: rgba(12, 14, 18, 0.94);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.34);
+  background: var(--card-bg-solid);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
   color: var(--ink-strong);
   font-size: 0.86rem;
   font-weight: 400;
@@ -235,9 +233,9 @@ html[data-theme="light"] .writing-heatmap-chart::-webkit-scrollbar-track {
 }
 
 html[data-theme="light"] .writing-heatmap-tooltip {
-  border-color: rgba(29, 37, 48, 0.14);
-  background: rgba(255, 250, 240, 0.96);
-  box-shadow: 0 18px 44px rgba(92, 74, 47, 0.18);
+  border-color: var(--line-strong);
+  background: var(--card-bg-solid);
+  box-shadow: 0 10px 26px rgba(24, 34, 48, 0.08);
 }
 
 @media (max-width: 720px) {
