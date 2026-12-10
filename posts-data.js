@@ -2,6 +2,28 @@
 (() => {
   window.__BLOG_POSTS__ = [
     {
+      "id": "week22-deep-rnn-bidirectional-leakage",
+      "href": "posts/week22-deep-rnn-bidirectional-leakage.html",
+      "title": "第二十二周学习复盘：深层循环网络、双向编码与未来泄漏",
+      "date": "2026-12-10",
+      "updated": "2026-12-10",
+      "category": "学习札记",
+      "excerpt": "学习第9章9.3—9.4，核对深层LSTM与双向RNN方程，记录单双层GRU/LSTM深度对照、双向语言模型未来泄漏及零泄漏完形填空。",
+      "tags": [
+        "Python",
+        "PyTorch",
+        "深度学习",
+        "RNN",
+        "GRU",
+        "LSTM",
+        "双向RNN",
+        "语言模型",
+        "周报"
+      ],
+      "words": 6173,
+      "readTime": 18
+    },
+    {
       "id": "week21-bptt-rnn-gru-lstm-comparison",
       "href": "posts/week21-bptt-rnn-gru-lstm-comparison.html",
       "title": "第二十一周学习复盘：BPTT、GRU与LSTM对照",

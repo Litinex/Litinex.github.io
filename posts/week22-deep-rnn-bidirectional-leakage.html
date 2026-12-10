@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+  <title>第二十二周学习复盘：深层循环网络、双向编码与未来泄漏 | 风迁夏回</title>
+  <meta name="description" content="学习第9章9.3—9.4，核对深层LSTM与双向RNN方程，记录单双层GRU/LSTM深度对照、双向语言模型未来泄漏及零泄漏完形填空。">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#111318">
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      let theme = "";
+      try {
+        const stored = localStorage.getItem("blog-theme");
+        if (stored === "light" || stored === "dark") theme = stored;
+      } catch (error) {
+        // Storage can be blocked; fall back to the system preference.
+      }
+      if (!theme) theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      root.dataset.theme = theme;
+      if (meta) meta.content = theme === "light" ? "#edf0f4" : "#111318";
+    })();
+  </script>
+  <link rel="canonical" href="https://yezizhuang.top/posts/week22-deep-rnn-bidirectional-leakage.html">
+  <meta property="og:title" content="第二十二周学习复盘：深层循环网络、双向编码与未来泄漏 | 风迁夏回">
+  <meta property="og:description" content="学习第9章9.3—9.4，核对深层LSTM与双向RNN方程，记录单双层GRU/LSTM深度对照、双向语言模型未来泄漏及零泄漏完形填空。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://yezizhuang.top/posts/week22-deep-rnn-bidirectional-leakage.html">
+  <meta property="og:image" content="https://yezizhuang.top/assets/pytorch-week22-depth-perplexity.png">
+  <meta property="og:site_name" content="风迁夏回">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <!-- font-assets -->
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-5a5ceb572e259609.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=2fa52cab">
+  <link rel="stylesheet" href="../assets/fonts/page-week22-deep-rnn-bidirectional-leakage.css?v=19b5dd09">
+  <!-- /font-assets -->
+  <!-- partial:article-assets -->
+  <link rel="stylesheet" href="../styles.css?v=62b84556">
+  <script src="../posts-data.js?v=e1247bcd" defer></script>
+  <script src="../related-posts-data.js?v=47a269a0" defer></script>
+  <script src="../taxonomy.js?v=e3d35f98" defer></script>
+  <script src="../article-images.js?v=2d5510b7" defer></script>
+  <script src="../article-reader.js?v=0fb906c3" defer></script>
+  <script src="../learning-progress.js?v=3ed53dd0" defer></script>
+  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../code-blocks.js?v=74f8fbb6" defer></script>
+  <script src="../ambient-background.js?v=355ba8ac" defer></script>
+  <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
+  <script src="../music-player.js?v=3bd0e03f" defer></script>
+  <script src="../views.js?v=9ca75c39" defer></script>
+  <script src="../theme-toggle.js?v=790264f4" defer></script>
+  <script src="../page-transitions.js?v=909c2440" defer></script>
+  <script src="../surface-highlights.js?v=46fd80c0" defer></script>
+  <!-- /partial:article-assets -->
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第二十二周学习复盘：深层循环网络、双向编码与未来泄漏","description":"学习第9章9.3—9.4，核对深层LSTM与双向RNN方程，记录单双层GRU/LSTM深度对照、双向语言模型未来泄漏及零泄漏完形填空。","image":"https://yezizhuang.top/assets/pytorch-week22-depth-perplexity.png","url":"https://yezizhuang.top/posts/week22-deep-rnn-bidirectional-leakage.html","datePublished":"2026-12-10","dateModified":"2026-12-10","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+  </script>
+</head>
+<body class="article-page knn-article-page" data-post-id="week22-deep-rnn-bidirectional-leakage">
+  <main class="article-shell">
+    <!-- partial:article-header -->
+    <header class="article-toolbar">
+      <a class="article-site-brand" href="../index.html" aria-label="风迁夏回首页">
+        <span class="article-site-brand-mark" aria-hidden="true"></span>
+        <span class="article-site-brand-copy"><strong>风迁夏回</strong><small>Personal Journal</small></span>
+      </a>
+      <div class="header-actions">
+        <nav class="article-site-nav" aria-label="主导航">
+          <a href="../index.html">主页</a>
+          <a href="../archive.html">归档</a>
+          <a href="../about.html">关于</a>
+        </nav>
+      </div>
+    </header>
+    <!-- /partial:article-header -->
+    <header class="article-header">
+      <p class="meta">2026.12.10 · 学习札记 · 约 18 分钟</p>
+      <h1>第二十二周学习复盘：<span class="article-title-topic">深层循环网络、双向编码与未来泄漏</span></h1>
+      <p class="article-deck">从层间堆叠与前后向拼接出发，核对深层与双向循环网络，并区分单向因果生成与双向编码边界。</p>
+    </header>
+
+    <article class="article-body knn-guide">
+      <p class="article-lead">第21周把单层RNN、GRU和LSTM放进同一份100轮预算做了对照，第22周继续追问三个结构问题：把循环层垂直堆叠变深，隐状态和梯度会怎样变化？加上一条从后向前扫描的反向链，为什么用于预测下一个字符会制造极低困惑度的假象？去掉泄漏后，双向编码在什么任务里才真正有效？本周按本地《动手学深度学习》2.0版第9章9.3—9.4完成深层与双向循环网络实验。</p>
+      <p><b>本周完成：</b>8个编号示例、11项自动测试、8组权重保存恢复与3张实验图。固定100轮预算下，单/双层GRU与LSTM的验证困惑度依次为8.8720、14.7283、9.9796、16.9118（一元基线16.9121）；双向LSTM误用于语言建模时，块内联合困惑度虚低至1.1851，切回严格因果前缀后飙升至14.6254；在零泄漏字符完形填空上，双向LSTM准确率达50.30%，明显高于两个单向对照（37.51%与36.23%）。博客发布于2026年12月10日，周报日期按周序为12月20日。</p>
+      <h2>一、深层循环网络：状态既沿时间也沿层传递</h2>
+      <p>单层循环网络只靠一组递归变换把输入映射到输出。若把多层循环单元垂直堆叠起来，第l层在时间步t的隐状态同时依赖本层上一时间步的状态，以及上一层在同一时间步传上来的隐状态。对第1层而言，输入就是原始词元表示；最后输出层只读取最顶层L的隐状态。</p>
+      <pre data-code-id="week22-deep-lstm"><code class="language-python">for layer in range(module.num_layers):
+    hidden, memory = hidden_all[layer], memory_all[layer]
+    outputs = []
+    for step_input in layer_input:
+        hidden, memory = manual_lstm_step(step_input, hidden, memory, ...)
+        outputs.append(hidden)
+    layer_input = torch.stack(outputs, dim=0)</code></pre>
+      <p>为了确认PyTorch中多层堆叠的逐层传递细节，本周在float64精度下手动展开2层单向LSTM，与原生nn.LSTM(num_layers=2)逐项核对输出、全部层的H和C终态以及输入、初始状态和全部层参数的梯度。示例测得最大输出差异1.110e-16、最大H差异5.551e-17、最大C差异1.110e-16，全部梯度最大差异1.776e-15。</p>
+      <h2>二、双向循环网络：前向与反向拼接的2h表示</h2>
+      <p>单向循环网络在位置t只能看到0到t的过去信息；双向循环网络再增加一条从序列末端T−1反向扫描到0的循环链，并把同一时间步的前向状态与反向状态沿特征维拼接成长度为2h的向量送入输出层（或在多层结构中送入下一双向层）。</p>
+      <pre data-code-id="week22-birnn-concat"><code class="language-python">for step_input in inputs:
+    forward_hidden = torch.tanh(F.linear(step_input, w_ih, b_ih) + F.linear(forward_hidden, w_hh, b_hh))
+for step_input in reversed(inputs.unbind(dim=0)):
+    backward_hidden = torch.tanh(F.linear(step_input, w_ih_rev, b_ih_rev) + F.linear(backward_hidden, w_hh_rev, b_hh_rev))
+outputs = torch.cat((forward_stack, backward_stack), dim=-1)</code></pre>
+      <p>本周在float64下手动展开单层双向tanh RNN，与nn.RNN(bidirectional=True)比较拼接后的2h输出、前向与反向两条终态以及全部输入、状态和参数梯度。实测最大输出差异2.220e-16、最大终态差异1.388e-16、全部梯度最大差异5.329e-15。</p>
+      <h2>三、层数、方向数与隐状态形状</h2>
+      <p>在时间优先布局下，输入词元经独热编码为(time,batch,28)，输出logits保持(time,batch,28)，而循环隐状态的第一维是num_layers×num_directions。对LSTM而言，H与C各自拥有这一形状，因此2层双向LSTM同时维护两组(4,batch,128)状态，按层交错存放各层的前向与反向状态。</p>
+      <div class="knn-table-wrap" role="region" aria-label="深层与双向结构参数及状态形状" tabindex="0"><table class="knn-table"><thead><tr><th>模型</th><th>层数</th><th>方向数</th><th>参数量</th><th>状态形状（batch=2, hidden=128）</th></tr></thead><tbody><tr><td>gru_l1</td><td>1</td><td>1</td><td>64,284</td><td>(1, 2, 128)</td></tr><tr><td>gru_l2</td><td>2</td><td>1</td><td>163,356</td><td>(2, 2, 128)</td></tr><tr><td>lstm_l1</td><td>1</td><td>1</td><td>84,508</td><td>(1, 2, 128) / (1, 2, 128)</td></tr><tr><td>lstm_l2</td><td>2</td><td>1</td><td>216,604</td><td>(2, 2, 128) / (2, 2, 128)</td></tr><tr><td>bilstm_l1</td><td>1</td><td>2</td><td>168,988</td><td>(2, 2, 128) / (2, 2, 128)</td></tr><tr><td>bilstm_l2</td><td>2</td><td>2</td><td>564,252</td><td>(4, 2, 128) / (4, 2, 128)</td></tr></tbody></table></div>
+      <p>单向多层模型跨块传递时，把整段切分后只要延续全部层的H（以及LSTM的C），分块前向与整段前向输出一致，跨批次截断也沿用detach_state同时截断所有层。但双向模型切块后，前一块的反向链无法跨越切分点读到后一块内容，整段前向与分块续状态前向本质上不等价；这一点已写入自动测试验证。</p>
+      <h2>四、因果性探针：未来信息怎样泄漏进来</h2>
+      <p>语言模型在位置t预测下一词元y[t]=x[t+1]，要求t位置的logits绝不能依赖位置t+1及之后的输入。本周构造了长度为9的序列探针：只改写位置5的一个词元，同时检查位置0—4的logits变化量，以及位置4的logits对位置5—8独热输入的反向梯度。</p>
+      <pre data-code-id="week22-leakage-probe"><code class="language-python">perturbed[perturb_index] = (perturbed[perturb_index] + 1) % vocab_size
+earlier_max = (base_logits - perturbed_logits).abs()[:perturb_index].max().item()
+grad_prev = torch.autograd.grad(logits[perturb_index - 1, 0].sum(), one_hot)[0]
+immediate_next_grad = grad_prev[perturb_index].abs().max().item()</code></pre>
+      <p>4个单向模型（GRU-1L、GRU-2L、LSTM-1L、LSTM-2L）的前序logits变化与未来输入梯度全部严格为0.0；而BiLSTM-1L与BiLSTM-2L在扰动位置5后，位置4的logits立刻产生非零偏移（1.957e-04与8.126e-06），且对紧邻下一词元的梯度分别为8.387e-04与1.962e-05。也就是说，在下一词元预测里，双向反向链直接把答案本身送回了当前步。</p>
+      <h2>五、固定100轮深度对照与算力成本</h2>
+      <p>语言模型部分沿用第20—21周的《时间机器》划分：前10000字符训练、紧接着4000字符验证、28项词表仅在训练片段拟合（验证未知字符数0）。训练前在实验方案中固定全部超参数：隐藏维数128、dropout=0、CPU单线程确定性算法、每模型重设seed=42、全部权重N(0,0.01)、全部偏置0、SGD学习率1.0、梯度裁剪阈值1.0、batch32、时间步35、100轮共800次更新，固定报告第100轮。</p>
+      <div class="knn-table-wrap" role="region" aria-label="固定第100轮深度对照与双向误用结果" tabindex="0"><table class="knn-table"><thead><tr><th>模型</th><th>参数量</th><th>在线训练困惑度</th><th>完整训练困惑度</th><th>续状态验证困惑度</th><th>块内联合困惑度</th><th>严格前缀因果困惑度</th><th>秒数</th></tr></thead><tbody><tr><td>GRU-1L</td><td>64,284</td><td>8.7872</td><td>8.7694</td><td>8.8720</td><td>8.9503</td><td>8.9503</td><td>9.46</td></tr><tr><td>GRU-2L</td><td>163,356</td><td>15.4692</td><td>15.5588</td><td>14.7283</td><td>14.7273</td><td>14.7273</td><td>19.72</td></tr><tr><td>LSTM-1L</td><td>84,508</td><td>10.1440</td><td>10.2360</td><td>9.9796</td><td>10.0220</td><td>10.0220</td><td>7.55</td></tr><tr><td>LSTM-2L</td><td>216,604</td><td>17.4626</td><td>17.4248</td><td>16.9118</td><td>16.9269</td><td>16.9269</td><td>16.09</td></tr><tr><td>BiLSTM-1L（误用反例）</td><td>168,988</td><td>1.3543</td><td>1.3243</td><td>1.3150</td><td>1.1851</td><td>14.6254</td><td>14.59</td></tr></tbody></table></div>
+      <p>可以看到两个明显现象：第一，单层GRU（8.8720）与单层LSTM（9.9796）完整复现了第21周的验证成绩；第二，在相同N(0,0.01)小初始化和固定100轮SGD下，堆叠第2层并没有自动带来收益——GRU-2L验证困惑度为14.7283，LSTM-2L则停在16.9118，几乎与一元字符基线16.9121持平。</p>
+      <figure class="knn-figure"><picture><source type="image/webp" srcset="../assets/pytorch-week22-depth-perplexity-800.webp 800w, ../assets/pytorch-week22-depth-perplexity.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)"><img src="../assets/pytorch-week22-depth-perplexity.png" alt="单层与双层GRU、LSTM的在线训练困惑度和固定轮次验证困惑度，含一元字符基线" width="1920" height="768" loading="lazy" decoding="async"></picture><figcaption>固定100轮、同初始化N(0,0.01)与SGD lr=1.0；双层模型本次未能超过单层，LSTM-2L接近基线。</figcaption></figure>
+      <figure class="knn-figure"><picture><source type="image/webp" srcset="../assets/pytorch-week22-depth-cost-800.webp 800w, ../assets/pytorch-week22-depth-cost.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)"><img src="../assets/pytorch-week22-depth-cost.png" alt="五个语言模型配置的参数量与CPU训练及定期验证的单次耗时" width="1920" height="768" loading="lazy" decoding="async"></picture><figcaption>相同每层隐维128下，加深或改为双向都会显著增加参数与单次CPU耗时。</figcaption></figure>
+      <p>翻看每轮梯度范数能直观看出原因：五个模型100轮内的最大裁剪前梯度范数依次为0.716741、0.658225、1.011114、0.189794、1.698741（触发裁剪批次数依次为0、0、1、0、12）。LSTM-2L的最大梯度范数只有0.189794，因为信号连续穿过两层小方差随机权重和多层门控后衰减严重，100轮定长SGD主要只学到了高频字符偏置。这说明“盲目叠层”在未调整初始化、学习率或训练轮次时反而更难优化，并不是证明深层LSTM本身没有表达力。</p>
+      <h2>六、双向模型误用于生成：1.1851的假象与14.6254的现实</h2>
+      <p>为了把教材9.4的警示落到同一套数据上，本周在同一115个验证块（3999个目标、每块从零状态出发）上同时跑了两种评估：一是块内联合前向（整块35字符一次送入），二是严格前缀因果前向（预测第k步时只喂入0..k前缀，不暴露未来字符）。</p>
+      <p>全部4个单向模型的两种评估完全一致，最大logits差不超过2.384e-06；但BiLSTM-1L的块内联合困惑度低至1.1851，切回无未来信息的严格前缀因果评估后立刻暴涨到14.6254，最大logits差高达11.26。续状态评估1.3150略高于零初始化块内1.1851，原因在于把上一块开头处的反向终态传给下一块末尾，时间方向本身已错位，但二者同样建立在块内未来泄漏之上。</p>
+      <div class="knn-table-wrap" role="region" aria-label="固定前缀原始贪心生成记录" tabindex="0"><table class="knn-table"><thead><tr><th>模型</th><th>前缀</th><th>前缀加50个生成字符</th></tr></thead><tbody><tr><td>GRU-1L</td><td>time traveller</td><td>time travellere the the the the the the the the the the the the </td></tr><tr><td>GRU-1L</td><td>traveller</td><td>travellere the the the the the the the the the the the the </td></tr><tr><td>GRU-2L</td><td>time traveller</td><td>time travellere te ae ae ae ae ae ae ae ae ae ae ae ae ae ae ae </td></tr><tr><td>GRU-2L</td><td>traveller</td><td>travellere te ae ae ae ae ae ae ae ae ae ae ae ae ae ae ae </td></tr><tr><td>LSTM-1L</td><td>time traveller</td><td>time travellere the the the the the the the the the the the the </td></tr><tr><td>LSTM-1L</td><td>traveller</td><td>travellere the the the the the the the the the the the the </td></tr><tr><td>LSTM-2L</td><td>time traveller</td><td>time traveller                                                  </td></tr><tr><td>LSTM-2L</td><td>traveller</td><td>traveller                                                  </td></tr><tr><td>BiLSTM-1L（误用反例）</td><td>time traveller</td><td>time travellerererererererererererererererererererererererererer</td></tr><tr><td>BiLSTM-1L（误用反例）</td><td>traveller</td><td>travellerererererererererererererererererererererererererer</td></tr></tbody></table></div>
+      <p>从原始贪心生成结果也能一眼看到差异：BiLSTM-1L在真正逐字符生成时看不到未来字符，直接退化成反复拼接er的死循环，复现了教材9.4的经典失败现象；LSTM-2L则因优化不足几乎只输出最高频的空格字符。以上输出均保留原始文本，没有手工修剪。</p>
+      <h2>七、回到正当场景：零泄漏字符完形填空</h2>
+      <p>双向循环网络并不是“不能用”，而是应该用在全序列可见的编码或填空任务中。本周在同一份10000/4000字符划分上构造了21字符窗口（左右各10字符），强制把中心位置替换成新增的&lt;mask&gt;词元（共29项输入词表），要求预测被遮蔽的原字符。自动测试与脚本断言确认全部4990条训练样本与3980条验证样本的中心位置均为&lt;mask&gt;，不存在任何目标泄漏。</p>
+      <p>为了排除“双向只是参数更多才赢”的疑问，除了隐藏维64的单向与双向LSTM（参数26,140与52,252），还额外加入隐藏维128的单向LSTM（参数85,020，比双向模型多出62.7%）。三者使用相同Adam学习率0.003、batch64、裁剪1.0，预先固定第20轮报告：</p>
+      <div class="knn-table-wrap" role="region" aria-label="固定第20轮零泄漏字符完形填空结果" tabindex="0"><table class="knn-table"><thead><tr><th>模型</th><th>方向与隐维</th><th>参数量</th><th>训练准确率</th><th>验证准确率</th><th>验证困惑度</th><th>秒数</th></tr></thead><tbody><tr><td>uni_cloze_h64</td><td>单向，h=64</td><td>26,140</td><td>64.27%</td><td>37.51%</td><td>10.2880</td><td>7.80</td></tr><tr><td>uni_cloze_h128</td><td>单向，h=128</td><td>85,020</td><td>94.07%</td><td>36.23%</td><td>18.5367</td><td>19.10</td></tr><tr><td>bi_cloze_h64</td><td>双向，h=64</td><td>52,252</td><td>96.11%</td><td>50.30%</td><td>7.7250</td><td>14.89</td></tr></tbody></table></div>
+      <figure class="knn-figure"><picture><source type="image/webp" srcset="../assets/pytorch-week22-bidir-leakage-cloze-800.webp 800w, ../assets/pytorch-week22-bidir-leakage-cloze.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)"><img src="../assets/pytorch-week22-bidir-leakage-cloze.png" alt="左图比较语言模型块内联合与严格前缀因果困惑度；右图比较零泄漏完形填空单向与双向准确率" width="1920" height="768" loading="lazy" decoding="async"></picture><figcaption>左图揭示双向模型用于语言建模时的未来泄漏假象；右图展示在零泄漏完形填空中的真实右侧上下文收益。</figcaption></figure>
+      <p>众数字符（空格）基线准确率为17.49%，平滑一元基线困惑度为16.9219。即使参数更少，双向模型bi_cloze_h64的验证准确率仍达到50.30%（困惑度7.7250），比单向h=64高出12.79个百分点，比参数更多的单向h=128高出14.07个百分点。这证明在无泄漏前提下，增益确实来自右侧上下文编码，而非单纯堆参数。</p>
+      <p>需要坦诚记录的是，三个完形填空模型在第10轮后均出现不同程度过拟合：例如bi_cloze_h64在第10轮验证准确率为52.71%（困惑度5.0788），uni_cloze_h128在第10轮为41.13%（困惑度8.1444）。遵循训练前写定的口径，本文仍统一报告第20轮，不按验证最好轮次挑数字。</p>
+      <h2>八、本周验证、结论边界与下一周计划</h2>
+      <p>本周8个编号示例与绘图脚本全部运行通过，11项自动测试覆盖2层LSTM与双向RNN方程/梯度、多层多方向状态形状、严格因果与未来泄漏探针、多层分块续状态与双向分块不等价、全层detach、尾块评估计数、完形填空零泄漏与右侧上下文依赖、真实两批训练以及保存恢复。全部8组权重均保存结构元信息，再次载入后的logits与全部状态逐位一致。</p>
+      <p>本组实验仍属于单种子、同一本书相邻短片段的教学对照，没有独立测试集，也未对深层模型做初始化、学习率或dropout搜索；结果只说明当前固定预算下的机制差异，不能推导深层RNN或门控模型的一般性能上限。</p>
+      <p>第23周将继续学习第9章9.5—9.6（机器翻译与数据集、编码器—解码器架构），梳理源/目标词表构建、填充掩码和定长批量对齐，并实现最小化的编码器—解码器接口。</p>
+      <p>以下链接对应本地教材2.0旧版站与PyTorch状态形状说明：</p>
+      <ul><li><a href="https://zh-v2.d2l.ai/chapter_recurrent-modern/deep-rnn.html">9.3 深度循环神经网络</a></li><li><a href="https://zh-v2.d2l.ai/chapter_recurrent-modern/bi-rnn.html">9.4 双向循环神经网络</a></li><li><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.LSTM.html">PyTorch nn.LSTM多层与双向状态形状文档</a></li></ul>
+    </article>
+
+    <nav class="article-pagination" aria-label="文章导航">
+      <a class="article-pagination-link article-pagination-link-prev" href="week21-bptt-rnn-gru-lstm-comparison.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：BPTT、GRU与LSTM对照</span></a>
+      <span class="article-pagination-link article-pagination-link-next is-disabled" aria-disabled="true"><span class="article-pagination-link-text">已经是最新一篇</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+    </nav>
+  </main>
+</body>
+</html>
