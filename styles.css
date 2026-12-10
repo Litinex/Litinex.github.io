@@ -753,8 +753,26 @@ strong {
 }
 
 ::selection {
-  background: rgba(215, 180, 106, 0.32);
+  background: color-mix(in srgb, var(--primary) 28%, transparent);
   color: var(--ink-strong);
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5em;
+  margin: 0 3px;
+  padding: 1px 6px;
+  border: 1px solid var(--capsule-border);
+  border-radius: 999px;
+  background: var(--capsule-fill-subtle);
+  color: var(--ink-strong);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.35;
+  vertical-align: baseline;
 }
 
 .page-transition-overlay {
@@ -1663,8 +1681,8 @@ button.tag-chip {
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: rgba(215, 180, 106, 0.16);
-  color: var(--gold);
+  background: var(--capsule-fill-subtle);
+  color: var(--muted-strong);
   font-size: 0.72rem;
 }
 
@@ -6018,7 +6036,8 @@ html[data-theme="light"] .archive-taxonomy-panel .tag-chip-button[aria-pressed="
 }
 
 .archive-taxonomy-panel .tag-chip-button[aria-pressed="true"] .tag-chip-count {
-  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  color: var(--ink-strong);
 }
 
 .post-tags .tag-chip,
