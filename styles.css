@@ -6304,3 +6304,110 @@ html[data-theme="dark"] .knn-figure {
     min-height: 36px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   2026-12-10 Desktop polish pass
+   Header parity between home and articles, a self-explaining theme switch,
+   calmer article lead, symmetric reading column, quieter card arrows.
+   Mobile layout (<=720px) is intentionally untouched.
+   --------------------------------------------------------------------------- */
+
+/* Theme switch: show the "other" icon faintly in the empty half of the track. */
+.theme-toggle-track::before,
+.theme-toggle-track::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  background: var(--muted-strong);
+  -webkit-mask: var(--toggle-icon) center / contain no-repeat;
+  mask: var(--toggle-icon) center / contain no-repeat;
+  pointer-events: none;
+}
+
+.theme-toggle-track::before {
+  --toggle-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z'/%3E%3C/svg%3E");
+  left: calc(26% - 7px);
+  opacity: calc(var(--toggle-position) * 0.5);
+}
+
+.theme-toggle-track::after {
+  --toggle-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4' fill='black'/%3E%3Cpath d='M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8'/%3E%3C/svg%3E");
+  left: calc(74% - 7px);
+  opacity: calc((1 - var(--toggle-position)) * 0.5);
+}
+
+.theme-toggle:hover .theme-toggle-track::before,
+.theme-toggle:hover .theme-toggle-track::after {
+  background: var(--ink-strong);
+}
+
+/* Light mode: the disc was a faint grey smudge; give it paper and a hairline. */
+html[data-theme="light"] .theme-toggle-thumb {
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  background: var(--card-bg-solid);
+  box-shadow: 0 1px 3px rgba(24, 34, 48, 0.14);
+}
+
+/* Articles live under the archive section: mark it like the home header does. */
+.article-site-nav a[aria-current="true"] {
+  border-color: var(--capsule-border-active);
+  background: var(--capsule-fill-active);
+  color: var(--ink-strong);
+  text-decoration: none;
+}
+
+/* View counter: match the " · " rhythm of the static meta text. */
+.view-count {
+  gap: 0.3em;
+  margin-left: 0.3em;
+}
+
+/* Article lead: still the opening voice, but no longer five lines of bold. */
+.knn-guide .article-lead,
+.article-body .article-lead {
+  font-weight: 450;
+}
+
+html[data-theme="dark"] .knn-guide .article-lead,
+html[data-theme="dark"] .article-body .article-lead {
+  color: color-mix(in srgb, var(--ink-strong) 88%, var(--ink));
+}
+
+@media (min-width: 721px) {
+  /* Article header: full-bleed bar aligned to the same page grid as home. */
+  .article-toolbar {
+    margin-top: -24px;
+    margin-inline: calc(50% - 50vw);
+    padding-inline: max(16px, calc((100vw - var(--page-width)) / 2));
+    min-height: 66px;
+  }
+
+  /* Paragraphs share the full measure with headings and figures, so the
+     reading column no longer leaves a lopsided gutter on the right. */
+  .article-body p,
+  .article-body li {
+    max-width: none;
+  }
+
+  /* Keep the sticky TOC clear of the floating music button. */
+  .article-toc {
+    max-height: calc(100vh - 88px - 96px);
+  }
+}
+
+/* Card arrow: only appears as a hover affordance on pointer devices. */
+@media (hover: hover) and (min-width: 721px) {
+  .post-card-arrow {
+    opacity: 0;
+    transition: opacity 180ms ease, transform 180ms ease, border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+  }
+
+  .post-card:hover .post-card-arrow,
+  .post-card:focus-within .post-card-arrow {
+    opacity: 1;
+  }
+}
+

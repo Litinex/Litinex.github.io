@@ -8,6 +8,8 @@
       containerId: "busuanzi_container_page_pv",
       valueId: "busuanzi_value_page_pv",
       label: "浏览量",
+      // Tiny counts read as "nobody is here" rather than as useful data.
+      minVisible: 10,
       enabled: () => document.body.classList.contains("article-page"),
       mount: () => document.querySelector(".article-header .meta"),
     },
@@ -49,7 +51,7 @@
     container.append(separator, labelEl, valueEl);
     mountEl.appendChild(container);
 
-    return { container, valueEl };
+    return { container, valueEl, minVisible: 0 };
   }
 
   function loadBusuanziScript() {
@@ -65,7 +67,7 @@
     document.head.appendChild(script);
   }
 
-  function revealWhenReady(container, valueEl) {
+  function revealWhenReady({ container, valueEl, minVisible }) {
     const initial = valueEl.textContent;
     let attempts = 0;
     const maxAttempts = 20;
@@ -76,7 +78,12 @@
       const value = (valueEl.textContent || "").trim();
 
       if (value && value !== initial) {
-        container.hidden = false;
+        const count = Number.parseInt(value.replace(/[^0-9]/g, ""), 10);
+        if (minVisible && !(count >= minVisible)) {
+          container.remove();
+        } else {
+          container.hidden = false;
+        }
         window.clearInterval(timer);
         return;
       }
@@ -91,14 +98,14 @@
   const mountedCounters = COUNTERS.map((counter) => {
     if (!counter.enabled()) return null;
     const mountEl = counter.mount();
-    return ensureCounter(counter, mountEl);
+    const mounted = ensureCounter(counter, mountEl);
+    if (mounted) mounted.minVisible = counter.minVisible || 0;
+    return mounted;
   }).filter(Boolean);
 
   if (mountedCounters.length === 0) return;
 
   loadBusuanziScript();
-  mountedCounters.forEach(({ container, valueEl }) =>
-    revealWhenReady(container, valueEl)
-  );
+  mountedCounters.forEach(revealWhenReady);
 })();
 
