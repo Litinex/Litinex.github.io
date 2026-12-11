@@ -15,6 +15,7 @@ const mimeTypes = new Map([
   [".jpeg", "image/jpeg"],
   [".png", "image/png"],
   [".webp", "image/webp"],
+  [".xml", "application/xml; charset=utf-8"],
 ]);
 
 function workspaceDependencyPaths() {

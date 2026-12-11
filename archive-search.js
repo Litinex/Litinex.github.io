@@ -176,6 +176,24 @@
       }
 
       card.append(aside, body);
+      const covers = window.__BLOG_POST_COVERS__ && typeof window.__BLOG_POST_COVERS__ === "object"
+        ? window.__BLOG_POST_COVERS__
+        : {};
+      const coverSrc = safeText(covers[safeText(post.id)]);
+      if (coverSrc) {
+        item.classList.add("has-thumb");
+        const thumb = document.createElement("a");
+        thumb.className = "post-card-thumb";
+        thumb.href = href;
+        thumb.tabIndex = -1;
+        thumb.setAttribute("aria-hidden", "true");
+        const img = document.createElement("img");
+        img.src = coverSrc;
+        img.alt = "";
+        img.decoding = "async";
+        thumb.appendChild(img);
+        card.appendChild(thumb);
+      }
       item.appendChild(card);
       listElement.appendChild(item);
     });

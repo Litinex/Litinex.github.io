@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>风迁夏回</title>
+    <link>https://yezizhuang.top/</link>
+    <description>一个关于写作、技术与日常观察的个人博客。记录长期学习、项目复盘和生活片段。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Thu, 10 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <atom:link href="https://yezizhuang.top/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>第二十二周学习复盘：深层循环网络、双向编码与未来泄漏</title>
+      <link>https://yezizhuang.top/posts/week22-deep-rnn-bidirectional-leakage.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week22-deep-rnn-bidirectional-leakage.html</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>学习第9章9.3—9.4，核对深层LSTM与双向RNN方程，记录单双层GRU/LSTM深度对照、双向语言模型未来泄漏及零泄漏完形填空。</description>
+    </item>
+    <item>
+      <title>第二十一周学习复盘：BPTT、GRU与LSTM对照</title>
+      <link>https://yezizhuang.top/posts/week21-bptt-rnn-gru-lstm-comparison.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week21-bptt-rnn-gru-lstm-comparison.html</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>学习8.7与9.1—9.2，展开BPTT和门控方程，记录RNN、GRU、LSTM固定100轮的字符级训练、状态核对与验证困惑度。</description>
+    </item>
+    <item>
+      <title>第二十周学习复盘：RNN从零实现、隐状态与困惑度</title>
+      <link>https://yezizhuang.top/posts/week20-rnn-scratch-concise-perplexity.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week20-rnn-scratch-concise-perplexity.html</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>学习第8章8.4—8.6，核对手写RNN与nn.RNN的输出和梯度，记录字符级训练、隐状态截断、梯度裁剪及验证困惑度。</description>
+    </item>
+    <item>
+      <title>第十九周学习复盘：序列模型、文本预处理与采样</title>
+      <link>https://yezizhuang.top/posts/week19-sequence-text-language-model-data.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week19-sequence-text-language-model-data.html</guid>
+      <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>学习第8章8.1—8.3，记录自回归MLP的单步与递归预测、时间机器语料清洗、词表词频和随机顺序采样检查。</description>
+    </item>
+    <item>
+      <title>第十八周学习复盘：ResNet与DenseNet统一预算对照</title>
+      <link>https://yezizhuang.top/posts/week18-resnet-densenet-controlled-comparison.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week18-resnet-densenet-controlled-comparison.html</guid>
+      <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>复习BatchNorm手算，统一数据划分和五轮训练预算，记录ResNet与DenseNet教学变体的准确率、耗时、混淆矩阵及实验边界。</description>
+    </item>
+    <item>
+      <title>第十七周学习复盘：BatchNorm、ResNet与DenseNet</title>
+      <link>https://yezizhuang.top/posts/week17-batchnorm-resnet-densenet-review.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week17-batchnorm-resnet-densenet-review.html</guid>
+      <pubDate>Sun, 08 Nov 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>学习批量规范化、残差网络和稠密网络，记录BatchNorm状态、残差捷径、DenseBlock通道增长与ResNet教学实验。</description>
+    </item>
+    <item>
+      <title>第十六周学习复盘：AlexNet、VGG、NiN与GoogLeNet</title>
+      <link>https://yezizhuang.top/posts/week16-alexnet-vgg-nin-googlenet-review.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week16-alexnet-vgg-nin-googlenet-review.html</guid>
+      <pubDate>Mon, 02 Nov 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>学习现代卷积网络的可复用模块，核对AlexNet、VGG、NiN与Inception结构，并记录96×96教学变体的独立验证和最终测试结果。</description>
+    </item>
+    <item>
+      <title>第十五周学习复盘：卷积、池化与LeNet</title>
+      <link>https://yezizhuang.top/posts/week15-convolution-pooling-lenet-review.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week15-convolution-pooling-lenet-review.html</guid>
+      <pubDate>Mon, 26 Oct 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>学习《动手学深度学习》第6章，从零实现互相关、多通道与池化，在Fashion-MNIST上训练LeNet，并记录完整曲线和类别混淆。</description>
+    </item>
+    <item>
+      <title>第十四周学习复盘：模型构造、参数管理与验证隔离</title>
+      <link>https://yezizhuang.top/posts/week14-model-parameters-device-house-validation-review.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week14-model-parameters-device-house-validation-review.html</guid>
+      <pubDate>Sun, 18 Oct 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>复现《动手学深度学习》第5章的模型构造、参数管理、自定义层、模型读写和GPU迁移，并用逐折预处理比较房价基线参数。</description>
+    </item>
+    <item>
+      <title>结构化开发与数据流图：从看懂图到记住考点</title>
+      <link>https://yezizhuang.top/posts/structured-development-data-flow-diagram-guide.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/structured-development-data-flow-diagram-guide.html</guid>
+      <pubDate>Tue, 13 Oct 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>整理软考课程第19集，用奶茶店订单贯穿抽象、模块化、耦合与内聚、数据字典、DFD分层与平衡，附记忆表、示意图和自测题。</description>
+    </item>
+    <item>
+      <title>软件工程入门：测试怎么做、项目怎么管、质量怎么衡量</title>
+      <link>https://yezizhuang.top/posts/software-testing-project-management-quality-guide.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/software-testing-project-management-quality-guide.html</guid>
+      <pubDate>Mon, 12 Oct 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>根据软考课程第18集，用奶茶店小程序讲清黑盒与白盒测试、覆盖标准、甘特图与PERT、风险管理、软件质量和McCabe环路复杂度。</description>
+    </item>
+    <item>
+      <title>第十三周学习复盘：反向传播、初始化与房价预测</title>
+      <link>https://yezizhuang.top/posts/week13-backprop-initialization-house-price-review.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week13-backprop-initialization-house-price-review.html</guid>
+      <pubDate>Sat, 10 Oct 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>学习《动手学深度学习》第4章后半部分，手算反向传播梯度，观察数值稳定性与初始化，并完成房价预测基线和5折验证。</description>
+    </item>
+    <item>
+      <title>软件开发模型入门：瀑布、迭代、螺旋和敏捷到底怎么选</title>
+      <link>https://yezizhuang.top/posts/software-development-models-beginner-guide.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/software-development-models-beginner-guide.html</guid>
+      <pubDate>Sat, 10 Oct 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>用奶茶店小程序的例子讲清瀑布、演化、增量、螺旋、快速原型、V模型、喷泉和基于构件的开发，并纠正常见混淆。</description>
+    </item>
+    <item>
+      <title>第十二周学习复盘：隐藏层、过拟合与正则化</title>
+      <link>https://yezizhuang.top/posts/week12-mlp-regularization-review.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week12-mlp-regularization-review.html</guid>
+      <pubDate>Mon, 05 Oct 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>学习《动手学深度学习》第4章4.1至4.6，复现多层感知机、欠拟合与过拟合、权重衰减和Dropout。</description>
+    </item>
+    <item>
+      <title>第十一周学习复盘：从线性回归到softmax分类</title>
+      <link>https://yezizhuang.top/posts/week11-linear-softmax-regression-review.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week11-linear-softmax-regression-review.html</guid>
+      <pubDate>Tue, 29 Sep 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>复现《动手学深度学习》第3章，从零实现线性回归与softmax回归，并在Fashion-MNIST上完成多分类训练。</description>
+    </item>
+    <item>
+      <title>PyTorch张量与NumPy互转：内存共享、复制与item()</title>
+      <link>https://yezizhuang.top/posts/pytorch-tensor-numpy-conversion.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/pytorch-tensor-numpy-conversion.html</guid>
+      <pubDate>Tue, 29 Sep 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>用三个可运行实验掌握Tensor与ndarray互转，理解共享内存、独立复制，以及从单元素张量提取Python标量。</description>
+    </item>
+    <item>
+      <title>软件设计师加密算法考点速查：对称、非对称、散列与签名</title>
+      <link>https://yezizhuang.top/posts/software-designer-cryptography-cheatsheet.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/software-designer-cryptography-cheatsheet.html</guid>
+      <pubDate>Tue, 22 Sep 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>整理软件设计师常考的加密算法知识点：对称加密、非对称加密、散列函数、数字签名、数字证书、PKI和高频辨析。</description>
+    </item>
+    <item>
+      <title>软件设计师设计模式速查：23种模式一张地图</title>
+      <link>https://yezizhuang.top/posts/software-design-patterns-cheatsheet.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/software-design-patterns-cheatsheet.html</guid>
+      <pubDate>Tue, 22 Sep 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>用大白话整理软件设计师常考的23种经典设计模式，覆盖创建型、结构型、行为型，以及适配器、工厂、观察者、策略等高频辨析。</description>
+    </item>
+    <item>
+      <title>第十周学习复盘：从张量到自动求导</title>
+      <link>https://yezizhuang.top/posts/week10-pytorch-tensor-autograd-review.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week10-pytorch-tensor-autograd-review.html</guid>
+      <pubDate>Mon, 21 Sep 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>开始学习《动手学深度学习》，通过PyTorch张量、广播、数据预处理、线性代数和自动求导打牢基础。</description>
+    </item>
+    <item>
+      <title>第九周学习复盘：从购物篮中寻找关联规则</title>
+      <link>https://yezizhuang.top/posts/week9-association-analysis-fp-growth-review.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week9-association-analysis-fp-growth-review.html</guid>
+      <pubDate>Mon, 14 Sep 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>复现Apriori和FP-growth，从支持度、置信度、频繁项集到FP树与条件模式基，理解关联分析的两条实现路线。</description>
+    </item>
+    <item>
+      <title>第八周学习复盘：从一堆点到几个簇</title>
+      <link>https://yezizhuang.top/posts/week8-kmeans-clustering-learning-review.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week8-kmeans-clustering-learning-review.html</guid>
+      <pubDate>Mon, 07 Sep 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>复现标准K均值、二分K均值和地图地点聚类，用真实结果理解簇、质心、SSE与随机初始化。</description>
+    </item>
+    <item>
+      <title>第七周学习复盘：让决策树也能预测连续数值</title>
+      <link>https://yezizhuang.top/posts/week7-regression-tree-learning-review.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week7-regression-tree-learning-review.html</guid>
+      <pubDate>Mon, 31 Aug 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>复现回归树、预剪枝、后剪枝和模型树，用节点数量、拟合曲线与相关系数理解树模型怎样处理连续数值。</description>
+    </item>
+    <item>
+      <title>第六周学习复盘：从一条直线开始理解回归</title>
+      <link>https://yezizhuang.top/posts/week6-regression-learning-review.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week6-regression-learning-review.html</guid>
+      <pubDate>Mon, 24 Aug 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>复现标准线性回归、局部加权线性回归、岭回归和前向逐步回归，用真实运行结果理解 RSS、k、lambda 与交叉验证。</description>
+    </item>
+    <item>
+      <title>第五周学习复盘：从一棵会犯错的树桩，到一群会纠错的分类器</title>
+      <link>https://yezizhuang.top/posts/week5-adaboost-learning-review.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/week5-adaboost-learning-review.html</guid>
+      <pubDate>Sun, 16 Aug 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>从单层决策树、样本权重和 alpha 加权投票出发，复现 AdaBoost 三轮训练、病马预测与 ROC-AUC，并记录尚待解决的问题。</description>
+    </item>
+    <item>
+      <title>从打分到概率：零基础学会 Logistic 回归与 Sigmoid 分类</title>
+      <link>https://yezizhuang.top/posts/python-logistic-regression-sigmoid-classification.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/python-logistic-regression-sigmoid-classification.html</guid>
+      <pubDate>Tue, 11 Aug 2026 00:00:00 GMT</pubDate>
+      <category>Python 入门</category>
+      <description>结合《机器学习实战》第五章源码，图解 Sigmoid、决策边界、对数似然和梯度更新，并完成二维分类与病马生存预测。</description>
+    </item>
+    <item>
+      <title>让单词自己投票：零基础学会朴素贝叶斯与垃圾邮件过滤</title>
+      <link>https://yezizhuang.top/posts/python-naive-bayes-spam-filter.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/python-naive-bayes-spam-filter.html</guid>
+      <pubDate>Mon, 27 Jul 2026 00:00:00 GMT</pubDate>
+      <category>Python 入门</category>
+      <description>结合《机器学习实战》第四章源码，从词表、词袋和贝叶斯公式讲起，用50封真实邮件完成垃圾邮件分类。</description>
+    </item>
+    <item>
+      <title>像玩猜谜一样做预测：零基础彻底学会决策树</title>
+      <link>https://yezizhuang.top/posts/python-decision-tree-beginner-guide.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/python-decision-tree-beginner-guide.html</guid>
+      <pubDate>Sun, 26 Jul 2026 00:00:00 GMT</pubDate>
+      <category>Python 入门</category>
+      <description>从连续提问和基尼不纯度讲起，手算最佳切分，再用 Python 与 scikit-learn 完成训练、剪枝、可视化和评估。</description>
+    </item>
+    <item>
+      <title>让邻居替你做决定：零基础学会 K 近邻算法（KNN）</title>
+      <link>https://yezizhuang.top/posts/python-knn-basic-algorithm.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/python-knn-basic-algorithm.html</guid>
+      <pubDate>Wed, 22 Jul 2026 00:00:00 GMT</pubDate>
+      <category>Python 入门</category>
+      <description>从距离、邻居投票和 K 值讲起，手算一个分类案例，再用 NumPy 与 scikit-learn 完成可运行的 KNN 分类器。</description>
+    </item>
+    <item>
+      <title>Python数据容器-tuple</title>
+      <link>https://yezizhuang.top/posts/python-tuple-basic-usage.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/python-tuple-basic-usage.html</guid>
+      <pubDate>Wed, 24 Jun 2026 00:00:00 GMT</pubDate>
+      <category>Python 入门</category>
+      <description>元组的定义、索引访问、切片访问、count 和 index 方法，以及用学生成绩单统计总分、平均分、各科成绩和优秀学生。</description>
+    </item>
+    <item>
+      <title>数据容器 str 基本操作</title>
+      <link>https://yezizhuang.top/posts/python-str-basic-operations.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/python-str-basic-operations.html</guid>
+      <pubDate>Wed, 17 Jun 2026 00:00:00 GMT</pubDate>
+      <category>Python 入门</category>
+      <description>字符串的索引、遍历、切片，以及 find、count、upper、lower、split、strip、replace、startswith 和邮箱格式验证示例。</description>
+    </item>
+    <item>
+      <title>数据容器 list 基本用法</title>
+      <link>https://yezizhuang.top/posts/python-list-basic-usage.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/python-list-basic-usage.html</guid>
+      <pubDate>Thu, 28 May 2026 00:00:00 GMT</pubDate>
+      <category>Python 入门</category>
+      <description>列表的定义、元素访问、修改、删除、遍历、切片，以及 append、insert、extend、remove、pop、sort 等常用方法。</description>
+    </item>
+    <item>
+      <title>Python 中 if elif else 用法</title>
+      <link>https://yezizhuang.top/posts/python-if-elif-else.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/python-if-elif-else.html</guid>
+      <pubDate>Sun, 17 May 2026 00:00:00 GMT</pubDate>
+      <category>Python 入门</category>
+      <description>if、elif、else 条件判断示例，包含分数判断、账号密码登录判断和正负数判断。</description>
+    </item>
+    <item>
+      <title>Python 中的运算符</title>
+      <link>https://yezizhuang.top/posts/python-operators.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/python-operators.html</guid>
+      <pubDate>Thu, 30 Apr 2026 00:00:00 GMT</pubDate>
+      <category>Python 入门</category>
+      <description>加减乘除、整除、取余、幂运算，以及输入两个数计算和与差。</description>
+    </item>
+    <item>
+      <title>Python 中输入与输出</title>
+      <link>https://yezizhuang.top/posts/python-input-and-output.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/python-input-and-output.html</guid>
+      <pubDate>Wed, 29 Apr 2026 00:00:00 GMT</pubDate>
+      <category>Python 入门</category>
+      <description>input() 获取用户输入，print() 与 f-string 输出格式化内容，包含取款与求和小例子。</description>
+    </item>
+    <item>
+      <title>字符串的定义以及操作</title>
+      <link>https://yezizhuang.top/posts/python-strings-definition-and-operations.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/python-strings-definition-and-operations.html</guid>
+      <pubDate>Tue, 28 Apr 2026 00:00:00 GMT</pubDate>
+      <category>Python 入门</category>
+      <description>常见数据类型、isinstance 检查、字符串三种定义方式、转义字符与格式化示例。</description>
+    </item>
+    <item>
+      <title>Python 中的字面量及自变量</title>
+      <link>https://yezizhuang.top/posts/python-literals-and-variables.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/python-literals-and-variables.html</guid>
+      <pubDate>Tue, 28 Apr 2026 00:00:00 GMT</pubDate>
+      <category>Python 入门</category>
+      <description>Python 是动态类型语言，一个变量可以存储不同类型的数据。</description>
+    </item>
+    <item>
+      <title>《大模型时代的自然语言处理: 挑战、机遇与发展文献》总结</title>
+      <link>https://yezizhuang.top/posts/llm-nlp-era-summary.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/llm-nlp-era-summary.html</guid>
+      <pubDate>Sun, 26 Apr 2026 00:00:00 GMT</pubDate>
+      <category>论文笔记</category>
+      <description>梳理 LLM 对 NLP 任务范式、共性挑战、未来方向和具体应用场景的影响。</description>
+    </item>
+    <item>
+      <title>怎样写一篇未来自己也愿意重看的技术笔记</title>
+      <link>https://yezizhuang.top/posts/notes-template.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/notes-template.html</guid>
+      <pubDate>Sat, 18 Apr 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>整理一篇技术笔记时，如何让背景、过程、结论和复盘在未来仍然清楚可读。</description>
+    </item>
+    <item>
+      <title>把散乱的生活片段整理成可阅读的博客内容</title>
+      <link>https://yezizhuang.top/posts/life-fragments.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/life-fragments.html</guid>
+      <pubDate>Fri, 10 Apr 2026 00:00:00 GMT</pubDate>
+      <category>日常</category>
+      <description>把零散生活观察整理成可阅读内容的示例，保留现场感，也补足结构。</description>
+    </item>
+  </channel>
+</rss>

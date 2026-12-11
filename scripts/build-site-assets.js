@@ -6,6 +6,9 @@ const { buildFontAssets, renderFontAssets } = require("./build-font-assets");
 
 const rootDir = path.resolve(__dirname, "..");
 const baseUrl = "https://yezizhuang.top";
+const siteTitle = "风迁夏回";
+const siteDescription = "一个关于写作、技术与日常观察的个人博客。记录长期学习、项目复盘和生活片段。";
+const defaultOgImage = `${baseUrl}/assets/hero-sky-1280.jpg`;
 
 const staticPages = [
   { path: "/", lastmod: "2026-06-20", changefreq: "weekly", priority: "1.0", useLatestPostDate: true },
@@ -203,6 +206,73 @@ function buildSitemap(posts) {
   ].join("\n");
 }
 
+function rfc2822Date(isoDate) {
+  const date = new Date(`${isoDate}T08:00:00+08:00`);
+  return Number.isNaN(date.getTime()) ? "" : date.toUTCString();
+}
+
+function sortPostsNewestFirst(posts) {
+  return posts.slice().sort((a, b) => {
+    const dateDiff = b.date.localeCompare(a.date);
+    if (dateDiff !== 0) return dateDiff;
+
+    const aSeries = safeText(a.series && a.series.id);
+    const bSeries = safeText(b.series && b.series.id);
+    if (aSeries && aSeries === bSeries) {
+      return Number(b.series.index || 0) - Number(a.series.index || 0);
+    }
+
+    return a.title.localeCompare(b.title, "zh-Hans-CN");
+  });
+}
+
+function buildRssItem(post) {
+  const url = `${baseUrl}/${post.href}`;
+  const pubDate = rfc2822Date(post.date);
+  const category = safeText(post.category);
+  const description = safeText(post.excerpt) || post.title;
+  const lines = [
+    "    <item>",
+    `      <title>${xmlEscape(post.title)}</title>`,
+    `      <link>${xmlEscape(url)}</link>`,
+    `      <guid isPermaLink="true">${xmlEscape(url)}</guid>`,
+  ];
+  if (pubDate) lines.push(`      <pubDate>${xmlEscape(pubDate)}</pubDate>`);
+  if (category) lines.push(`      <category>${xmlEscape(category)}</category>`);
+  lines.push(`      <description>${xmlEscape(description)}</description>`);
+  lines.push("    </item>");
+  return lines.join("\n");
+}
+
+function buildRssFeed(posts) {
+  const publicPosts = sortPostsNewestFirst(indexablePosts(posts));
+  const lastBuildDate = rfc2822Date(newestDate(publicPosts));
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    "  <channel>",
+    `    <title>${xmlEscape(siteTitle)}</title>`,
+    `    <link>${xmlEscape(`${baseUrl}/`)}</link>`,
+    `    <description>${xmlEscape(siteDescription)}</description>`,
+    "    <language>zh-CN</language>",
+    ...(lastBuildDate ? [`    <lastBuildDate>${xmlEscape(lastBuildDate)}</lastBuildDate>`] : []),
+    `    <atom:link href="${xmlEscape(`${baseUrl}/feed.xml`)}" rel="self" type="application/rss+xml"/>`,
+    publicPosts.map(buildRssItem).join("\n"),
+    "  </channel>",
+    "</rss>",
+    "",
+  ].join("\n");
+}
+
+function ensureDefaultOgImage(html, pageFile) {
+  if (path.basename(pageFile) === "404.html") return html;
+  if (/\bproperty="og:image"/i.test(html)) return html;
+  return html.replace(
+    /^([ \t]*)(<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>)$/m,
+    `$1$2\n$1<meta property="og:image" content="${defaultOgImage}">`
+  );
+}
+
 function postTags(post) {
   return Array.isArray(post.tags)
     ? Array.from(new Set(post.tags.map(safeText).filter(Boolean)))
@@ -282,6 +352,41 @@ function buildRelatedPostsScript(posts) {
     "/* eslint-disable */",
     "(() => {",
     `  window.__BLOG_RELATED_POSTS__ = ${JSON.stringify(related, null, 2)};`,
+    "})();",
+    "",
+  ].join("\n");
+}
+
+function extractPostCover(post) {
+  const absoluteFile = path.join(rootDir, post.href.replace(/\//g, path.sep));
+  const html = fs.readFileSync(absoluteFile, "utf8");
+  const bodyMatch = html.match(/<article\b[^>]*class="[^"]*\barticle-body\b[^"]*"[^>]*>([\s\S]*?)<\/article>/i);
+  const scope = bodyMatch ? bodyMatch[1] : html;
+  const figureMatch = scope.match(/<figure\b(?![^>]*\bcode-editor\b)[^>]*>([\s\S]*?)<\/figure>/i);
+  const searchArea = figureMatch ? figureMatch[1] : scope;
+
+  const webpMatch = searchArea.match(/srcset="([^"]*assets\/[^"\s]+-800\.webp)/i);
+  const imgMatch = searchArea.match(/<img\b[^>]*\bsrc="([^"]*assets\/[^"]+)"[^>]*>/i);
+  const rawSrc = webpMatch
+    ? webpMatch[1].split(",").map((part) => part.trim().split(/\s+/)[0]).find((src) => /assets\/.+\.webp$/i.test(src))
+    : imgMatch && imgMatch[1];
+  if (!rawSrc || /hero-sky|avatar/i.test(rawSrc)) return null;
+
+  const normalized = rawSrc.replace(/^(?:\.\.\/)+/, "").split("?")[0];
+  if (!fs.existsSync(path.join(rootDir, normalized.replace(/\//g, path.sep)))) return null;
+  return normalized;
+}
+
+function buildPostCoversScript(posts) {
+  const covers = {};
+  posts.forEach((post) => {
+    const src = extractPostCover(post);
+    if (src) covers[post.id] = src;
+  });
+  return [
+    "/* eslint-disable */",
+    "(() => {",
+    `  window.__BLOG_POST_COVERS__ = ${JSON.stringify(covers, null, 2)};`,
     "})();",
     "",
   ].join("\n");
@@ -405,7 +510,7 @@ function buildHtmlPages(fontAssets) {
       });
     }
 
-    html = renderFontAssets(applyPartials(html, pageFile), pageFile, rootDir, fontAssets);
+    html = ensureDefaultOgImage(renderFontAssets(applyPartials(html, pageFile), pageFile, rootDir, fontAssets), pageFile);
     html = stampAssetVersions(html, pageFile);
     const output = usesCrlf ? html.replace(/\n/g, "\r\n") : html;
     if (output !== raw) {
@@ -515,12 +620,17 @@ async function main() {
   validateArticleMarkup(posts);
   auditContentConsistency(posts);
   const sitemap = buildSitemap(posts);
+  const rssFeed = buildRssFeed(posts);
   const sitemapPath = path.join(rootDir, "sitemap.xml");
+  const rssFeedPath = path.join(rootDir, "feed.xml");
   const relatedPostsPath = path.join(rootDir, "related-posts-data.js");
+  const postCoversPath = path.join(rootDir, "post-covers-data.js");
 
   fs.writeFileSync(sitemapPath, sitemap, "utf8");
+  fs.writeFileSync(rssFeedPath, rssFeed, "utf8");
   fs.writeFileSync(relatedPostsPath, buildRelatedPostsScript(posts), "utf8");
-  console.log(`Generated sitemap.xml and related-posts-data.js from ${posts.length} posts.`);
+  fs.writeFileSync(postCoversPath, buildPostCoversScript(posts), "utf8");
+  console.log(`Generated sitemap.xml, feed.xml, post-covers-data.js and related-posts-data.js from ${posts.length} posts.`);
 
   // 必须放在 related-posts-data.js 写完之后，版本号才能反映最新内容。
   const fontAssets = await buildFontAssets(rootDir, listHtmlPages(), posts);

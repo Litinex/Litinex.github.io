@@ -52,6 +52,9 @@
   const posts = Array.isArray(window.__BLOG_POSTS__)
     ? window.__BLOG_POSTS__.filter((post) => safeText(post?.href) && safeText(post?.title))
     : [];
+  const covers = window.__BLOG_POST_COVERS__ && typeof window.__BLOG_POST_COVERS__ === "object"
+    ? window.__BLOG_POST_COVERS__
+    : {};
 
   document.querySelectorAll("[data-home-post-count]").forEach((node) => {
     node.textContent = String(posts.length);
@@ -61,16 +64,30 @@
     return;
   }
 
+  const orderedPosts = sortNewestFirst(posts);
+
   function createPostCard(post, index) {
+    const isLatest = index === 0;
+    const coverSrc = safeText(covers[safeText(post.id)]);
     const item = document.createElement("li");
     item.className = "essay-item post-card fuwari-card";
-    item.classList.toggle("is-latest", index === 0);
+    item.classList.toggle("is-latest", isLatest);
+    if (coverSrc) {
+      item.classList.add(isLatest ? "is-featured-plate" : "has-thumb");
+    }
 
     const card = document.createElement("div");
     card.className = "post-card-inner";
 
     const aside = document.createElement("div");
     aside.className = "post-toc-aside";
+
+    if (isLatest) {
+      const badge = document.createElement("span");
+      badge.className = "post-featured-badge";
+      badge.textContent = "LATEST";
+      aside.appendChild(badge);
+    }
 
     const time = document.createElement("time");
     time.className = "post-toc-date";
@@ -113,15 +130,108 @@
     }
 
     card.append(aside, body);
+
+    if (coverSrc) {
+      const plate = document.createElement("a");
+      plate.className = isLatest ? "post-card-plate" : "post-card-thumb";
+      plate.href = safeText(post.href);
+      plate.tabIndex = -1;
+      plate.setAttribute("aria-hidden", "true");
+      const img = document.createElement("img");
+      img.src = coverSrc;
+      img.alt = "";
+      img.decoding = "async";
+      plate.appendChild(img);
+      card.appendChild(plate);
+    }
+
     item.appendChild(card);
     return item;
   }
 
   list.innerHTML = "";
 
-  sortNewestFirst(posts)
+  orderedPosts
     .slice(0, pageSize)
     .forEach((post, index) => {
       list.appendChild(createPostCard(post, index));
     });
+
+  // Populate left sidebar reading tracks and top tags from live post data.
+  const tracksSection = document.querySelector("[data-colophon-tracks]");
+  const trackList = document.querySelector("[data-colophon-track-list]");
+  if (tracksSection && trackList) {
+    const trackDefs = [
+      {
+        title: "深度学习与 PyTorch",
+        href: "archive.html?tag=%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0",
+        match: (post) => Array.isArray(post.tags) && post.tags.includes("深度学习"),
+      },
+      {
+        title: "Python 入门",
+        href: "archive.html?series=python-intro",
+        match: (post) => safeText(post?.series?.id) === "python-intro",
+      },
+      {
+        title: "软件工程与软考",
+        href: "archive.html?tag=%E8%BD%AF%E4%BB%B6%E8%AE%BE%E8%AE%A1%E5%B8%88",
+        match: (post) => Array.isArray(post.tags) && post.tags.includes("软件设计师"),
+      },
+    ];
+
+    const populated = trackDefs
+      .map((def) => ({ ...def, count: posts.filter(def.match).length }))
+      .filter((def) => def.count > 0);
+
+    if (populated.length > 0) {
+      trackList.innerHTML = "";
+      populated.forEach((track) => {
+        const li = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = track.href;
+        const name = document.createElement("span");
+        name.className = "colophon-track-name";
+        name.textContent = track.title;
+        const count = document.createElement("span");
+        count.className = "colophon-track-count";
+        count.textContent = `${track.count} 篇`;
+        link.append(name, count);
+        li.appendChild(link);
+        trackList.appendChild(li);
+      });
+      tracksSection.hidden = false;
+    }
+  }
+
+  const tagsSection = document.querySelector("[data-colophon-tags]");
+  const tagList = document.querySelector("[data-colophon-tag-list]");
+  if (tagsSection && tagList) {
+    const tagCounts = new Map();
+    posts.forEach((post) => {
+      if (!Array.isArray(post.tags)) return;
+      new Set(post.tags.map(safeText).filter(Boolean)).forEach((tag) => {
+        tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+      });
+    });
+
+    const topTags = [...tagCounts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-Hans-CN"))
+      .slice(0, 12);
+
+    if (topTags.length > 0) {
+      tagList.innerHTML = "";
+      topTags.forEach(([tag, count]) => {
+        const link = document.createElement("a");
+        link.className = "colophon-tag-link";
+        link.href = `archive.html?tag=${encodeURIComponent(tag)}`;
+        link.textContent = tag;
+        const badge = document.createElement("span");
+        badge.className = "colophon-tag-count";
+        badge.textContent = String(count);
+        link.appendChild(badge);
+        tagList.appendChild(link);
+      });
+      tagsSection.hidden = false;
+    }
+  }
 })();

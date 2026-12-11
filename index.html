@@ -29,24 +29,27 @@
   <meta property="og:description" content="一个关于写作、技术与日常观察的个人博客。记录长期学习、项目复盘和生活片段。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yezizhuang.top/">
+  <meta property="og:image" content="https://yezizhuang.top/assets/hero-sky-1280.jpg">
   <meta property="og:site_name" content="风迁夏回">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
   <!-- font-assets -->
   <link rel="preload" href="assets/fonts/noto-serif-sc-88a928237365d00e.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/fallback.css?v=dbc4f18c">
   <link rel="stylesheet" href="assets/fonts/common.css?v=4af8e195">
   <!-- /font-assets -->
   <link rel="preload" as="image" type="image/webp" href="assets/hero-sky-1920.webp" imagesrcset="assets/hero-sky-1280-640.webp 640w, assets/hero-sky-1280.webp 1280w, assets/hero-sky-1920.webp 1920w, assets/hero-sky-2560.webp 2560w" imagesizes="100vw">
-  <link rel="stylesheet" href="styles.css?v=fdde9704">
-  <link rel="stylesheet" href="writing-heatmap.css?v=11d51666">
+  <link rel="stylesheet" href="styles.css?v=1608d45f">
+  <link rel="stylesheet" href="writing-heatmap.css?v=73916990">
   <script src="ambient-background.js?v=355ba8ac" defer></script>
   <script src="music-playlist.js?v=dd8fb6e2" defer></script>
   <script src="music-player.js?v=3bd0e03f" defer></script>
   <script src="posts-data.js?v=e1247bcd" defer></script>
+  <script src="post-covers-data.js?v=80c32923" defer></script>
   <script src="hero-poem.js?v=baf12ceb" defer></script>
-  <script src="home-essays.js?v=553237c4" defer></script>
+  <script src="home-essays.js?v=7a5fc7bf" defer></script>
   <script src="learning-progress.js?v=3e347b8f" defer></script>
   <script src="writing-heatmap.js?v=d4eb918c" defer></script>
   <script src="views.js?v=452498db" defer></script>
@@ -211,13 +214,23 @@
               <button type="submit">寻篇</button>
             </form>
           </section>
+
+          <section class="colophon-tracks" data-colophon-tracks hidden>
+            <h3>系列导读</h3>
+            <ul class="colophon-track-list" data-colophon-track-list></ul>
+          </section>
+
+          <section class="colophon-tags" data-colophon-tags hidden>
+            <h3>主题标签</h3>
+            <div class="colophon-tag-list" data-colophon-tag-list></div>
+          </section>
         </aside>
       </div>
     </main>
 
     <footer class="site-footer">
       <p>© 2026 风迁夏回</p>
-      <a href="about.html">自序与通信</a>
+      <span class="site-footer-links"><a href="feed.xml" data-no-transition="true">RSS</a><span aria-hidden="true"> · </span><a href="about.html">自序与通信</a></span>
     </footer>
   </div>
 </body>
