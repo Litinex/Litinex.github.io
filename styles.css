@@ -6451,8 +6451,8 @@ html[data-theme="dark"] body.fuwari-page::after {
   display: none;
 }
 
-/* Remove the radial mouse spotlight so opaque reading rows never slice a visible seam */
-.fuwari-page .ambient-code-layer::before {
+/* Remove the radial mouse spotlight (backdrop lives under <html>, not .fuwari-page) */
+.ambient-code-layer::before {
   display: none;
 }
 
