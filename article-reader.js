@@ -427,8 +427,8 @@
     const seal = document.createElement("span");
     seal.className = "editorial-seal editorial-seal--sm";
     seal.setAttribute("aria-hidden", "true");
-    seal.title = "风迁夏回印";
-    seal.innerHTML = "<span>夏</span><span>风</span><span>回</span><span>迁</span>";
+    seal.title = "夏回印";
+    seal.innerHTML = "<span>夏</span><span>回</span>";
 
     colophon.append(note, seal);
     articleBody.appendChild(colophon);

@@ -7101,34 +7101,35 @@ html[data-theme="dark"] .home-page .writing-heatmap {
   border-color: var(--paper-rule-strong);
 }
 
-/* 6. Traditional Square Cinnabar Seal (朱砂方印) & Homepage Colophon (刊记) */
+/* 6. Traditional Chinese Vertical Leisure Seal (朱砂二字闲章) & Homepage Colophon (刊记) */
 .editorial-seal {
-  display: inline-grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  place-items: center;
-  width: 30px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 21px;
   height: 30px;
-  padding: 2px;
-  border: 1.35px solid var(--seal);
-  border-radius: 3px;
+  padding: 2px 0;
+  border: 1.3px solid var(--seal);
+  border-radius: 2.5px;
   background: var(--seal-wash);
   color: var(--seal);
   font-family: var(--font-serif);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1;
   user-select: none;
   flex-shrink: 0;
-  transform: rotate(-1.5deg);
+  transform: rotate(-1.2deg);
 }
 
 .editorial-seal--sm {
-  width: 24px;
-  height: 24px;
-  font-size: 8.5px;
+  width: 19px;
+  height: 27px;
+  font-size: 10px;
   border-width: 1.2px;
-  border-radius: 2.5px;
+  border-radius: 2px;
 }
 
 .editorial-colophon.profile-sidebar {
@@ -7151,19 +7152,28 @@ html[data-theme="dark"] .home-page .writing-heatmap {
   background: var(--paper-rule);
 }
 
-.colophon-brand-row {
+.colophon-author {
   display: flex;
   align-items: center;
   gap: 14px;
 }
 
-.colophon-brand-row h2 {
+.colophon-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--paper-rule-strong);
+  flex-shrink: 0;
+}
+
+.colophon-sign {
   margin: 0;
-  color: var(--ink-strong);
+  color: var(--muted);
   font-family: var(--font-serif);
-  font-size: 1.15rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
+  font-style: italic;
+  font-size: 0.88rem;
+  line-height: 1.5;
 }
 
 .colophon-motto {
@@ -7172,14 +7182,6 @@ html[data-theme="dark"] .home-page .writing-heatmap {
   font-family: var(--font-serif);
   font-size: 0.9rem;
   line-height: 1.85;
-}
-
-.colophon-motto em {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--muted);
-  font-style: italic;
-  font-size: 0.86rem;
 }
 
 .colophon-meta {
