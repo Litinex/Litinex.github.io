@@ -36,9 +36,9 @@
   <!-- font-assets -->
   <link rel="preload" href="assets/fonts/noto-serif-sc-dfd828b6bf47a481.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="assets/fonts/common.css?v=ca557599">
+  <link rel="stylesheet" href="assets/fonts/common.css?v=422aa204">
   <!-- /font-assets -->
-  <link rel="stylesheet" href="styles.css?v=4f02324b">
+  <link rel="stylesheet" href="styles.css?v=804cd6d4">
   <script src="ambient-background.js?v=355ba8ac" defer></script>
   <script src="music-playlist.js?v=dd8fb6e2" defer></script>
   <script src="music-player.js?v=3bd0e03f" defer></script>
@@ -76,21 +76,31 @@
 
     <main class="page-main fuwari-main">
       <header class="editorial-page-intro">
-        <div class="preface-author">
-          <picture>
-            <source type="image/webp" srcset="assets/avatar.webp 512w" sizes="56px">
-            <img class="preface-avatar" src="assets/avatar.jpg?v=a5f97371" alt="风迁夏回头像" width="56" height="56" decoding="async">
-          </picture>
-          <div class="preface-author-meta">
-            <strong>风迁夏回</strong>
-            <span>长期记录，慢慢修正。</span>
-          </div>
-        </div>
         <h1>把学习过程写成可以被未来继续使用的材料。</h1>
         <p>这个博客用于沉淀技术学习、论文阅读、项目复盘和日常观察。</p>
       </header>
 
       <div class="fuwari-grid editorial-book-flow">
+        <aside class="profile-sidebar preface-sidebar" aria-label="作者信息">
+          <div class="preface-author">
+            <picture>
+              <source type="image/webp" srcset="assets/avatar.webp 512w" sizes="56px">
+              <img class="preface-avatar" src="assets/avatar.jpg?v=a5f97371" alt="风迁夏回头像" width="56" height="56" decoding="async">
+            </picture>
+            <div class="preface-author-meta">
+              <strong>风迁夏回</strong>
+              <span>长期记录，慢慢修正。</span>
+            </div>
+          </div>
+          <p class="preface-sidebar-note">
+            自序录于《风迁夏回》<br>始于 2026 年春
+          </p>
+          <span class="editorial-seal editorial-seal--sm" aria-hidden="true" title="风迁夏回印">
+            <span>夏</span><span>风</span>
+            <span>回</span><span>迁</span>
+          </span>
+        </aside>
+
         <section class="about-content content-column" aria-label="关于博客">
           <article class="preface-prose">
             <h2>我在写什么</h2>
@@ -114,18 +124,11 @@
           </article>
 
           <article class="preface-prose">
-            <h2>通信与刊记</h2>
+            <h2>通信</h2>
             <p>
               QQ：1279137906<br>
               Gmail：<a href="mailto:luorichengshanhai@gmail.com">luorichengshanhai@gmail.com</a>
             </p>
-            <div class="article-end-colophon">
-              <p>自序录于《风迁夏回》 · 始于 2026</p>
-              <span class="editorial-seal editorial-seal--sm" aria-hidden="true" title="风迁夏回印">
-                <span>夏</span><span>风</span>
-                <span>回</span><span>迁</span>
-              </span>
-            </div>
           </article>
         </section>
       </div>

@@ -6419,7 +6419,8 @@ html[data-theme="dark"] .article-body .article-lead {
    --------------------------------------------------------------------------- */
 
 :root {
-  --book-measure: 780px;
+  --book-measure: 1160px;
+  --book-sidebar: 288px;
   --seal: #c95d4c;
   --seal-wash: rgba(201, 93, 76, 0.08);
   --paper-rule: rgba(214, 224, 236, 0.12);
@@ -7189,6 +7190,7 @@ html[data-theme="dark"] .home-page .writing-heatmap {
 .colophon-meta .site-uptime {
   display: inline;
   margin: 0;
+  white-space: nowrap;
 }
 
 .colophon-meta .site-uptime::before {
@@ -7639,6 +7641,106 @@ html[data-theme="light"] .archive-page .archive-category-filters [aria-pressed="
 
   .editorial-page-intro {
     padding: 40px 0 26px;
+  }
+}
+
+/* 10. Desktop Open-Book Spread (>=1041px): Frameless 1120px Asymmetric Margin */
+.preface-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 8px;
+}
+
+.preface-sidebar-note {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  line-height: 1.85;
+  letter-spacing: 0.06em;
+}
+
+@media (min-width: 1041px) {
+  .fuwari-page .editorial-book-flow.fuwari-grid {
+    display: grid;
+    grid-template-columns: var(--book-sidebar) minmax(0, 1fr);
+    column-gap: 48px;
+    row-gap: 0;
+    align-items: start;
+  }
+
+  .fuwari-page .editorial-book-flow > .profile-sidebar {
+    grid-column: 1;
+    grid-row: 1;
+    position: sticky;
+    top: 90px;
+    align-self: start;
+  }
+
+  .fuwari-page .editorial-book-flow > .content-column {
+    grid-column: 2;
+    grid-row: 1;
+    padding-left: 48px;
+    border-left: 1px solid var(--paper-rule);
+  }
+
+  /* Homepage left sticky colophon: frameless paper margin */
+  .home-page .editorial-colophon.profile-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-top: 2px;
+    border-top: 0;
+  }
+
+  .home-page .editorial-colophon.profile-sidebar::before {
+    display: none;
+  }
+
+  .home-page .editorial-colophon .colophon-index {
+    padding-top: 24px;
+    border-top: 1px solid var(--paper-rule);
+  }
+
+  /* Archive left sticky search & taxonomy margin */
+  .archive-page .editorial-page-intro,
+  .about-page .editorial-page-intro {
+    margin-bottom: 36px;
+  }
+
+  .archive-page .archive-search.sidebar-card.fuwari-card {
+    padding-top: 0;
+  }
+
+  .archive-page .archive-taxonomy-panel {
+    max-height: calc(100vh - 280px);
+    overflow-y: auto;
+    padding: 16px 0 8px;
+    border-bottom: 0;
+  }
+
+  .archive-page .archive-taxonomy-block {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .archive-page .archive-taxonomy-list {
+    gap: 4px 10px;
+  }
+
+  /* About preface prose aligns directly with left author margin */
+  .about-page .preface-prose:first-child {
+    padding-top: 4px;
+  }
+
+  .about-page .preface-sidebar {
+    padding-top: 6px;
+  }
+
+  .home-page .essay-list .post-card::before,
+  .archive-page .archive-list .post-card::before {
+    left: -20px;
   }
 }
 
