@@ -34,26 +34,26 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="assets/fonts/noto-serif-sc-5a5ceb572e259609.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/noto-serif-sc-dfd828b6bf47a481.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="assets/fonts/common.css?v=2fa52cab">
+  <link rel="stylesheet" href="assets/fonts/common.css?v=ca557599">
   <!-- /font-assets -->
   <link rel="preload" as="image" type="image/webp" href="assets/hero-sky-1920.webp" imagesrcset="assets/hero-sky-1280-640.webp 640w, assets/hero-sky-1280.webp 1280w, assets/hero-sky-1920.webp 1920w, assets/hero-sky-2560.webp 2560w" imagesizes="100vw">
-  <link rel="stylesheet" href="styles.css?v=d67db4f5">
+  <link rel="stylesheet" href="styles.css?v=4f02324b">
   <link rel="stylesheet" href="writing-heatmap.css?v=11d51666">
   <script src="ambient-background.js?v=355ba8ac" defer></script>
   <script src="music-playlist.js?v=dd8fb6e2" defer></script>
   <script src="music-player.js?v=3bd0e03f" defer></script>
   <script src="posts-data.js?v=e1247bcd" defer></script>
-  <script src="hero-poem.js?v=28fea704" defer></script>
-  <script src="home-essays.js?v=0fdd6ee5" defer></script>
-  <script src="learning-progress.js?v=3ed53dd0" defer></script>
+  <script src="hero-poem.js?v=baf12ceb" defer></script>
+  <script src="home-essays.js?v=553237c4" defer></script>
+  <script src="learning-progress.js?v=3e347b8f" defer></script>
   <script src="writing-heatmap.js?v=d4eb918c" defer></script>
   <script src="views.js?v=452498db" defer></script>
   <script src="theme-toggle.js?v=790264f4" defer></script>
   <script src="page-transitions.js?v=909c2440" defer></script>
   <script src="surface-highlights.js?v=46fd80c0" defer></script>
-  <script src="site-uptime.js?v=e6ab9043" defer></script>
+  <script src="site-uptime.js?v=2fc99771" defer></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -98,11 +98,7 @@
     <!-- partial:site-header -->
     <header class="site-header">
       <a class="site-brand" href="index.html" aria-label="风迁夏回首页">
-        <span class="site-brand-mark" aria-hidden="true"></span>
-        <span>
-          <strong>风迁夏回</strong>
-          <small>Personal Journal</small>
-        </span>
+        <strong>风迁夏回</strong>
       </a>
       <div class="header-actions">
         <nav class="site-nav" aria-label="主导航">
@@ -127,79 +123,42 @@
          width="1920" height="1440">
         </picture>
       <div class="site-banner-content">
-        <p class="eyebrow">Hello</p>
-        <h1 data-hero-poem>行到水穷处，坐看云起时。</h1>
-        <a class="hero-link" href="#essays">阅读最新文章 <span aria-hidden="true">↓</span></a>
+        <h1 data-hero-poem>行到水穷处，<br>坐看云起时。</h1>
+        <div class="hero-poem-footer">
+          <p class="hero-poem-source" data-hero-poem-source>王维 ·《终南别业》</p>
+          <a class="hero-link" href="#essays">
+            <span>翻阅目次</span>
+            <svg class="hero-link-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3v10M4.5 9.5 8 13l3.5-3.5"/>
+            </svg>
+          </a>
+        </div>
       </div>
     </section>
 
     <main class="page-main fuwari-main">
-      <div class="fuwari-grid">
-        <aside class="profile-sidebar" aria-label="博客信息">
-          <section class="profile-card fuwari-card">
-            <picture>
-          <source type="image/webp" srcset="assets/avatar.webp 512w" sizes="104px">
-          <img class="profile-avatar" src="assets/avatar.jpg?v=a5f97371" alt="风迁夏回头像" width="104" height="104" decoding="async">
-        </picture>
-            <h2>风迁夏回</h2>
-            <p>May all the beauty be blessed.</p>
-            <div class="profile-stats" aria-label="站点统计">
-              <span><strong data-home-post-count>0</strong><small>文章</small></span>
-              <span><strong>4</strong><small>分类</small></span>
-              <span><strong>2026</strong><small>开始</small></span>
-            </div>
-          </section>
-
-          <section class="sidebar-card fuwari-card">
-            <p class="section-kicker">Categories</p>
-            <h2>分类</h2>
-            <div class="sidebar-links">
-              <a href="archive.html?category=Python%20入门">Python 入门</a>
-              <a href="archive.html?category=论文笔记">论文笔记</a>
-              <a href="archive.html?category=学习札记">学习札记</a>
-              <a href="archive.html?tag=设计模式">设计模式</a>
-              <a href="archive.html?category=日常">日常</a>
-            </div>
-          </section>
-
-          <section class="sidebar-card fuwari-card">
-            <p class="section-kicker">Quick Search</p>
-            <h2>查找</h2>
-            <form class="sidebar-search" action="archive.html" method="get">
-              <label class="sr-only" for="sidebar-search-input">搜索文章</label>
-              <input id="sidebar-search-input" type="search" name="q" placeholder="Python / LLM / 写作" autocomplete="off" spellcheck="false">
-              <button class="button button-primary" type="submit">搜索</button>
-            </form>
-          </section>
-        </aside>
-
+      <div class="fuwari-grid editorial-book-flow">
         <div class="content-column">
           <section class="post-feed" id="essays">
-            <div class="section-heading">
-              <div>
-                <p class="section-kicker">Latest Posts</p>
-                <h2>最新文章</h2>
-              </div>
-              <a class="text-link" href="archive.html">查看全部</a>
+            <div class="section-heading editorial-rule-head">
+              <h2>近期目次</h2>
+              <a class="text-link" href="archive.html">全部 <span data-home-post-count>0</span> 篇</a>
             </div>
             <ol class="essay-list" aria-label="最新文章列表" data-home-essays-max="6"></ol>
           </section>
 
           <section class="content-card activity-card fuwari-card" id="activity">
-            <div class="section-heading">
-              <div>
-                <p class="section-kicker">Writing Activity</p>
-                <h2>写作热力图</h2>
-              </div>
+            <div class="section-heading editorial-rule-head">
+              <h2>写作节律</h2>
             </div>
 
             <div class="writing-heatmap" data-writing-heatmap>
               <div class="writing-heatmap-header">
                 <p class="writing-heatmap-summary" data-writing-heatmap-summary>加载中...</p>
                 <div class="writing-heatmap-legend" aria-label="热力图图例">
-                  <span class="writing-heatmap-legend-label">少</span>
+                  <span class="writing-heatmap-legend-label">淡</span>
                   <span class="writing-heatmap-legend-swatches" data-writing-heatmap-legend></span>
-                  <span class="writing-heatmap-legend-label">多</span>
+                  <span class="writing-heatmap-legend-label">浓</span>
                 </div>
               </div>
 
@@ -215,18 +174,53 @@
             </div>
           </section>
         </div>
+
+        <aside class="profile-sidebar editorial-colophon" aria-label="刊记与按类翻阅">
+          <section class="colophon-about">
+            <div class="colophon-brand-row">
+              <h2>风迁夏回</h2>
+              <span class="editorial-seal" aria-hidden="true" title="风迁夏回印">
+                <span>夏</span><span>风</span>
+                <span>回</span><span>迁</span>
+              </span>
+            </div>
+            <p class="colophon-motto">
+              <em>May all the beauty be blessed.</em>
+              记录长期学习、算法复盘与日常观察。
+            </p>
+            <p class="colophon-meta">
+              始于 2026 年春 · 已录 <strong data-home-post-count>0</strong> 篇 ·
+              <span class="site-uptime">已行 <span class="site-uptime-value" data-site-uptime data-site-start="2026-04-25T20:42:08+08:00">0 日</span></span>
+            </p>
+          </section>
+
+          <section class="colophon-index">
+            <h3>按类翻阅</h3>
+            <div class="colophon-categories">
+              <a href="archive.html?category=Python%20%E5%85%A5%E9%97%A8">Python 入门</a>
+              <span class="colophon-sep" aria-hidden="true">/</span>
+              <a href="archive.html?category=%E8%AE%BA%E6%96%87%E7%AC%94%E8%AE%B0">论文笔记</a>
+              <span class="colophon-sep" aria-hidden="true">/</span>
+              <a href="archive.html?category=%E5%AD%A6%E4%B9%A0%E6%9C%AD%E8%AE%B0">学习札记</a>
+              <span class="colophon-sep" aria-hidden="true">/</span>
+              <a href="archive.html?tag=%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F">设计模式</a>
+              <span class="colophon-sep" aria-hidden="true">/</span>
+              <a href="archive.html?category=%E6%97%A5%E5%B8%B8">日常</a>
+            </div>
+
+            <form class="sidebar-search colophon-search" action="archive.html" method="get">
+              <label class="sr-only" for="sidebar-search-input">搜索文章</label>
+              <input id="sidebar-search-input" type="search" name="q" placeholder="按字词寻篇，如 RNN / Python / 写作" autocomplete="off" spellcheck="false">
+              <button type="submit">寻篇</button>
+            </form>
+          </section>
+        </aside>
       </div>
     </main>
 
     <footer class="site-footer">
-      <p>
-        © 2026 风迁夏回
-        <span class="site-uptime">
-          本站已运行
-          <span class="site-uptime-value" data-site-uptime data-site-start="2026-04-25T20:42:08+08:00">0 天 00 小时 00 分 00 秒</span>
-        </span>
-      </p>
-      <a href="about.html">关于这个博客</a>
+      <p>© 2026 风迁夏回</p>
+      <a href="about.html">自序与通信</a>
     </footer>
   </div>
 </body>

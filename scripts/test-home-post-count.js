@@ -47,8 +47,8 @@ async function run() {
       try {
         await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: "networkidle" });
         return await page.evaluate(() => {
-          const articleStat = Array.from(document.querySelectorAll(".profile-stats > span"))
-            .find((stat) => stat.querySelector("small")?.textContent.trim() === "文章");
+          const displayedNode = document.querySelector(".editorial-colophon [data-home-post-count]")
+            || document.querySelector("[data-home-post-count]");
           const validPosts = Array.isArray(window.__BLOG_POSTS__)
             ? window.__BLOG_POSTS__.filter(
               (post) => typeof post?.href === "string" && post.href.trim()
@@ -57,7 +57,7 @@ async function run() {
             : [];
 
           return {
-            displayedCount: articleStat?.querySelector("strong")?.textContent.trim() || "",
+            displayedCount: displayedNode?.textContent.trim() || "",
             expectedCount: String(validPosts.length),
           };
         });

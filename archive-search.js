@@ -57,31 +57,9 @@
     });
   }
 
-  // 图标用内联 SVG，避免 ▣ / ▤ / ◇ 这类字形在不同系统上被替换成方块或汉字。
-  const META_ICON_PATHS = {
-    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-    folder:
-      '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  };
-
-  function createMetaIcon(name) {
-    const icon = document.createElement("span");
-    icon.className = "post-meta-icon";
-    icon.setAttribute("aria-hidden", "true");
-    icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">${META_ICON_PATHS[name] || ""}</svg>`;
-    return icon;
-  }
-
-  function appendMeta(parent, text, iconName) {
-    const item = document.createElement("span");
-    item.className = "post-meta-item";
-
-    const label = document.createElement("span");
-    label.textContent = text;
-
-    item.append(createMetaIcon(iconName), label);
-    parent.appendChild(item);
+  function formatDotDate(value) {
+    const normalized = normalizeDate(value);
+    return normalized ? normalized.replace(/-/g, ".") : safeText(value);
   }
 
   function createTagList(tags) {
@@ -120,18 +98,20 @@
 
       const href = safeText(post.href);
       const titleText = safeText(post.title);
+      const isoDate = normalizeDate(post.date);
       const dateText = formatDate(post.date);
+      const dotDateText = formatDotDate(post.date);
       const categoryText = safeText(post.category);
       const tags = Array.isArray(post.tags) ? post.tags.map(safeText).filter(Boolean) : [];
       const seriesName = safeText(post?.series?.name);
 
-      item.dataset.postHref = href;
       item.dataset.category = categoryText;
       item.dataset.tags = JSON.stringify(tags);
       item.dataset.searchText = [
         titleText,
-        normalizeDate(post.date),
+        isoDate,
         dateText,
+        dotDateText,
         categoryText,
         safeText(post.excerpt),
         seriesName,
@@ -144,41 +124,58 @@
       const card = document.createElement("div");
       card.className = "post-card-inner";
 
-      const body = document.createElement("span");
+      const aside = document.createElement("div");
+      aside.className = "post-toc-aside";
+
+      const time = document.createElement("time");
+      time.className = "post-toc-date";
+      if (isoDate) time.dateTime = isoDate;
+      time.textContent = dotDateText;
+      aside.appendChild(time);
+
+      if (categoryText) {
+        const cat = document.createElement("span");
+        cat.className = "post-toc-category";
+        cat.textContent = categoryText;
+        aside.appendChild(cat);
+      }
+
+      const body = document.createElement("div");
       body.className = "post-card-body";
 
+      const heading = document.createElement("h3");
+      heading.className = "post-toc-heading";
       const title = document.createElement("a");
       title.className = "post-card-title";
       title.href = href;
       title.textContent = titleText;
+      heading.appendChild(title);
 
-      const meta = document.createElement("span");
-      meta.className = "archive-meta post-meta";
-      appendMeta(meta, dateText, "calendar");
-      if (categoryText) appendMeta(meta, categoryText, "folder");
-      if (Number.isFinite(post.words) || Number.isFinite(post.readTime)) {
-        const words = Number.isFinite(post.words) ? `${post.words} 字` : "";
-        const readTime = Number.isFinite(post.readTime) ? `${post.readTime} 分钟` : "";
-        appendMeta(meta, [words, readTime].filter(Boolean).join(" / "), "clock");
-      }
-
-      const excerpt = document.createElement("span");
+      const excerpt = document.createElement("p");
       excerpt.className = "post-card-excerpt";
       excerpt.textContent = safeText(post.excerpt);
 
-      body.append(title, meta, excerpt);
+      body.append(heading, excerpt);
 
-      if (tags.length > 0) {
-        body.appendChild(createTagList(tags));
+      const hasMetrics = Number.isFinite(post.words) || Number.isFinite(post.readTime);
+      if (hasMetrics || tags.length > 0) {
+        const foot = document.createElement("div");
+        foot.className = "post-toc-foot";
+        if (hasMetrics) {
+          const metrics = document.createElement("span");
+          metrics.className = "post-toc-metrics";
+          const words = Number.isFinite(post.words) ? `${post.words.toLocaleString("zh-CN")} 字` : "";
+          const readTime = Number.isFinite(post.readTime) ? `约 ${post.readTime} 分钟` : "";
+          metrics.textContent = [words, readTime].filter(Boolean).join(" · ");
+          foot.appendChild(metrics);
+        }
+        if (tags.length > 0) {
+          foot.appendChild(createTagList(tags));
+        }
+        body.appendChild(foot);
       }
 
-      const arrow = document.createElement("a");
-      arrow.className = "post-card-arrow";
-      arrow.href = href;
-      arrow.setAttribute("aria-label", `阅读：${titleText}`);
-      arrow.textContent = "›";
-
-      card.append(body, arrow);
+      card.append(aside, body);
       item.appendChild(card);
       listElement.appendChild(item);
     });
@@ -219,7 +216,7 @@
     if (!canonicalTags.has(key)) canonicalTags.set(key, tag);
   });
   const highlightFields = items.flatMap((item) => Array.from(
-    item.querySelectorAll(".post-card-title, .post-card-excerpt, .post-meta-item > span:last-child, .post-tags .tag-chip"),
+    item.querySelectorAll(".post-card-title, .post-card-excerpt, .post-toc-date, .post-toc-category, .post-tags .tag-chip"),
     (element) => ({ element, text: element.textContent })
   ));
 

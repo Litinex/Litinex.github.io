@@ -34,11 +34,11 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="assets/fonts/noto-serif-sc-5a5ceb572e259609.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/noto-serif-sc-dfd828b6bf47a481.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="assets/fonts/common.css?v=2fa52cab">
+  <link rel="stylesheet" href="assets/fonts/common.css?v=ca557599">
   <!-- /font-assets -->
-  <link rel="stylesheet" href="styles.css?v=d67db4f5">
+  <link rel="stylesheet" href="styles.css?v=4f02324b">
   <script src="ambient-background.js?v=355ba8ac" defer></script>
   <script src="music-playlist.js?v=dd8fb6e2" defer></script>
   <script src="music-player.js?v=3bd0e03f" defer></script>
@@ -62,11 +62,7 @@
     <!-- partial:site-header -->
     <header class="site-header">
       <a class="site-brand" href="index.html" aria-label="风迁夏回首页">
-        <span class="site-brand-mark" aria-hidden="true"></span>
-        <span>
-          <strong>风迁夏回</strong>
-          <small>Personal Journal</small>
-        </span>
+        <strong>风迁夏回</strong>
       </a>
       <div class="header-actions">
         <nav class="site-nav" aria-label="主导航">
@@ -78,74 +74,58 @@
     </header>
     <!-- /partial:site-header -->
 
-    <section class="site-banner compact-banner" aria-label="关于页横幅">
-      <picture class="site-banner-media" aria-hidden="true">
-          <source type="image/webp" srcset="assets/hero-sky-1280-640.webp 640w, assets/hero-sky-1280.webp 1280w, assets/hero-sky-1920.webp 1920w, assets/hero-sky-2560.webp 2560w" sizes="100vw">
-          <img src="assets/hero-sky-1920.jpg" alt="" decoding="async" width="1920" height="1440" srcset="assets/hero-sky-1280.jpg 1280w, assets/hero-sky-1920.jpg 1920w, assets/hero-sky-2560.jpg 2560w" sizes="100vw" fetchpriority="high">
-        </picture>
-      <div class="site-banner-content">
-        <p class="eyebrow">About</p>
+    <main class="page-main fuwari-main">
+      <header class="editorial-page-intro">
+        <div class="preface-author">
+          <picture>
+            <source type="image/webp" srcset="assets/avatar.webp 512w" sizes="56px">
+            <img class="preface-avatar" src="assets/avatar.jpg?v=a5f97371" alt="风迁夏回头像" width="56" height="56" decoding="async">
+          </picture>
+          <div class="preface-author-meta">
+            <strong>风迁夏回</strong>
+            <span>长期记录，慢慢修正。</span>
+          </div>
+        </div>
         <h1>把学习过程写成可以被未来继续使用的材料。</h1>
         <p>这个博客用于沉淀技术学习、论文阅读、项目复盘和日常观察。</p>
-      </div>
-    </section>
+      </header>
 
-    <main class="page-main fuwari-main">
-      <div class="fuwari-grid">
-        <aside class="profile-sidebar" aria-label="作者信息">
-          <section class="profile-card fuwari-card">
-            <picture>
-          <source type="image/webp" srcset="assets/avatar.webp 512w" sizes="104px">
-          <img class="profile-avatar" src="assets/avatar.jpg?v=a5f97371" alt="风迁夏回头像" width="104" height="104" decoding="async">
-        </picture>
-            <h2>风迁夏回</h2>
-            <p>长期记录，慢慢修正。</p>
-          </section>
-
-          <section class="sidebar-card fuwari-card">
-            <p class="section-kicker">Topics</p>
-            <h2>主题</h2>
-            <div class="sidebar-links">
-              <a href="archive.html?q=Python">Python 入门</a>
-              <a href="archive.html?q=LLM">LLM / NLP</a>
-              <a href="archive.html?q=写作">写作方法</a>
-              <a href="archive.html?q=生活">生活片段</a>
-            </div>
-          </section>
-        </aside>
-
+      <div class="fuwari-grid editorial-book-flow">
         <section class="about-content content-column" aria-label="关于博客">
-          <article class="about-card fuwari-card">
-            <span class="about-card-index">01</span>
+          <article class="preface-prose">
             <h2>我在写什么</h2>
             <p>
               目前主要记录 Python 入门学习、LLM 与 NLP 相关论文笔记、技术笔记写法，以及值得整理的生活片段。
             </p>
           </article>
 
-          <article class="about-card fuwari-card">
-            <span class="about-card-index">02</span>
+          <article class="preface-prose">
             <h2>我为什么写</h2>
             <p>
               写作是一种复盘。把模糊的理解写清楚，可以暴露遗漏，也能让很久之后的自己重新接上当时的上下文。
             </p>
           </article>
 
-          <article class="about-card fuwari-card">
-            <span class="about-card-index">03</span>
+          <article class="preface-prose">
             <h2>如何阅读</h2>
             <p>
-              如果想系统浏览，可以从归档页按「Python 入门」系列开始；如果只是随便看看，首页最新文章更接近当前关注的问题。
+              如果想系统浏览，可以从归档页按「<a href="archive.html?category=Python%20%E5%85%A5%E9%97%A8">Python 入门</a>」系列开始；如果只是随便看看，首页近期目次更接近当前关注的问题。
             </p>
           </article>
 
-          <article class="about-note fuwari-card">
-            <p class="section-kicker">Contact</p>
-            <h2>联系与更新</h2>
+          <article class="preface-prose">
+            <h2>通信与刊记</h2>
             <p>
               QQ：1279137906<br>
               Gmail：<a href="mailto:luorichengshanhai@gmail.com">luorichengshanhai@gmail.com</a>
             </p>
+            <div class="article-end-colophon">
+              <p>自序录于《风迁夏回》 · 始于 2026</p>
+              <span class="editorial-seal editorial-seal--sm" aria-hidden="true" title="风迁夏回印">
+                <span>夏</span><span>风</span>
+                <span>回</span><span>迁</span>
+              </span>
+            </div>
           </article>
         </section>
       </div>
@@ -153,7 +133,7 @@
 
     <footer class="site-footer">
       <p>© 2026 风迁夏回</p>
-      <a href="archive.html">浏览文章</a>
+      <a href="archive.html">翻阅全部文章</a>
     </footer>
   </div>
 </body>

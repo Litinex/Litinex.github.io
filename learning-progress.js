@@ -252,8 +252,8 @@
     heading.className = "continue-learning-heading";
     const copy = document.createElement("div");
     const kicker = document.createElement("p");
-    kicker.className = "section-kicker";
-    kicker.textContent = hasHistory ? "Continue Learning" : "Start Learning";
+    kicker.className = "continue-learning-kicker";
+    kicker.textContent = hasHistory ? "继续翻阅" : "系列导读";
     const title = document.createElement("h2");
     title.textContent = safeText(current.series.name);
     copy.append(kicker, title);

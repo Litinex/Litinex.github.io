@@ -189,10 +189,7 @@
 
     const heading = document.createElement("div");
     heading.className = "article-series-card-heading";
-    heading.innerHTML = `
-      <p class="section-kicker">Series</p>
-      <h2 class="article-series-card-title">系列阅读</h2>
-    `;
+    heading.innerHTML = `<h2 class="article-series-card-title">系列阅读</h2>`;
     card.appendChild(heading);
 
     const nav = document.createElement("div");
@@ -279,24 +276,20 @@
 
     if (tagEntries.length === 0 && seriesEntries.length === 0) return;
 
-    const buildBlock = (kicker, titleText) => {
+    const buildBlock = (titleText) => {
       const block = document.createElement("div");
       block.className = "archive-taxonomy-block";
-
-      const kickerEl = document.createElement("p");
-      kickerEl.className = "section-kicker";
-      kickerEl.textContent = kicker;
 
       const title = document.createElement("h3");
       title.className = "archive-taxonomy-title";
       title.textContent = titleText;
 
-      block.append(kickerEl, title);
+      block.append(title);
       return block;
     };
 
     if (seriesEntries.length > 0) {
-      const block = buildBlock("Series", "系列");
+      const block = buildBlock("系列");
       const list = document.createElement("div");
       list.className = "archive-taxonomy-list tag-list";
 
@@ -323,7 +316,7 @@
     }
 
     if (tagEntries.length > 0) {
-      const block = buildBlock("Tags", "标签");
+      const block = buildBlock("标签");
       const list = document.createElement("div");
       list.className = "archive-taxonomy-list tag-list";
 

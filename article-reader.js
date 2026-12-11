@@ -307,15 +307,11 @@
     const heading = document.createElement("summary");
     heading.className = "article-toc-heading";
 
-    const kicker = document.createElement("p");
-    kicker.className = "section-kicker";
-    kicker.textContent = "Contents";
-
     const title = document.createElement("span");
     title.className = "article-toc-title";
     title.textContent = "本文目录";
 
-    heading.append(kicker, title);
+    heading.append(title);
     disclosure.appendChild(heading);
 
     const list = document.createElement("ol");
@@ -404,7 +400,42 @@
     }
   }
 
+  function renderArticleColophon() {
+    const articleBody = document.querySelector(".article-body");
+    if (!articleBody || articleBody.querySelector(".article-end-colophon")) return;
+
+    const currentFile = String(window.location.pathname || "").replace(/\\/g, "/").split("/").pop();
+    const post = Array.isArray(window.__BLOG_POSTS__)
+      ? window.__BLOG_POSTS__.find((entry) => String(entry?.href || "").split("/").pop() === currentFile)
+      : null;
+
+    const colophon = document.createElement("footer");
+    colophon.className = "article-end-colophon";
+    colophon.setAttribute("aria-label", "完稿落款");
+
+    const note = document.createElement("p");
+    const dateMatch = String(post?.date || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const dateLabel = dateMatch
+      ? `${dateMatch[1]} 年 ${Number(dateMatch[2])} 月 ${Number(dateMatch[3])} 日`
+      : "";
+    const parts = [
+      dateLabel ? `完稿于 ${dateLabel}` : "录于《风迁夏回》",
+      post?.category ? `录于「${post.category}」` : "",
+    ].filter(Boolean);
+    note.textContent = parts.join(" · ");
+
+    const seal = document.createElement("span");
+    seal.className = "editorial-seal editorial-seal--sm";
+    seal.setAttribute("aria-hidden", "true");
+    seal.title = "风迁夏回印";
+    seal.innerHTML = "<span>夏</span><span>风</span><span>回</span><span>迁</span>";
+
+    colophon.append(note, seal);
+    articleBody.appendChild(colophon);
+  }
+
   renderArticlePagination();
   renderReadingProgress();
   renderTableOfContents();
+  renderArticleColophon();
 })();

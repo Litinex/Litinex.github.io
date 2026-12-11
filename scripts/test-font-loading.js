@@ -75,8 +75,7 @@ async function measurePage(browser, origin, scenario) {
     await assertRenderedTypeface(page, "h1", /Noto Serif SC/, "600", scenario.headingSize);
     if (scenario.pathname === "index.html") {
       await assertRenderedTypeface(page, ".post-card-title", /Noto Serif SC/, "600");
-      await assertRenderedTypeface(page, ".site-brand small", /Manrope/, "400");
-      await assertRenderedTypeface(page, ".section-kicker", /JetBrains Mono/, "500");
+      await assertRenderedTypeface(page, ".post-toc-date", /JetBrains Mono/, "500");
       if (scenario.poem) {
         assert.equal(await page.locator("h1").textContent(), scenario.poem, "Dynamic poetry keeps its actual characters");
       }

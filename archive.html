@@ -34,17 +34,17 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="assets/fonts/noto-serif-sc-5a5ceb572e259609.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/noto-serif-sc-dfd828b6bf47a481.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="assets/fonts/common.css?v=2fa52cab">
+  <link rel="stylesheet" href="assets/fonts/common.css?v=ca557599">
   <!-- /font-assets -->
-  <link rel="stylesheet" href="styles.css?v=d67db4f5">
+  <link rel="stylesheet" href="styles.css?v=4f02324b">
   <script src="ambient-background.js?v=355ba8ac" defer></script>
   <script src="music-playlist.js?v=dd8fb6e2" defer></script>
   <script src="music-player.js?v=3bd0e03f" defer></script>
   <script src="posts-data.js?v=e1247bcd" defer></script>
-  <script src="archive-search.js?v=51e6e050" defer></script>
-  <script src="taxonomy.js?v=e3d35f98" defer></script>
+  <script src="archive-search.js?v=b5121e16" defer></script>
+  <script src="taxonomy.js?v=b9eabe42" defer></script>
   <script src="views.js?v=452498db" defer></script>
   <script src="theme-toggle.js?v=790264f4" defer></script>
   <script src="page-transitions.js?v=909c2440" defer></script>
@@ -70,11 +70,7 @@
     <!-- partial:site-header -->
     <header class="site-header">
       <a class="site-brand" href="index.html" aria-label="风迁夏回首页">
-        <span class="site-brand-mark" aria-hidden="true"></span>
-        <span>
-          <strong>风迁夏回</strong>
-          <small>Personal Journal</small>
-        </span>
+        <strong>风迁夏回</strong>
       </a>
       <div class="header-actions">
         <nav class="site-nav" aria-label="主导航">
@@ -86,24 +82,15 @@
     </header>
     <!-- /partial:site-header -->
 
-    <section class="site-banner compact-banner" aria-label="归档页横幅">
-      <picture class="site-banner-media" aria-hidden="true">
-          <source type="image/webp" srcset="assets/hero-sky-1280-640.webp 640w, assets/hero-sky-1280.webp 1280w, assets/hero-sky-1920.webp 1920w, assets/hero-sky-2560.webp 2560w" sizes="100vw">
-          <img src="assets/hero-sky-1920.jpg" alt="" decoding="async" width="1920" height="1440" srcset="assets/hero-sky-1280.jpg 1280w, assets/hero-sky-1920.jpg 1920w, assets/hero-sky-2560.jpg 2560w" sizes="100vw" fetchpriority="high">
-        </picture>
-      <div class="site-banner-content">
-        <p class="eyebrow">Archive</p>
-        <h1>归档</h1>
-        <p>按标题、分类、日期、标签或系列快速筛选历史文章。</p>
-      </div>
-    </section>
-
     <main class="page-main fuwari-main">
-      <div class="fuwari-grid">
+      <header class="editorial-page-intro">
+        <h1>卷目归档</h1>
+        <p>按标题、分类、日期、标签或系列快速翻检历史文章。</p>
+      </header>
+
+      <div class="fuwari-grid editorial-book-flow">
         <aside class="archive-sidebar profile-sidebar" aria-label="搜索与筛选">
           <section class="archive-search sidebar-card fuwari-card">
-            <p class="section-kicker">Search</p>
-            <h2 class="archive-search-title">检索文章</h2>
             <label class="sr-only" for="archive-search-input">搜索文章关键词</label>
             <div class="archive-search-row">
               <input
@@ -111,15 +98,17 @@
                 class="archive-search-input"
                 type="search"
                 inputmode="search"
-                placeholder="标题 / 分类 / 日期 / 标签"
+                placeholder="检索标题、分类、日期或标签…"
                 autocomplete="off"
                 spellcheck="false"
                 data-archive-search
               >
               <button class="archive-search-clear" type="button" data-archive-search-clear aria-label="清空搜索" hidden>×</button>
             </div>
-            <p class="archive-search-hint">按 <kbd>/</kbd> 搜索，按 <kbd>Esc</kbd> 清空关键词</p>
-            <p class="archive-search-count" data-archive-search-count role="status" aria-live="polite" aria-atomic="true"></p>
+            <div class="archive-search-meta">
+              <p class="archive-search-count" data-archive-search-count role="status" aria-live="polite" aria-atomic="true"></p>
+              <p class="archive-search-hint">按 <kbd>/</kbd> 搜索 · <kbd>Esc</kbd> 清空</p>
+            </div>
           </section>
           <details class="archive-taxonomy-panel" data-archive-taxonomy-panel hidden>
             <summary>更多筛选</summary>
