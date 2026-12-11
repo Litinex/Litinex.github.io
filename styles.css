@@ -6443,7 +6443,16 @@ html[data-theme="dark"] body.fuwari-page {
 }
 
 body.fuwari-page::before,
-body.fuwari-page::after {
+body.fuwari-page::after,
+html[data-theme="light"] body.fuwari-page::before,
+html[data-theme="light"] body.fuwari-page::after,
+html[data-theme="dark"] body.fuwari-page::before,
+html[data-theme="dark"] body.fuwari-page::after {
+  display: none;
+}
+
+/* Remove the radial mouse spotlight so opaque reading rows never slice a visible seam */
+.fuwari-page .ambient-code-layer::before {
   display: none;
 }
 
@@ -6693,7 +6702,7 @@ html[data-theme="light"] .home-page .hero-link:focus-visible {
   max-width: var(--book-measure);
   margin-inline: auto;
   padding: 16px 0 88px;
-  background: var(--bg);
+  background: transparent;
 }
 
 .fuwari-page .editorial-book-flow.fuwari-grid {
@@ -7129,7 +7138,7 @@ html[data-theme="dark"] .home-page .writing-heatmap {
   gap: 48px;
   padding-top: 38px;
   border-top: 1px solid var(--paper-rule-strong);
-  background: var(--bg);
+  background: transparent;
 }
 
 .editorial-colophon.profile-sidebar::before {
