@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+  <title>GPT-6.3 Astra 与同期旗舰模型横向对比：基准、多模态与真实成本 | 风迁夏回</title>
+  <meta name="description" content="梳理 2026 年 12 月 OpenAI GPT-6.3 Astra 发布后的旗舰格局，从公开基准、原生音视频多模态、24 小时持续执行与单任务真实成本四个维度，与 Claude Fable 5.2、Claude Opus 5.5 及 Gemini 4 Neon 做横向对照。">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#111318">
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      let theme = "";
+      try {
+        const stored = localStorage.getItem("blog-theme");
+        if (stored === "light" || stored === "dark") theme = stored;
+      } catch (error) {
+        // Storage can be blocked; fall back to the system preference.
+      }
+      if (!theme) theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      root.dataset.theme = theme;
+      if (meta) meta.content = theme === "light" ? "#edf0f4" : "#111318";
+    })();
+  </script>
+  <link rel="canonical" href="https://yezizhuang.top/posts/gpt-6-3-astra-frontier-model-comparison.html">
+  <meta property="og:title" content="GPT-6.3 Astra 与同期旗舰模型横向对比：基准、多模态与真实成本 | 风迁夏回">
+  <meta property="og:description" content="梳理 2026 年 12 月 OpenAI GPT-6.3 Astra 发布后的旗舰格局，从公开基准、原生音视频多模态、24 小时持续执行与单任务真实成本四个维度，与 Claude Fable 5.2、Claude Opus 5.5 及 Gemini 4 Neon 做横向对照。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://yezizhuang.top/posts/gpt-6-3-astra-frontier-model-comparison.html">
+  <meta property="og:image" content="https://yezizhuang.top/assets/gpt-6-3-astra-benchmarks.png">
+  <meta property="og:site_name" content="风迁夏回">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <!-- font-assets -->
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-b2e1d01b2eca02dc.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=72d27080">
+  <link rel="stylesheet" href="../assets/fonts/page-gpt-6-3-astra-frontier-model-comparison.css?v=da886be4">
+  <!-- /font-assets -->
+  <!-- partial:article-assets -->
+  <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
+  <link rel="stylesheet" href="../styles.css?v=1608d45f">
+  <script src="../posts-data.js?v=c97e7222" defer></script>
+  <script src="../related-posts-data.js?v=351e9b43" defer></script>
+  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <script src="../article-images.js?v=2d5510b7" defer></script>
+  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
+  <script src="../learning-progress.js?v=3e347b8f" defer></script>
+  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../code-blocks.js?v=74f8fbb6" defer></script>
+  <script src="../ambient-background.js?v=355ba8ac" defer></script>
+  <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
+  <script src="../music-player.js?v=3bd0e03f" defer></script>
+  <script src="../views.js?v=452498db" defer></script>
+  <script src="../theme-toggle.js?v=790264f4" defer></script>
+  <script src="../page-transitions.js?v=909c2440" defer></script>
+  <script src="../surface-highlights.js?v=46fd80c0" defer></script>
+  <!-- /partial:article-assets -->
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"GPT-6.3 Astra 与同期旗舰模型横向对比：基准、多模态与真实成本","description":"梳理 2026 年 12 月 OpenAI GPT-6.3 Astra 发布后的旗舰格局，从公开基准、原生音视频多模态、24 小时持续执行与单任务真实成本四个维度，与 Claude Fable 5.2、Claude Opus 5.5 及 Gemini 4 Neon 做横向对照。","image":"https://yezizhuang.top/assets/gpt-6-3-astra-benchmarks.png","url":"https://yezizhuang.top/posts/gpt-6-3-astra-frontier-model-comparison.html","datePublished":"2026-12-13","dateModified":"2026-12-13","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+  </script>
+</head>
+<body class="article-page knn-article-page" data-post-id="gpt-6-3-astra-frontier-model-comparison">
+  <main class="article-shell">
+    <!-- partial:article-header -->
+    <header class="article-toolbar">
+      <a class="article-site-brand" href="../index.html" aria-label="风迁夏回首页">
+        <span class="article-site-brand-copy"><strong>风迁夏回</strong></span>
+      </a>
+      <div class="header-actions">
+        <nav class="article-site-nav" aria-label="主导航">
+          <a href="../index.html">主页</a>
+          <a href="../archive.html" aria-current="true">归档</a>
+          <a href="../about.html">关于</a>
+        </nav>
+      </div>
+    </header>
+    <!-- /partial:article-header -->
+    <header class="article-header">
+      <p class="meta">2026.12.13 · 学习札记 · 约 10 分钟</p>
+      <h1>GPT-6.3 Astra 与同期旗舰模型横向对比：<span class="article-title-topic">基准、多模态与真实成本</span></h1>
+      <p class="article-deck">当顶级旗舰的榜单分差缩小到 1 个百分点以内，真正拉开工程差距的不再只是“会不会做”，而是原生感知边界、长程稳定性以及每一笔真实任务账单。</p>
+    </header>
+
+    <article class="article-body knn-guide">
+      <p class="article-lead">2026 年 12 月 11 日，OpenAI 在 GPT-6.2 Astra 发布仅 24 天后推出了新一代旗舰推理模型 GPT-6.3 Astra。至此，年末三大闭源前沿阵营——OpenAI 的 GPT-6.3 Astra、Anthropic 的 Claude Fable 5.2 / Opus 5.5、Google DeepMind 的 Gemini 4 Neon / Carbon——全部亮出底牌。本文基于截至 2026 年 12 月 13 日的公开技术文档与独立评测数据，梳理这几款主力模型的真实差异与选型边界。</p>
+
+      <div class="knn-at-a-glance">
+        <p class="knn-eyebrow">结论速览</p>
+        <ul>
+          <li><strong>终端编程与科研领跑</strong>：GPT-6.3 Astra 在 Terminal-Bench 4.1 与 Terminal-Bench-Science 0.1 上均位居第一。</li>
+          <li><strong>综合智力指数咬得很紧</strong>：Artificial Analysis Index v5.0 中，Claude Fable 5.2（64.8）仅领先 GPT-6.3 Astra（64.0）0.8 分。</li>
+          <li><strong>标价相同，实付差 4–11 倍</strong>：GPT-6.3 Astra 与 Fable 5.2 同为 $8/$40 单价，但前者推理更克制，单任务实付显著更低。</li>
+          <li><strong>单价与超长上下文之选</strong>：Gemini 4 Neon 以 $3/$15 基准价与 1M 统一无加价上下文，在高吞吐多模态场景仍具明显优势。</li>
+        </ul>
+      </div>
+
+      <h2>一、GPT-6.3 Astra 这次到底升级了什么</h2>
+      <p>如果只看版本号，从 GPT-6.2 Astra 到 GPT-6.3 Astra 像是一次小步迭代；但从产品定位和工程特性来看，OpenAI 这次把重点押在了三件直接影响实际工作流的事情上：</p>
+      <ol>
+        <li><strong>原生音频与视频直接理解</strong>：GPT-6.3 Astra 不再依赖“语音转写文本 + 视频抽帧拼图”的中转管线，而是能够直接同时读取音轨和动态画面，结合语气停顿、背景声响、多说话人切换以及连续运动轨迹做联合推理。</li>
+        <li><strong>Persistent Mode（持续模式）</strong>：在 API（Beta）与 Codex 中引入了面向超长程任务的持续执行机制，单轮任务最长可自主运行 24 小时，反复调用终端工具、运行测试并在验证失败时自行回溯修正。</li>
+        <li><strong>速度与额度同步放宽</strong>：在保持 $8 / $40 基础单价与 1.05M 上下文（最大输入 922K、最大输出 128K）不变的前提下，API 标准与快速模式均提速 25%，ChatGPT Plus、Pro 与 Business 用户的调用额度相比前代直接扩大至 3 倍。</li>
+      </ol>
+      <p>换句话说，GPT-6.3 Astra 并不是靠“堆更长思维链去刷分”的新版本，而是试图把旗舰推理模型从单次问答推进到<strong>高频可用、能连续干重活的 Agent 底座</strong>。</p>
+
+      <h2>二、四大主力模型规格全景对比</h2>
+      <p>为了避免把不同定位的产品混为一谈，这里选取 2026 年 12 月开发者最常放进同一选型清单里的四款模型：OpenAI 的 <code>gpt-6.3-astra</code>、Anthropic 最高能力档位的 <code>Claude Fable 5.2</code>、Anthropic 面向规模化生产的主力 <code>Claude Opus 5.5</code>，以及 Google DeepMind 兼顾智力与效率的 <code>Gemini 4 Neon</code>。</p>
+      <div class="knn-table-wrap" role="region" aria-label="2026年末四大主流旗舰模型核心规格与定价对比" tabindex="0">
+        <table class="knn-table">
+          <thead>
+            <tr>
+              <th>维度</th>
+              <th>GPT-6.3 Astra</th>
+              <th>Claude Fable 5.2</th>
+              <th>Claude Opus 5.5</th>
+              <th>Gemini 4 Neon</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>厂商与发布时间</td>
+              <td>OpenAI（2026.12.11）</td>
+              <td>Anthropic（2026.11）</td>
+              <td>Anthropic（2026.09）</td>
+              <td>Google DeepMind（2026.11.18）</td>
+            </tr>
+            <tr>
+              <td>上下文 / 最大输出</td>
+              <td>1.05M / 128K（输入上限 922K）</td>
+              <td>1M / 128K</td>
+              <td>1M / 128K</td>
+              <td>1M 统一窗口（支持长解码）</td>
+            </tr>
+            <tr>
+              <td>标准 API 单价（每 1M）</td>
+              <td>输入 $8 / 输出 $40</td>
+              <td>输入 $8 / 输出 $40</td>
+              <td>输入 $4 / 输出 $20</td>
+              <td>输入 $3 / 输出 $15</td>
+            </tr>
+            <tr>
+              <td>缓存读取单价（每 1M）</td>
+              <td>$0.40（95% 折扣）</td>
+              <td>约 $0.20–$0.25</td>
+              <td>约 $0.20</td>
+              <td>$0.15（95% 折扣）</td>
+            </tr>
+            <tr>
+              <td>超长上下文计费</td>
+              <td>输入 &gt;272K 整单升至 $16 / $60</td>
+              <td>1M 内无长上下文加价</td>
+              <td>1M 内无长上下文加价</td>
+              <td>1M 内统一标准价</td>
+            </tr>
+            <tr>
+              <td>原生输入模态</td>
+              <td>文本、图像、音频、视频</td>
+              <td>文本、图像与文档</td>
+              <td>文本、图像与文档</td>
+              <td>文本、图像、音频、视频、多文件</td>
+            </tr>
+            <tr>
+              <td>代表性工程特性</td>
+              <td>24 小时持续模式、+25% 提速、极佳单任务 Token 经济性</td>
+              <td>综合推理上限最高、深度自检循环、复杂代码与企业逻辑强</td>
+              <td>价格减半的生产级主力、长流程 Agent 稳定</td>
+              <td>最低旗舰标价、原生多模态 + 长上下文文档分析性价比突出</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="knn-note">
+        <strong>关于超长上下文的隐藏门槛：</strong>GPT-6.3 Astra 的标准单价只覆盖 272K 输入以内；一旦单次请求超过 272K tokens，整次请求的输入与输出都会切换到 $16 / $60 档位。如果你的业务常态需要一次性塞入 400K–800K 的代码库或文档，Claude 5.x 与 Gemini 4 Neon 的无阶梯加价策略会更友好。
+      </div>
+
+      <h2>三、基准成绩对比：谁在哪些任务上真正领先</h2>
+      <p>把 OpenAI 发布口径、Vals AI 独立评测环境以及 Artificial Analysis Intelligence Index v5.0 放在一起看，可以发现 2026 年底的前沿模型已经告别“一家通吃所有榜单”的阶段，而是呈现出非常清晰的强项分化：</p>
+      <figure class="knn-figure">
+        <picture>
+          <source type="image/webp" srcset="../assets/gpt-6-3-astra-benchmarks-800.webp 800w, ../assets/gpt-6-3-astra-benchmarks.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)">
+          <img src="../assets/gpt-6-3-astra-benchmarks.png" alt="GPT-6.3 Astra、Claude Fable 5.2 与 Gemini 4 Neon 在 Terminal-Bench 4.1、Vals Index v2.3、Terminal-Bench-Science 0.1 与 Artificial Analysis Index v5.0 上的横向对比柱状图" width="1920" height="840" loading="lazy" decoding="async">
+        </picture>
+        <figcaption>图 1：左图展示四项共享 Agent 编程、专业工作与科研基准；右图展示 Artificial Analysis 独立综合智力指数 v5.0（含 Gemini 4 Carbon 参照）。</figcaption>
+      </figure>
+      <div class="knn-table-wrap" role="region" aria-label="主流基准与独立评测得分明细" tabindex="0">
+        <table class="knn-table">
+          <thead>
+            <tr>
+              <th>评测基准与口径</th>
+              <th>GPT-6.3 Astra</th>
+              <th>Claude Fable 5.2</th>
+              <th>Claude Opus 5.5</th>
+              <th>Gemini 4 Neon</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Terminal-Bench 4.1（OpenAI 官方口径）</td>
+              <td><strong>67.3%</strong></td>
+              <td>65.8%</td>
+              <td>65.8%</td>
+              <td>61.2%</td>
+            </tr>
+            <tr>
+              <td>Terminal-Bench 4.1（Vals AI 独立环境）</td>
+              <td><strong>71.72%</strong>（±5.30）</td>
+              <td>66.16%（±2.20）</td>
+              <td>—</td>
+              <td>63.64%（±2.31）</td>
+            </tr>
+            <tr>
+              <td>Vals Index v2.3（综合专业任务）</td>
+              <td><strong>71.74%</strong></td>
+              <td>70.35%</td>
+              <td>68.6%</td>
+              <td>69.76%</td>
+            </tr>
+            <tr>
+              <td>Terminal-Bench-Science 0.1（科研终端任务）</td>
+              <td><strong>78.9%</strong></td>
+              <td>74.6%</td>
+              <td>—</td>
+              <td>70.5%</td>
+            </tr>
+            <tr>
+              <td>FrontierCode-AA 2.0（前沿编程）</td>
+              <td>48.4%</td>
+              <td><strong>48.8%</strong></td>
+              <td>—</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>Artificial Analysis Index v5.0（Max / xhigh）</td>
+              <td>64.0</td>
+              <td><strong>64.8</strong>（约 65）</td>
+              <td>—</td>
+              <td>61–62</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>拆开这组数字，有三处值得细看：</p>
+      <ol>
+        <li><strong>终端 Agent 与科研执行，GPT-6.3 Astra 优势最稳</strong>：无论是在 OpenAI 自家发布的 Terminal-Bench 4.1（67.3% vs 65.8%），还是在 Vals AI 独立评测环境（71.72% vs 66.16%），GPT-6.3 Astra 都保持了清晰领先；在涉及实验脚本、数值模拟与数据处理的 Terminal-Bench-Science 0.1 上更是领先第二名 4.3 个百分点（78.9% vs 74.6%）。此外，它在 Vals Code Migration v1.1（约 89.6%）和 Julius DeepFinance（约 64.7%）上也保持一线水准。</li>
+        <li><strong>抽象智力上限与极致代码编辑，Claude Fable 5.2 依然咬住第一</strong>：在独立综合榜单 Artificial Analysis Index v5.0 上，Claude Fable 5.2 以 64.8 分（四舍五入 65）小幅领先 GPT-6.3 Astra 的 64.0 分，在 FrontierCode-AA 2.0 上也以 48.8% 略高于 Astra 的 48.4%。这说明在纯复杂推理与疑难代码修改上，两者几乎处于同一水平线。</li>
+        <li><strong>Gemini 4 系列走的是“多模态 + 性价比 + 细分专业”路线</strong>：Gemini 4 Neon 在 Vals Index v2.3 中拿到 69.76%（与另外两位旗舰差距不到 2 个百分点），并在法律检索、税务代理等细分专业项以及高频自动化编排场景中表现突出；同门的 Gemini 4 Carbon 则在 Arena Text 人类盲测偏好榜上仍具极高人气。</li>
+      </ol>
+
+      <h2>四、最容易被忽略的分水岭：“标价”与“实付”</h2>
+      <p>如果只盯着官网价目表，很容易得出一个直觉判断：“GPT-6.3 Astra 和 Claude Fable 5.2 都是 $8 / $40，所以用起来一样贵；Gemini 4 Neon 只有 $3 / $15，所以肯定最省钱。”</p>
+      <p>但进入推理模型与 Agent 时代后，<strong>真正决定月度账单的公式是 <code>单价 × 思考与工具调用消耗的 Token 总量</code></strong>。一个单价便宜但爱兜圈子的模型，或者一个单价相同但反复开启长自检循环的模型，跑完同一套复杂任务的实付成本会完全出乎意料。</p>
+      <figure class="knn-figure">
+        <picture>
+          <source type="image/webp" srcset="../assets/gpt-6-3-astra-cost-efficiency-800.webp 800w, ../assets/gpt-6-3-astra-cost-efficiency.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)">
+          <img src="../assets/gpt-6-3-astra-cost-efficiency.png" alt="左图对比四款模型的标准 API 输入与输出单价；右图以对数横轴展示 Terminal-Bench 4.1 得分与单任务平均实付成本的散点对照，并附 Artificial Analysis Index v5 实付对照" width="1920" height="840" loading="lazy" decoding="async">
+        </picture>
+        <figcaption>图 2：左图是官网每百万 Token 标价，右图是 Terminal-Bench 4.1 的真实单任务开销与得分（对数横轴，越靠左上角性价比越高）。</figcaption>
+      </figure>
+      <p>图 2 右侧揭示了本轮对比中最具冲击力的工程事实：</p>
+      <ul>
+        <li><strong>GPT-6.3 Astra vs Claude Fable 5.2</strong>：两者标价完全相同（$8 / $40），但在 Terminal-Bench 4.1 上，GPT-6.3 Astra 以 <strong>$4.40 / 任务</strong>拿到了 67.3%，而 Claude Fable 5.2 花了 <strong>$49.98 / 任务</strong>拿到 65.8%——实付成本相差约 <strong>11.4 倍</strong>。即便换到第三方独立评测 Artificial Analysis Index v5.0，这一趋势依然一致：Fable 5.2（Max）虽高出 0.8 分（64.8 vs 64.0），单任务开销却达到 <strong>$26.54</strong>，约是 GPT-6.3 Astra（<strong>$6.13</strong>）的 <strong>4.3 倍</strong>。原因在于 Fable 5.2 的深度自检循环会消耗 4–6 倍的输出 Token。</li>
+        <li><strong>GPT-6.3 Astra vs Claude Opus 5.5</strong>：Opus 5.5 的单价只有 Astra 的一半（$4 / $20），但在 Terminal-Bench 4.1 上平均单任务仍花费 $14.30（65.8%），反而高于 Astra 的 $4.40。</li>
+        <li><strong>GPT-6.3 Astra vs Gemini 4 Neon</strong>：Gemini 4 Neon 单价最低（$3 / $15），在 Terminal-Bench 4.1 上单任务开销压到了 $5.82（61.2%），已经非常节制，但依然略高于 Astra 的 $4.40——不过一旦脱离密集终端试错、转向大文档阅读或音视频批量理解，Neon 的 $3 / $15 与 $0.15 缓存读单价就会立刻兑现为真正的成本优势。</li>
+      </ul>
+      <div class="knn-note knn-note-soft">
+        <strong>一条实用的预算经验：</strong>给推理型 Agent 做预算评估时，千万不要只拿“每百万 Token 标价”做乘法，务必先拿 10–20 条真实业务样本跑一次小规模回放，直接统计<strong>每完成 1 次成功交付的平均美元成本</strong>。
+      </div>
+
+      <h2>五、场景选型建议：四款模型各自最适合放在哪儿</h2>
+      <p>不存在在所有维度都碾压对手的“唯一正确模型”。结合能力特征、原生模态与计费结构，目前最务实的做法是按任务类型路由：</p>
+      <div class="knn-table-wrap" role="region" aria-label="不同工程与业务场景的模型选型建议" tabindex="0">
+        <table class="knn-table">
+          <thead>
+            <tr>
+              <th>典型工作流</th>
+              <th>首选模型</th>
+              <th>核心理由</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>重度 Agent 编程、自动化测试修复、跨小时长程任务</td>
+              <td><strong>GPT-6.3 Astra</strong></td>
+              <td>终端编程与科研基准领跑，支持 24 小时 Persistent Mode，且单任务 Token 经济性大幅优于同价位对手。</td>
+            </tr>
+            <tr>
+              <td>高难度一次性攻关、复杂架构/SQL 审查、追求推理上限</td>
+              <td><strong>Claude Fable 5.2</strong></td>
+              <td>AA Index v5 与 FrontierCode-AA 2.0 领跑，深度自检适合“宁可多花几美元、只要一次做对”的高价值任务。</td>
+            </tr>
+            <tr>
+              <td>日常高并发企业知识工作、超 272K 长文本稳定处理</td>
+              <td><strong>Claude Opus 5.5</strong></td>
+              <td>$4 / $20 标价且 1M 内无长上下文阶梯加价，综合能力与稳定性均衡，适合做主力生产模型。</td>
+            </tr>
+            <tr>
+              <td>大批量长文档分析、原生音视频检索与高吞吐多模态流水线</td>
+              <td><strong>Gemini 4 Neon</strong></td>
+              <td>$3 / $15 最低旗舰标价 + $0.15 缓存读取 + 1M 原生全模态统一窗口，大输入场景成本优势最直接。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>六、口径说明与评测边界</h2>
+      <p>为了保证这篇对比在几个月后再回头看依然经得起核对，最后明确记录本文的数据边界：</p>
+      <ul>
+        <li><strong>时间截点</strong>：本文基准与定价数据整理自 2026 年 12 月 11 日至 13 日的公开资料（OpenAI 发布公告、Vals AI 榜单、Artificial Analysis Index v5.0、Anthropic 与 Google DeepMind 官方说明）。各厂商后续可能调整价格、缓存策略或推理档位默认参数。</li>
+        <li><strong>推理强度口径</strong>：不同评测中模型运行的 reasoning effort（如 medium / max / xhigh）并不完全一致，例如 GPT-6.3 Astra 在标准日常档位与 Max 档位下的得分和开销都有明显差异，图表已尽量按同一评测来源归组对照。</li>
+        <li><strong>未覆盖维度</strong>：本文聚焦公开基准与 API 经济性，未对中文长文写作风格、私有代码库延迟抖动、企业合规认证及特定地区接入稳定性做独立实测；实际切流前仍建议用自己的业务验证集跑一轮对照。</li>
+      </ul>
+    </article>
+
+    <nav class="article-pagination" aria-label="文章导航">
+      <a class="article-pagination-link article-pagination-link-prev" href="week22-deep-rnn-bidirectional-leakage.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：第二十二周学习复盘：深层循环网络、双向编码与未来泄漏</span></a>
+      <span class="article-pagination-link article-pagination-link-next is-disabled" aria-disabled="true"><span class="article-pagination-link-text">已经是最新一篇</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+    </nav>
+  </main>
+</body>
+</html>

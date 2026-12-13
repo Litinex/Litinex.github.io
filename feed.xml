@@ -5,8 +5,16 @@
     <link>https://yezizhuang.top/</link>
     <description>一个关于写作、技术与日常观察的个人博客。记录长期学习、项目复盘和生活片段。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 10 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://yezizhuang.top/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>GPT-6.3 Astra 与同期旗舰模型横向对比：基准、多模态与真实成本</title>
+      <link>https://yezizhuang.top/posts/gpt-6-3-astra-frontier-model-comparison.html</link>
+      <guid isPermaLink="true">https://yezizhuang.top/posts/gpt-6-3-astra-frontier-model-comparison.html</guid>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+      <category>学习札记</category>
+      <description>从公开基准、原生音视频多模态、24 小时持续执行与单任务真实成本四个维度，横向对比 GPT-6.3 Astra、Claude Fable 5.2、Claude Opus 5.5 与 Gemini 4 Neon。</description>
+    </item>
     <item>
       <title>第二十二周学习复盘：深层循环网络、双向编码与未来泄漏</title>
       <link>https://yezizhuang.top/posts/week22-deep-rnn-bidirectional-leakage.html</link>

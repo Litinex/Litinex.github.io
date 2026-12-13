@@ -35,16 +35,16 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-88a928237365d00e.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-b2e1d01b2eca02dc.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=4af8e195">
-  <link rel="stylesheet" href="../assets/fonts/page-week22-deep-rnn-bidirectional-leakage.css?v=4540082c">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=72d27080">
+  <link rel="stylesheet" href="../assets/fonts/page-week22-deep-rnn-bidirectional-leakage.css?v=4671315b">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
   <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=e1247bcd" defer></script>
-  <script src="../related-posts-data.js?v=47a269a0" defer></script>
+  <script src="../posts-data.js?v=c97e7222" defer></script>
+  <script src="../related-posts-data.js?v=351e9b43" defer></script>
   <script src="../taxonomy.js?v=b9eabe42" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
   <script src="../article-reader.js?v=3a9eb4ae" defer></script>
@@ -121,8 +121,14 @@ immediate_next_grad = grad_prev[perturb_index].abs().max().item()</code></pre>
       <p>语言模型部分沿用第20—21周的《时间机器》划分：前10000字符训练、紧接着4000字符验证、28项词表仅在训练片段拟合（验证未知字符数0）。训练前在实验方案中固定全部超参数：隐藏维数128、dropout=0、CPU单线程确定性算法、每模型重设seed=42、全部权重N(0,0.01)、全部偏置0、SGD学习率1.0、梯度裁剪阈值1.0、batch32、时间步35、100轮共800次更新，固定报告第100轮。</p>
       <div class="knn-table-wrap" role="region" aria-label="固定第100轮深度对照与双向误用结果" tabindex="0"><table class="knn-table"><thead><tr><th>模型</th><th>参数量</th><th>在线训练困惑度</th><th>完整训练困惑度</th><th>续状态验证困惑度</th><th>块内联合困惑度</th><th>严格前缀因果困惑度</th><th>秒数</th></tr></thead><tbody><tr><td>GRU-1L</td><td>64,284</td><td>8.7872</td><td>8.7694</td><td>8.8720</td><td>8.9503</td><td>8.9503</td><td>9.46</td></tr><tr><td>GRU-2L</td><td>163,356</td><td>15.4692</td><td>15.5588</td><td>14.7283</td><td>14.7273</td><td>14.7273</td><td>19.72</td></tr><tr><td>LSTM-1L</td><td>84,508</td><td>10.1440</td><td>10.2360</td><td>9.9796</td><td>10.0220</td><td>10.0220</td><td>7.55</td></tr><tr><td>LSTM-2L</td><td>216,604</td><td>17.4626</td><td>17.4248</td><td>16.9118</td><td>16.9269</td><td>16.9269</td><td>16.09</td></tr><tr><td>BiLSTM-1L（误用反例）</td><td>168,988</td><td>1.3543</td><td>1.3243</td><td>1.3150</td><td>1.1851</td><td>14.6254</td><td>14.59</td></tr></tbody></table></div>
       <p>可以看到两个明显现象：第一，单层GRU（8.8720）与单层LSTM（9.9796）完整复现了第21周的验证成绩；第二，在相同N(0,0.01)小初始化和固定100轮SGD下，堆叠第2层并没有自动带来收益——GRU-2L验证困惑度为14.7283，LSTM-2L则停在16.9118，几乎与一元字符基线16.9121持平。</p>
-      <figure class="knn-figure"><picture><source type="image/webp" srcset="../assets/pytorch-week22-depth-perplexity-800.webp 800w, ../assets/pytorch-week22-depth-perplexity.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)"><img src="../assets/pytorch-week22-depth-perplexity.png" alt="单层与双层GRU、LSTM的在线训练困惑度和固定轮次验证困惑度，含一元字符基线" width="1920" height="768" loading="lazy" decoding="async"></picture><figcaption>固定100轮、同初始化N(0,0.01)与SGD lr=1.0；双层模型本次未能超过单层，LSTM-2L接近基线。</figcaption></figure>
-      <figure class="knn-figure"><picture><source type="image/webp" srcset="../assets/pytorch-week22-depth-cost-800.webp 800w, ../assets/pytorch-week22-depth-cost.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)"><img src="../assets/pytorch-week22-depth-cost.png" alt="五个语言模型配置的参数量与CPU训练及定期验证的单次耗时" width="1920" height="768" loading="lazy" decoding="async"></picture><figcaption>相同每层隐维128下，加深或改为双向都会显著增加参数与单次CPU耗时。</figcaption></figure>
+      <figure class="knn-figure"><picture>
+          <source type="image/webp" srcset="../assets/pytorch-week22-depth-perplexity-800.webp 800w, ../assets/pytorch-week22-depth-perplexity.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)">
+          <img src="../assets/pytorch-week22-depth-perplexity.png" alt="单层与双层GRU、LSTM的在线训练困惑度和固定轮次验证困惑度，含一元字符基线" width="1920" height="768" loading="lazy" decoding="async">
+        </picture><figcaption>固定100轮、同初始化N(0,0.01)与SGD lr=1.0；双层模型本次未能超过单层，LSTM-2L接近基线。</figcaption></figure>
+      <figure class="knn-figure"><picture>
+          <source type="image/webp" srcset="../assets/pytorch-week22-depth-cost-800.webp 800w, ../assets/pytorch-week22-depth-cost.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)">
+          <img src="../assets/pytorch-week22-depth-cost.png" alt="五个语言模型配置的参数量与CPU训练及定期验证的单次耗时" width="1920" height="768" loading="lazy" decoding="async">
+        </picture><figcaption>相同每层隐维128下，加深或改为双向都会显著增加参数与单次CPU耗时。</figcaption></figure>
       <p>翻看每轮梯度范数能直观看出原因：五个模型100轮内的最大裁剪前梯度范数依次为0.716741、0.658225、1.011114、0.189794、1.698741（触发裁剪批次数依次为0、0、1、0、12）。LSTM-2L的最大梯度范数只有0.189794，因为信号连续穿过两层小方差随机权重和多层门控后衰减严重，100轮定长SGD主要只学到了高频字符偏置。这说明“盲目叠层”在未调整初始化、学习率或训练轮次时反而更难优化，并不是证明深层LSTM本身没有表达力。</p>
       <h2>六、双向模型误用于生成：1.1851的假象与14.6254的现实</h2>
       <p>为了把教材9.4的警示落到同一套数据上，本周在同一115个验证块（3999个目标、每块从零状态出发）上同时跑了两种评估：一是块内联合前向（整块35字符一次送入），二是严格前缀因果前向（预测第k步时只喂入0..k前缀，不暴露未来字符）。</p>
@@ -133,7 +139,10 @@ immediate_next_grad = grad_prev[perturb_index].abs().max().item()</code></pre>
       <p>双向循环网络并不是“不能用”，而是应该用在全序列可见的编码或填空任务中。本周在同一份10000/4000字符划分上构造了21字符窗口（左右各10字符），强制把中心位置替换成新增的&lt;mask&gt;词元（共29项输入词表），要求预测被遮蔽的原字符。自动测试与脚本断言确认全部4990条训练样本与3980条验证样本的中心位置均为&lt;mask&gt;，不存在任何目标泄漏。</p>
       <p>为了排除“双向只是参数更多才赢”的疑问，除了隐藏维64的单向与双向LSTM（参数26,140与52,252），还额外加入隐藏维128的单向LSTM（参数85,020，比双向模型多出62.7%）。三者使用相同Adam学习率0.003、batch64、裁剪1.0，预先固定第20轮报告：</p>
       <div class="knn-table-wrap" role="region" aria-label="固定第20轮零泄漏字符完形填空结果" tabindex="0"><table class="knn-table"><thead><tr><th>模型</th><th>方向与隐维</th><th>参数量</th><th>训练准确率</th><th>验证准确率</th><th>验证困惑度</th><th>秒数</th></tr></thead><tbody><tr><td>uni_cloze_h64</td><td>单向，h=64</td><td>26,140</td><td>64.27%</td><td>37.51%</td><td>10.2880</td><td>7.80</td></tr><tr><td>uni_cloze_h128</td><td>单向，h=128</td><td>85,020</td><td>94.07%</td><td>36.23%</td><td>18.5367</td><td>19.10</td></tr><tr><td>bi_cloze_h64</td><td>双向，h=64</td><td>52,252</td><td>96.11%</td><td>50.30%</td><td>7.7250</td><td>14.89</td></tr></tbody></table></div>
-      <figure class="knn-figure"><picture><source type="image/webp" srcset="../assets/pytorch-week22-bidir-leakage-cloze-800.webp 800w, ../assets/pytorch-week22-bidir-leakage-cloze.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)"><img src="../assets/pytorch-week22-bidir-leakage-cloze.png" alt="左图比较语言模型块内联合与严格前缀因果困惑度；右图比较零泄漏完形填空单向与双向准确率" width="1920" height="768" loading="lazy" decoding="async"></picture><figcaption>左图揭示双向模型用于语言建模时的未来泄漏假象；右图展示在零泄漏完形填空中的真实右侧上下文收益。</figcaption></figure>
+      <figure class="knn-figure"><picture>
+          <source type="image/webp" srcset="../assets/pytorch-week22-bidir-leakage-cloze-800.webp 800w, ../assets/pytorch-week22-bidir-leakage-cloze.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)">
+          <img src="../assets/pytorch-week22-bidir-leakage-cloze.png" alt="左图比较语言模型块内联合与严格前缀因果困惑度；右图比较零泄漏完形填空单向与双向准确率" width="1920" height="768" loading="lazy" decoding="async">
+        </picture><figcaption>左图揭示双向模型用于语言建模时的未来泄漏假象；右图展示在零泄漏完形填空中的真实右侧上下文收益。</figcaption></figure>
       <p>众数字符（空格）基线准确率为17.49%，平滑一元基线困惑度为16.9219。即使参数更少，双向模型bi_cloze_h64的验证准确率仍达到50.30%（困惑度7.7250），比单向h=64高出12.79个百分点，比参数更多的单向h=128高出14.07个百分点。这证明在无泄漏前提下，增益确实来自右侧上下文编码，而非单纯堆参数。</p>
       <p>需要坦诚记录的是，三个完形填空模型在第10轮后均出现不同程度过拟合：例如bi_cloze_h64在第10轮验证准确率为52.71%（困惑度5.0788），uni_cloze_h128在第10轮为41.13%（困惑度8.1444）。遵循训练前写定的口径，本文仍统一报告第20轮，不按验证最好轮次挑数字。</p>
       <h2>八、本周验证、结论边界与下一周计划</h2>
@@ -146,7 +155,7 @@ immediate_next_grad = grad_prev[perturb_index].abs().max().item()</code></pre>
 
     <nav class="article-pagination" aria-label="文章导航">
       <a class="article-pagination-link article-pagination-link-prev" href="week21-bptt-rnn-gru-lstm-comparison.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：BPTT、GRU与LSTM对照</span></a>
-      <span class="article-pagination-link article-pagination-link-next is-disabled" aria-disabled="true"><span class="article-pagination-link-text">已经是最新一篇</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+      <a class="article-pagination-link article-pagination-link-next" href="gpt-6-3-astra-frontier-model-comparison.html"><span class="article-pagination-link-text">下一篇：GPT-6.3 Astra 与同期旗舰模型横向对比</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></a>
     </nav>
   </main>
 </body>

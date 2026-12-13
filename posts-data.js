@@ -2,6 +2,26 @@
 (() => {
   window.__BLOG_POSTS__ = [
     {
+      "id": "gpt-6-3-astra-frontier-model-comparison",
+      "href": "posts/gpt-6-3-astra-frontier-model-comparison.html",
+      "title": "GPT-6.3 Astra 与同期旗舰模型横向对比：基准、多模态与真实成本",
+      "date": "2026-12-13",
+      "updated": "2026-12-13",
+      "category": "学习札记",
+      "excerpt": "从公开基准、原生音视频多模态、24 小时持续执行与单任务真实成本四个维度，横向对比 GPT-6.3 Astra、Claude Fable 5.2、Claude Opus 5.5 与 Gemini 4 Neon。",
+      "tags": [
+        "LLM",
+        "大模型",
+        "GPT-6.3 Astra",
+        "Claude",
+        "Gemini",
+        "Agent",
+        "模型对比"
+      ],
+      "words": 3150,
+      "readTime": 10
+    },
+    {
       "id": "week22-deep-rnn-bidirectional-leakage",
       "href": "posts/week22-deep-rnn-bidirectional-leakage.html",
       "title": "第二十二周学习复盘：深层循环网络、双向编码与未来泄漏",

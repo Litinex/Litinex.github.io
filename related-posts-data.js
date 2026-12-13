@@ -1,6 +1,20 @@
 /* eslint-disable */
 (() => {
   window.__BLOG_RELATED_POSTS__ = {
+  "gpt-6-3-astra-frontier-model-comparison": [
+    {
+      "id": "llm-nlp-era-summary",
+      "reason": "共同标签：LLM"
+    },
+    {
+      "id": "week22-deep-rnn-bidirectional-leakage",
+      "reason": "同属“学习札记”分类"
+    },
+    {
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
+      "reason": "同属“学习札记”分类"
+    }
+  ],
   "week22-deep-rnn-bidirectional-leakage": [
     {
       "id": "week21-bptt-rnn-gru-lstm-comparison",
@@ -505,6 +519,12 @@
       "reason": "同属“Python 入门”系列 · 共同标签：Python、基础"
     }
   ],
+  "llm-nlp-era-summary": [
+    {
+      "id": "gpt-6-3-astra-frontier-model-comparison",
+      "reason": "共同标签：LLM"
+    }
+  ],
   "python-hello-world": [
     {
       "id": "python-literals-variables",
@@ -525,11 +545,11 @@
       "reason": "共同标签：写作"
     },
     {
-      "id": "week22-deep-rnn-bidirectional-leakage",
+      "id": "gpt-6-3-astra-frontier-model-comparison",
       "reason": "同属“学习札记”分类"
     },
     {
-      "id": "week21-bptt-rnn-gru-lstm-comparison",
+      "id": "week22-deep-rnn-bidirectional-leakage",
       "reason": "同属“学习札记”分类"
     }
   ],
