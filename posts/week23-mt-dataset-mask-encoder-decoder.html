@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+  <title>第二十三周学习复盘：机器翻译数据集、填充掩码与编码器—解码器 | 风迁夏回</title>
+  <meta name="description" content="学习第9章9.5—9.6，实现英法语料清洗、仅训练集词表与填充掩码，对照最小编码器—解码器的掩码损失与有效长度状态提取。">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#111318">
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      let theme = "";
+      try {
+        const stored = localStorage.getItem("blog-theme");
+        if (stored === "light" || stored === "dark") theme = stored;
+      } catch (error) {
+        // Storage can be blocked; fall back to the system preference.
+      }
+      if (!theme) theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      root.dataset.theme = theme;
+      if (meta) meta.content = theme === "light" ? "#edf0f4" : "#111318";
+    })();
+  </script>
+  <link rel="canonical" href="https://yezizhuang.top/posts/week23-mt-dataset-mask-encoder-decoder.html">
+  <meta property="og:title" content="第二十三周学习复盘：机器翻译数据集、填充掩码与编码器—解码器 | 风迁夏回">
+  <meta property="og:description" content="学习第9章9.5—9.6，实现英法语料清洗、仅训练集词表与填充掩码，对照最小编码器—解码器的掩码损失与有效长度状态提取。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://yezizhuang.top/posts/week23-mt-dataset-mask-encoder-decoder.html">
+  <meta property="og:image" content="https://yezizhuang.top/assets/pytorch-week23-mt-length-padding.png">
+  <meta property="og:site_name" content="风迁夏回">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <!-- font-assets -->
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
+  <link rel="stylesheet" href="../assets/fonts/page-week23-mt-dataset-mask-encoder-decoder.css?v=cbf99d70">
+  <!-- /font-assets -->
+  <!-- partial:article-assets -->
+  <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
+  <link rel="stylesheet" href="../styles.css?v=1608d45f">
+  <script src="../posts-data.js?v=1d8ca218" defer></script>
+  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
+  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <script src="../article-images.js?v=2d5510b7" defer></script>
+  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
+  <script src="../learning-progress.js?v=3e347b8f" defer></script>
+  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../code-blocks.js?v=74f8fbb6" defer></script>
+  <script src="../ambient-background.js?v=355ba8ac" defer></script>
+  <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
+  <script src="../music-player.js?v=3bd0e03f" defer></script>
+  <script src="../views.js?v=452498db" defer></script>
+  <script src="../theme-toggle.js?v=790264f4" defer></script>
+  <script src="../page-transitions.js?v=909c2440" defer></script>
+  <script src="../surface-highlights.js?v=46fd80c0" defer></script>
+  <!-- /partial:article-assets -->
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第二十三周学习复盘：机器翻译数据集、填充掩码与编码器—解码器","description":"学习第9章9.5—9.6，实现英法语料清洗、仅训练集词表与填充掩码，对照最小编码器—解码器的掩码损失与有效长度状态提取。","image":"https://yezizhuang.top/assets/pytorch-week23-mt-length-padding.png","url":"https://yezizhuang.top/posts/week23-mt-dataset-mask-encoder-decoder.html","datePublished":"2026-12-23","dateModified":"2026-12-23","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+  </script>
+</head>
+<body class="article-page knn-article-page" data-post-id="week23-mt-dataset-mask-encoder-decoder">
+  <main class="article-shell">
+    <!-- partial:article-header -->
+    <header class="article-toolbar">
+      <a class="article-site-brand" href="../index.html" aria-label="风迁夏回首页">
+        <span class="article-site-brand-copy"><strong>风迁夏回</strong></span>
+      </a>
+      <div class="header-actions">
+        <nav class="article-site-nav" aria-label="主导航">
+          <a href="../index.html">主页</a>
+          <a href="../archive.html" aria-current="true">归档</a>
+          <a href="../about.html">关于</a>
+        </nav>
+      </div>
+    </header>
+    <!-- /partial:article-header -->
+    <header class="article-header">
+      <p class="meta">2026.12.23 · 学习札记 · 约 17 分钟</p>
+      <h1>第二十三周学习复盘：<span class="article-title-topic">机器翻译数据集、填充掩码与编码器—解码器</span></h1>
+      <p class="article-deck">从英法双语预处理与填充掩码出发，构建最小编码器—解码器接口并量化掩码损失与状态提取收益。</p>
+    </header>
+
+    <article class="article-body knn-guide">
+      <p class="article-lead">前几周在单语《时间机器》上完成了字符级循环网络、门控、深层与双向对照，第23周进入序列到序列转换的第一阶段：怎样把变长的双语句对整理成可批量训练的张量，如何屏蔽填充词元对损失和隐状态的干扰，以及怎样把编码器与解码器抽象成可扩展的统一接口？本周按本地《动手学深度学习》2.0版第9章9.5—9.6完成英法机器翻译数据管道与最小编码器—解码器对照实验。</p>
+      <p><b>本周完成：</b>8个编号示例、10项自动测试、3组权重保存恢复与3张实验图。在2,000训练/500验证的英法短句划分上，固定40轮对照的三组最小编码器—解码器（参数量均为107,830）验证有效词元困惑度依次为5.1980、5.2450、5.4194，有效词元准确率依次为69.11%、68.16%、67.08%，明显优于仅由训练集拟合的一元基线（困惑度36.2673、准确率21.57%）。博客发布于2026年12月23日，周报日期按周序为12月27日。</p>
+      <h2>一、从单语语料到英法双语句对清洗</h2>
+      <p>与单语字符预测不同，机器翻译的每个样本由源语言与目标语言两条变长序列成对构成。本周下载并校验教材Tatoeba英法数据集fra-eng.zip（SHA-1为94646ad1522d915e7b0f9296181140edcf86a4f5），解压后共解析出167,130条有效双语句对。</p>
+      <p>法语标点前常出现不间断空格（原始文本中含6,286处\u202f与4,573处\xa0）。清洗步骤将其全部替换为普通空格，统一转为小写，并在词与常见标点（,.!?）之间补齐空格，避免“go.”与“go”被拆成不同词元。</p>
+      <pre data-code-id="week23-preprocess-nmt"><code class="language-python">text = text.replace('\u202f', ' ').replace('\xa0', ' ').lower()
+out = [' ' + ch if i &gt; 0 and ch in {',', '.', '!', '?'} and text[i - 1] != ' ' else ch
+       for i, ch in enumerate(text)]</code></pre>
+      <p><b>一个需要明确的计数细节：</b>教材原函数用<code>if num_examples and i &gt; num_examples: break</code>截断行号，0起始索引会实际多取1条句对。本周实现改为按有效句对数<code>len(source) &gt;= num_examples</code>严格截断，保证划分条数与统计表一一对应。</p>
+      <h2>二、规模、仅训练集词表与法语词形挑战</h2>
+      <p>原文件fra.txt按句子长度升序排列。如果直接顺序切分前2,000条作训练、后500条作验证，验证集句子会系统性更长。因此本周先对前2,500条句对按固定seed=42随机打乱，再按80/20切分为2,000条训练与500条验证，并严格只在训练集上拟合源/目标词表（min_freq=2，保留&lt;pad&gt;、&lt;bos&gt;、&lt;eos&gt;）。</p>
+      <p>为回应教材9.5练习1，本周测试了600、2,000、5,000、10,000四种采样规模下仅训练集词表大小及验证集未知词（&lt;unk&gt;）占比：</p>
+      <div class="knn-table-wrap" role="region" aria-label="不同采样规模下仅训练集词表大小与验证未知词率" tabindex="0"><table class="knn-table"><thead><tr><th>采样句对数</th><th>训练/验证句对</th><th>源词表（英）</th><th>目标词表（法）</th><th>验证源&lt;unk&gt;率</th><th>验证目标&lt;unk&gt;率</th></tr></thead><tbody><tr><td>600</td><td>480 / 120</td><td>152</td><td>156</td><td>16.22%</td><td>32.91%</td></tr><tr><td>2,000</td><td>1,600 / 400</td><td>389</td><td>481</td><td>8.95%</td><td>20.46%</td></tr><tr><td>5,000</td><td>4,000 / 1,000</td><td>781</td><td>1032</td><td>5.72%</td><td>13.90%</td></tr><tr><td>10,000</td><td>8,000 / 2,000</td><td>1310</td><td>1905</td><td>5.10%</td><td>11.31%</td></tr></tbody></table></div>
+      <figure class="knn-figure"><picture><source type="image/webp" srcset="../assets/pytorch-week23-mt-vocab-scale-800.webp 800w, ../assets/pytorch-week23-mt-vocab-scale.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)"><img src="../assets/pytorch-week23-mt-vocab-scale.png" alt="采样规模从600增至10000时的仅训练集英法词表大小及验证集未知词比例变化" width="1920" height="768" loading="lazy" decoding="async"></picture><figcaption>仅用80%训练句对拟合min_freq=2词表；法语词表增长更快且验证<unk>率约为英语两倍。</figcaption></figure>
+      <p>随着句对增加，源/目标词表同步扩张，验证&lt;unk&gt;率持续下降；同时在每个规模下，法语词表都比英语更大，验证&lt;unk&gt;率也接近英语两倍。这与法语动词变位、性数配合和缩合形式更丰富直接相关，也解释了后面词级解码里&lt;unk&gt;主要出现在法语侧的原因。</p>
+      <h2>三、截断、填充与掩码损失的梯度边界</h2>
+      <p>为了让不同长度的句子组成规整小批量，每个词元序列先在末尾追加&lt;eos&gt;，再按固定num_steps截断或补&lt;pad&gt;，同时记录不含&lt;pad&gt;的有效长度valid_len。在2,500条短句上扫描num_steps=6到20的结果如下：</p>
+      <div class="knn-table-wrap" role="region" aria-label="不同num_steps下的填充占比与<eos>截断率" tabindex="0"><table class="knn-table"><thead><tr><th>num_steps</th><th>源&lt;pad&gt;占比</th><th>目标&lt;pad&gt;占比</th><th>源&lt;eos&gt;截断率</th><th>目标&lt;eos&gt;截断率</th><th>目标均值有效长度</th></tr></thead><tbody><tr><td>6</td><td>26.93%</td><td>22.39%</td><td>0.00%</td><td>6.40%</td><td>4.66</td></tr><tr><td>8</td><td>45.20%</td><td>40.76%</td><td>0.00%</td><td>0.28%</td><td>4.74</td></tr><tr><td>10</td><td>56.16%</td><td>52.57%</td><td>0.00%</td><td>0.00%</td><td>4.74</td></tr><tr><td>12</td><td>63.47%</td><td>60.48%</td><td>0.00%</td><td>0.00%</td><td>4.74</td></tr><tr><td>16</td><td>72.60%</td><td>70.36%</td><td>0.00%</td><td>0.00%</td><td>4.74</td></tr><tr><td>20</td><td>78.08%</td><td>76.29%</td><td>0.00%</td><td>0.00%</td><td>4.74</td></tr></tbody></table></div>
+      <figure class="knn-figure"><picture><source type="image/webp" srcset="../assets/pytorch-week23-mt-length-padding-800.webp 800w, ../assets/pytorch-week23-mt-length-padding.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)"><img src="../assets/pytorch-week23-mt-length-padding.png" alt="前2500条英法句对词元长度分布以及不同num_steps下的填充占比与<eos>截断率" width="1920" height="768" loading="lazy" decoding="async"></picture><figcaption>num_steps=10可避免这批短句截断<eos>，但双侧仍有一半以上位置为<pad>，必须配合掩码处理。</figcaption></figure>
+      <p>num_steps过短（如6）会切掉6.40%的目标&lt;eos&gt;；选定num_steps=10后，源和目标的&lt;eos&gt;截断率均降为0.00%，但矩阵中仍有56.16%的源位置和52.57%的目标位置是&lt;pad&gt;。如果直接对整张张量算交叉熵，超过一半的损失项都在拟合无意义的填充符号。</p>
+      <pre data-code-id="week23-masked-loss"><code class="language-python">def sequence_mask(X, valid_len, value=0):
+    mask = torch.arange(X.size(1), device=X.device)[None, :] &lt; valid_len[:, None]
+    out = X.clone()
+    out[~mask] = value
+    return out</code></pre>
+      <p>借助sequence_mask构造的MaskedSoftmaxCELoss只对有效位置累加交叉熵。float64自动求导核对确认：所有&lt;pad&gt;位置对logits的反向梯度严格为0.0，有效位置最大梯度为0.9474。</p>
+      <h2>四、把编码器—解码器抽象成统一接口</h2>
+      <p>第9.6节把变长到变长的序列转换拆成三个清晰边界：Encoder读取源序列并产生编码表示，Decoder通过init_state承接编码状态并在forward里逐步输出目标分布，EncoderDecoder把两段串联起来。这样后续替换为注意力或Transformer时，无需重写外层训练与推理框架。</p>
+      <pre data-code-id="week23-encdec-interface"><code class="language-python">class EncoderDecoder(nn.Module):
+    def forward(self, enc_X, dec_X, *args):
+        enc_outputs = self.encoder(enc_X, *args)
+        dec_state = self.decoder.init_state(enc_outputs, *args)
+        return self.decoder(dec_X, dec_state)</code></pre>
+      <p>本周基于这三个抽象基类实现最小GRU编码器—解码器（词嵌入32维、隐藏64维、单层GRU，源词表478、目标词表566，总参数107,830）。训练时采用教师强制：把目标序列整体右移一位并在开头拼接&lt;bos&gt;作为dec_X，预测原始目标序列Y（含结尾&lt;eos&gt;）。</p>
+      <div class="knn-table-wrap" role="region" aria-label="最小编码器—解码器张量形状与参数量" tabindex="0"><table class="knn-table"><thead><tr><th>配置</th><th>参数量</th><th>enc_X / dec_X</th><th>enc_outputs</th><th>dec_init_state</th><th>logits</th></tr></thead><tbody><tr><td>masked_last_valid</td><td>107,830</td><td>(2, 10) / (2, 10)</td><td>(10, 2, 64)</td><td>(1, 2, 64)</td><td>(2, 10, 566)</td></tr><tr><td>masked_naive_pad</td><td>107,830</td><td>(2, 10) / (2, 10)</td><td>(10, 2, 64)</td><td>(1, 2, 64)</td><td>(2, 10, 566)</td></tr><tr><td>unmasked_loss</td><td>107,830</td><td>(2, 10) / (2, 10)</td><td>(10, 2, 64)</td><td>(1, 2, 64)</td><td>(2, 10, 566)</td></tr></tbody></table></div>
+      <h2>五、尾部填充如何污染编码器隐状态</h2>
+      <p>除了损失函数里的&lt;pad&gt;，编码器侧还有一个容易忽略的细节：当一条有效长度为5的源句被补齐到num_steps=10后，如果解码器直接拿编码器GRU第10步的末状态初始化，循环单元实际上又在5个&lt;pad&gt;嵌入上额外推进了5步。</p>
+      <p>本周示例对同一条有效长度为5、补齐至10步的真实样本做了数值对比：按<code>outputs[valid_len - 1, batch_idx]</code>抽取最后一个有效词元的隐状态，与不加任何&lt;pad&gt;直接前向的结果最大绝对差为0.000e+00；而朴素取第10步末状态与无填充前缀的差异高达9.703e-01。这说明在单层单向编码器中，显式按valid_len抽取终态能完全消除尾部填充污染。</p>
+      <h2>六、固定40轮三组对照的实际结果</h2>
+      <p>为了量化“掩码损失”与“有效长度状态提取”各自的作用，本周在完全相同的2,000/500划分、相同107,830参数量、相同Adam（lr=0.005、batch64、裁剪1.0、seed=42）和固定40轮预算下训练三组配置，并在完全相同的2,318个验证集非&lt;pad&gt;有效目标词元上统一评估：</p>
+      <div class="knn-table-wrap" role="region" aria-label="固定第40轮三组最小编码器—解码器对照结果" tabindex="0"><table class="knn-table"><thead><tr><th>配置</th><th>参数量</th><th>完整训练有效困惑度</th><th>验证有效困惑度</th><th>验证有效准确率</th><th>CPU训练及定期验证秒数</th></tr></thead><tbody><tr><td>masked_last_valid（掩码损失+有效终态）</td><td>107,830</td><td>1.2526</td><td>5.1980</td><td>69.11%</td><td>12.80</td></tr><tr><td>masked_naive_pad（掩码损失+朴素末步）</td><td>107,830</td><td>1.7360</td><td>5.2450</td><td>68.16%</td><td>11.74</td></tr><tr><td>unmasked_loss（无掩码损失+朴素末步）</td><td>107,830</td><td>1.6410</td><td>5.4194</td><td>67.08%</td><td>11.69</td></tr></tbody></table></div>
+      <figure class="knn-figure"><picture><source type="image/webp" srcset="../assets/pytorch-week23-encdec-comparison-800.webp 800w, ../assets/pytorch-week23-encdec-comparison.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)"><img src="../assets/pytorch-week23-encdec-comparison.png" alt="三组最小编码器—解码器的验证有效词元困惑度曲线及第40轮有效困惑度与准确率对比" width="1920" height="768" loading="lazy" decoding="async"></picture><figcaption>统一在2,318个验证非<pad>目标词元上评估；掩码损失配合有效长度状态提取表现最好。</figcaption></figure>
+      <p>在固定第40轮的同一有效词元口径下，三组模型呈一致排序：同时启用掩码损失与有效长度状态提取的masked_last_valid验证有效困惑度最低（5.1980）、词元准确率最高（69.11%）；退回朴素末步状态后变为5.2450（68.16%）；进一步去掉损失掩码后降至5.4194（67.08%）。三者均大幅优于仅由训练集非&lt;pad&gt;词元拟合的一元基线（困惑度36.2673、众数&lt;eos&gt;准确率21.57%）。</p>
+      <p>需要如实说明的是，三组模型在第20轮后均出现轻度过拟合：masked_last_valid在第20轮时验证有效困惑度为4.3025（准确率69.50%），第40轮回升至5.1980。遵循训练前写定的口径，本文仍统一报告第40轮，不按验证最低点挑轮次。三组40轮内的最大裁剪前梯度范数分别为1.2670、1.3901、2.9030，触发裁剪批次数分别为6、7、12。</p>
+      <h2>七、保留原始贪心解码样例与未知词影响</h2>
+      <p>从保存的权重恢复后，对验证集前5条固定英文句从&lt;bos&gt;出发逐步贪心解码（遇&lt;eos&gt;或满10步停止），保留原始输出不做人工修饰：</p>
+      <div class="knn-table-wrap" role="region" aria-label="验证集前5条固定英语句的原始贪心解码记录" tabindex="0"><table class="knn-table"><thead><tr><th>配置</th><th>源句（英）</th><th>参考译文（法）</th><th>贪心解码原始输出</th></tr></thead><tbody><tr><td>masked_last_valid</td><td>how are you ?</td><td>comment vas-tu ?</td><td>comment &lt;unk&gt; ?</td></tr><tr><td>masked_last_valid</td><td>i can do it .</td><td>j&#x27;arrive à le faire .</td><td>je peux y &lt;unk&gt; .</td></tr><tr><td>masked_last_valid</td><td>i&#x27;m winning .</td><td>je gagne .</td><td>je suis &lt;unk&gt; .</td></tr><tr><td>masked_last_valid</td><td>trust tom .</td><td>faites confiance à tom .</td><td>fais confiance à tom .</td></tr><tr><td>masked_last_valid</td><td>be careful .</td><td>sois prudente !</td><td>soyez prudent !</td></tr><tr><td>masked_naive_pad</td><td>how are you ?</td><td>comment vas-tu ?</td><td>comment est la vie ?</td></tr><tr><td>masked_naive_pad</td><td>i can do it .</td><td>j&#x27;arrive à le faire .</td><td>je peux y &lt;unk&gt; .</td></tr><tr><td>masked_naive_pad</td><td>i&#x27;m winning .</td><td>je gagne .</td><td>je suis &lt;unk&gt; .</td></tr><tr><td>masked_naive_pad</td><td>trust tom .</td><td>faites confiance à tom .</td><td>entre .</td></tr><tr><td>masked_naive_pad</td><td>be careful .</td><td>sois prudente !</td><td>sois prudent !</td></tr><tr><td>unmasked_loss</td><td>how are you ?</td><td>comment vas-tu ?</td><td>comment est la vie ?</td></tr><tr><td>unmasked_loss</td><td>i can do it .</td><td>j&#x27;arrive à le faire .</td><td>je peux y &lt;unk&gt; .</td></tr><tr><td>unmasked_loss</td><td>i&#x27;m winning .</td><td>je gagne .</td><td>je suis &lt;unk&gt; .</td></tr><tr><td>unmasked_loss</td><td>trust tom .</td><td>faites confiance à tom .</td><td>fais confiance à tom .</td></tr><tr><td>unmasked_loss</td><td>be careful .</td><td>sois prudente !</td><td>soyez prudent !</td></tr></tbody></table></div>
+      <p>短句上已经能看到结构对应（如“trust tom .”译出“fais confiance à tom .”，“be careful .”译出“soyez prudent !”），而masked_naive_pad在“trust tom .”上退化成了无关短句“entre .”。同时也能直观看到2,000句对、min_freq=2下法语侧19.47%的验证&lt;unk&gt;率直接导致“vas-tu”“gagne”等词在词表外输出为&lt;unk&gt;。</p>
+      <h2>八、本周验证、结论边界与下一周计划</h2>
+      <p>本周8个编号示例与绘图脚本全部运行通过，10项自动测试覆盖清洗、严格句对计数、截断填充与valid_len、掩码零梯度、教师强制输入右移、抽象基类约束、有效长度状态无填充等价性、仅训练集词表划分、真实训练更新及保存恢复。3组权重均保留完整源/目标词表与超参数元信息，再次载入后logits与状态逐位一致。</p>
+      <p>本组实验仅使用前2,500条短句对、单种子与固定40轮，没有独立测试集；最小编码器—解码器也尚未加入9.7的上下文拼接、注意力机制和束搜索，结果仅用于核对数据管道、掩码损失和状态接口，不能代表完整神经机器翻译系统的质量上限。</p>
+      <p>第24周将继续学习第9章9.7—9.8（序列到序列学习Seq2Seq、BLEU评估与束搜索），在现有编码器—解码器接口上加入上下文拼接与BLEU定量评测，并对照贪心解码与束搜索的译文差异与耗时。</p>
+      <p>以下链接对应本地教材2.0旧版站与PyTorch相关文档：</p>
+      <ul><li><a href="https://zh-v2.d2l.ai/chapter_recurrent-modern/machine-translation-and-dataset.html">9.5 机器翻译与数据集</a></li><li><a href="https://zh-v2.d2l.ai/chapter_recurrent-modern/encoder-decoder.html">9.6 编码器—解码器架构</a></li><li><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.GRU.html">PyTorch nn.GRU接口说明</a></li></ul>
+    </article>
+
+    <nav class="article-pagination" aria-label="文章导航">
+      <a class="article-pagination-link article-pagination-link-prev" href="gpt-6-3-astra-frontier-model-comparison.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：GPT-6.3 Astra 与同期旗舰模型横向对比</span></a>
+      <span class="article-pagination-link article-pagination-link-next is-disabled" aria-disabled="true"><span class="article-pagination-link-text">已经是最新一篇</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+    </nav>
+  </main>
+</body>
+</html>

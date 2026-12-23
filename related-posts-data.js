@@ -1,17 +1,31 @@
 /* eslint-disable */
 (() => {
   window.__BLOG_RELATED_POSTS__ = {
+  "week23-mt-dataset-mask-encoder-decoder": [
+    {
+      "id": "week22-deep-rnn-bidirectional-leakage",
+      "reason": "共同标签：Python、PyTorch、深度学习"
+    },
+    {
+      "id": "week21-bptt-rnn-gru-lstm-comparison",
+      "reason": "共同标签：Python、PyTorch、深度学习"
+    },
+    {
+      "id": "week20-rnn-scratch-concise-perplexity",
+      "reason": "共同标签：Python、PyTorch、深度学习"
+    }
+  ],
   "gpt-6-3-astra-frontier-model-comparison": [
     {
       "id": "llm-nlp-era-summary",
       "reason": "共同标签：LLM"
     },
     {
-      "id": "week22-deep-rnn-bidirectional-leakage",
+      "id": "week23-mt-dataset-mask-encoder-decoder",
       "reason": "同属“学习札记”分类"
     },
     {
-      "id": "week21-bptt-rnn-gru-lstm-comparison",
+      "id": "week22-deep-rnn-bidirectional-leakage",
       "reason": "同属“学习札记”分类"
     }
   ],
@@ -25,7 +39,7 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week19-sequence-text-language-model-data",
+      "id": "week23-mt-dataset-mask-encoder-decoder",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -39,7 +53,7 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week19-sequence-text-language-model-data",
+      "id": "week23-mt-dataset-mask-encoder-decoder",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -77,11 +91,11 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week22-deep-rnn-bidirectional-leakage",
+      "id": "week23-mt-dataset-mask-encoder-decoder",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week21-bptt-rnn-gru-lstm-comparison",
+      "id": "week22-deep-rnn-bidirectional-leakage",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -91,11 +105,11 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week22-deep-rnn-bidirectional-leakage",
+      "id": "week23-mt-dataset-mask-encoder-decoder",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week21-bptt-rnn-gru-lstm-comparison",
+      "id": "week22-deep-rnn-bidirectional-leakage",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -105,11 +119,11 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week22-deep-rnn-bidirectional-leakage",
+      "id": "week23-mt-dataset-mask-encoder-decoder",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week21-bptt-rnn-gru-lstm-comparison",
+      "id": "week22-deep-rnn-bidirectional-leakage",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -123,7 +137,7 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week22-deep-rnn-bidirectional-leakage",
+      "id": "week23-mt-dataset-mask-encoder-decoder",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -133,11 +147,11 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week22-deep-rnn-bidirectional-leakage",
+      "id": "week23-mt-dataset-mask-encoder-decoder",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week21-bptt-rnn-gru-lstm-comparison",
+      "id": "week22-deep-rnn-bidirectional-leakage",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -175,11 +189,11 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week22-deep-rnn-bidirectional-leakage",
+      "id": "week23-mt-dataset-mask-encoder-decoder",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week21-bptt-rnn-gru-lstm-comparison",
+      "id": "week22-deep-rnn-bidirectional-leakage",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -199,15 +213,15 @@
   ],
   "week12-mlp-regularization-review": [
     {
+      "id": "week23-mt-dataset-mask-encoder-decoder",
+      "reason": "共同标签：Python、PyTorch、深度学习"
+    },
+    {
       "id": "week22-deep-rnn-bidirectional-leakage",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
       "id": "week21-bptt-rnn-gru-lstm-comparison",
-      "reason": "共同标签：Python、PyTorch、深度学习"
-    },
-    {
-      "id": "week20-rnn-scratch-concise-perplexity",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -217,11 +231,11 @@
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week22-deep-rnn-bidirectional-leakage",
+      "id": "week23-mt-dataset-mask-encoder-decoder",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week21-bptt-rnn-gru-lstm-comparison",
+      "id": "week22-deep-rnn-bidirectional-leakage",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -235,7 +249,7 @@
       "reason": "共同标签：Python、线性回归、周报"
     },
     {
-      "id": "week22-deep-rnn-bidirectional-leakage",
+      "id": "week23-mt-dataset-mask-encoder-decoder",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -273,11 +287,11 @@
       "reason": "共同标签：Python、PyTorch、张量"
     },
     {
-      "id": "week22-deep-rnn-bidirectional-leakage",
+      "id": "week23-mt-dataset-mask-encoder-decoder",
       "reason": "共同标签：Python、PyTorch、深度学习"
     },
     {
-      "id": "week21-bptt-rnn-gru-lstm-comparison",
+      "id": "week22-deep-rnn-bidirectional-leakage",
       "reason": "共同标签：Python、PyTorch、深度学习"
     }
   ],
@@ -545,11 +559,11 @@
       "reason": "共同标签：写作"
     },
     {
-      "id": "gpt-6-3-astra-frontier-model-comparison",
+      "id": "week23-mt-dataset-mask-encoder-decoder",
       "reason": "同属“学习札记”分类"
     },
     {
-      "id": "week22-deep-rnn-bidirectional-leakage",
+      "id": "gpt-6-3-astra-frontier-model-comparison",
       "reason": "同属“学习札记”分类"
     }
   ],

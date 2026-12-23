@@ -1,6 +1,7 @@
 /* eslint-disable */
 (() => {
   window.__BLOG_POST_COVERS__ = {
+  "week23-mt-dataset-mask-encoder-decoder": "assets/pytorch-week23-mt-vocab-scale-800.webp",
   "gpt-6-3-astra-frontier-model-comparison": "assets/gpt-6-3-astra-benchmarks-800.webp",
   "week22-deep-rnn-bidirectional-leakage": "assets/pytorch-week22-depth-perplexity-800.webp",
   "week21-bptt-rnn-gru-lstm-comparison": "assets/pytorch-week21-bptt-gradients-800.webp",

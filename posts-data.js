@@ -2,6 +2,26 @@
 (() => {
   window.__BLOG_POSTS__ = [
     {
+      "id": "week23-mt-dataset-mask-encoder-decoder",
+      "href": "posts/week23-mt-dataset-mask-encoder-decoder.html",
+      "title": "第二十三周学习复盘：机器翻译数据集、填充掩码与编码器—解码器",
+      "date": "2026-12-23",
+      "updated": "2026-12-23",
+      "category": "学习札记",
+      "excerpt": "学习第9章9.5—9.6，实现英法语料清洗、仅训练集词表与填充掩码，对照最小编码器—解码器的掩码损失与有效长度状态提取。",
+      "tags": [
+        "Python",
+        "PyTorch",
+        "深度学习",
+        "机器翻译",
+        "编码器-解码器",
+        "GRU",
+        "周报"
+      ],
+      "words": 5790,
+      "readTime": 17
+    },
+    {
       "id": "gpt-6-3-astra-frontier-model-comparison",
       "href": "posts/gpt-6-3-astra-frontier-model-comparison.html",
       "title": "GPT-6.3 Astra 与同期旗舰模型横向对比：基准、多模态与真实成本",
