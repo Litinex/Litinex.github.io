@@ -286,8 +286,8 @@
     const next = target();
     const changing = plates[next] && light !== next;
     const elapsed = now - lastTick;
-    // Only the brief sunrise / sunset needs the full display refresh rate.
-    if (!changing && elapsed < 1000 / 24 - 1) return;
+    // Limit idle scenery only. Ripples and theme changes follow the display.
+    if (!changing && !ripples.length && elapsed < 1000 / 24 - 1) return;
     lastTick = now;
     seconds += Math.min(elapsed, 100) / 1000;
     if (changing) light = clamp(light + (next ? 1 : -1) * elapsed / turnDuration);
