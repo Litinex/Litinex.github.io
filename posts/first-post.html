@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
   <title>人生苦短，我用 Python | 风迁夏回</title>
-  <meta name="description" content="第一篇博客：简单记录从 0 开始学习 Python 的足迹。">
+  <meta name="description" content="第一篇博客，记录从 0 开始学习 Python、项目结构和 Hello World 的足迹。">
   <meta name="robots" content="noindex,follow">
   <meta name="theme-color" content="#111318">
   <script>
@@ -26,30 +26,33 @@
   </script>
   <link rel="canonical" href="https://yezizhuang.top/posts/first-post.html">
   <meta property="og:title" content="人生苦短，我用 Python | 风迁夏回">
-  <meta property="og:description" content="第一篇博客：简单记录从 0 开始学习 Python 的足迹。">
+  <meta property="og:description" content="第一篇博客，记录从 0 开始学习 Python、项目结构和 Hello World 的足迹。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://yezizhuang.top/posts/first-post.html">
-  <meta property="og:image" content="https://yezizhuang.top/assets/hero-sky-1280.jpg">
+  <meta property="og:image" content="https://yezizhuang.top/assets/lake-morning.webp">
   <meta property="og:site_name" content="风迁夏回">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-first-post.css?v=0f9f4957">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-first-post.css?v=37e8ccc2">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -64,10 +67,10 @@
       "@context": "https://schema.org",
       "@type": "BlogPosting",
       "headline": "人生苦短，我用 Python",
-      "description": "第一篇博客：简单记录从 0 开始学习 Python 的足迹。",
+      "description": "第一篇博客，记录从 0 开始学习 Python、项目结构和 Hello World 的足迹。",
       "url": "https://yezizhuang.top/posts/first-post.html",
       "datePublished": "2026-04-25",
-      "dateModified": "2026-04-26",
+      "dateModified": "2026-12-26",
       "inLanguage": "zh-CN",
       "author": {
         "@type": "Person",
@@ -97,34 +100,29 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.04.25 · Python 入门</p>
+      <p class="meta">2026.04.25 · Python 入门 · 约 2 分钟</p>
       <h1>人生苦短，我用 Python</h1>
+      <p class="article-deck">从零开始学 Python。第一回，先让电脑说两句话。</p>
     </header>
 
     <article class="article-body">
-      <p>
-        既然是第一篇博客，那就简单记录下从0开始学习python的足迹。
-      </p>
-
-      <pre data-code-id="python-hello-world-example"><code>print("Hello World")
+      <h2>第一行输出</h2>
+      <p>这是我学 Python 的第一篇记录。先在编辑器里写下三行 <code>print()</code>，点一下运行，看看控制台里会出现什么。</p>
+      <pre data-code-id="python-hello-world-example"><code class="language-python">print("Hello World")
 print("Hello Python")
 print("------------------------")</code></pre>
-
-      <ul>
-        <li>需求：你好世界！你好python（注释写法），快捷键：<code>Ctrl + /</code></li>
-        <li><code>.idea</code>：保存项目配置信息</li>
-        <li><code>.venv</code>：虚拟环境，保存项目环境信息</li>
-      </ul>
+      <p>每次 <code>print()</code> 会把引号里的内容打出来，再换一行。把第二行的 Python 换成自己的名字，重新运行一次，就能看出哪行代码对应哪行输出。</p>
+      <h2>试着少打一行</h2>
+      <p>在最后一行前面加个 <code>#</code>，再运行，分隔线就消失了。这行代码还在文件里，只是变成了注释。在 PyCharm 的 Windows 默认键位下，选中一行按 <code>Ctrl + /</code> 也能切换注释。</p>
+      <h2>项目里的两个目录</h2>
+      <p>刚建好项目，左边就多了两个名字带点的目录。<code>.idea</code> 保存项目配置，<code>.venv</code> 是这个项目的虚拟环境。刚开始练习时，在自己新建的 <code>.py</code> 文件里写代码就好。</p>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
-      <a class="article-pagination-link article-pagination-link-prev" href="notes-template.html">
-        <span class="article-pagination-link-arrow" aria-hidden="true">←</span>
-        <span class="article-pagination-link-text">上一篇：怎样写一篇未来自己也愿意重看的技术笔记</span>
-      </a>
-      <a class="article-pagination-link article-pagination-link-next" href="llm-nlp-era-summary.html">
-        <span class="article-pagination-link-text">下一篇：《大模型时代的自然语言处理: 挑战、机遇与发展文献》总结</span>
-        <span class="article-pagination-link-arrow" aria-hidden="true">→</span>
+    <nav class="article-pagination" aria-label="Python 入门系列翻页">
+      <span class="article-pagination-link article-pagination-link-prev is-disabled" aria-disabled="true"><span class="article-pagination-link-text">已是系列首篇</span></span>
+      <a class="article-pagination-link article-pagination-link-next" href="python-literals-and-variables.html">
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">Python 字面量与变量</span>
       </a>
     </nav>
   </main>

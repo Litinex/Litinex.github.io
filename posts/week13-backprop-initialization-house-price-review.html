@@ -35,21 +35,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-week13-backprop-initialization-house-price-review.css?v=3c6d0730">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-week13-backprop-initialization-house-price-review.css?v=3a178354">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -60,7 +63,7 @@
   <script src="../surface-highlights.js?v=46fd80c0" defer></script>
   <!-- /partial:article-assets -->
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十三周学习复盘：反向传播、初始化与房价预测","description":"学习《动手学深度学习》第4章后半部分，手算反向传播梯度，观察数值稳定性与初始化，并完成房价预测基线和5折验证。","image":"https://yezizhuang.top/assets/pytorch-week13-house-curves.png","url":"https://yezizhuang.top/posts/week13-backprop-initialization-house-price-review.html","datePublished":"2026-10-10","dateModified":"2026-10-10","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十三周学习复盘：反向传播、初始化与房价预测","description":"学习《动手学深度学习》第4章后半部分，手算反向传播梯度，观察数值稳定性与初始化，并完成房价预测基线和5折验证。","image":"https://yezizhuang.top/assets/pytorch-week13-house-curves.png","url":"https://yezizhuang.top/posts/week13-backprop-initialization-house-price-review.html","datePublished":"2026-10-10","dateModified":"2026-12-26","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
   </script>
 </head>
 <body class="article-page knn-article-page" data-post-id="week13-backprop-initialization-house-price-review">
@@ -80,24 +83,17 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.10.10 · 学习札记 · 约 13 分钟</p>
-      <h1>第十三周学习复盘：<span class="article-title-topic">反向传播、初始化与房价预测</span></h1>
-      <p class="article-deck">从一次手算梯度出发，理解网络怎样学习，再用真实房价数据练习预处理、训练和验证。</p>
+      <p class="meta">2026.10.10 · 学习周报 13 · 约 13 分钟</p>
+      <h1><span class="sr-only">第十三周学习复盘：</span><span class="article-title-topic">反向传播、初始化与房价预测</span></h1>
+      <p class="article-deck">先用手算核对一次反向传播，再把房价数据送进模型。五折验证给了后续改进一个比较的起点。 <a class="article-jump" href="#八-房价基线与5折交叉验证">看房价基线 <span aria-hidden="true">↓</span></a></p>
     </header>
 
     <article class="article-body knn-guide">
-      <p class="article-lead">上周把多层感知机、权重衰减和Dropout跑通了，但训练循环里的<code>loss.backward()</code>仍像一个黑盒。本周接着学习《动手学深度学习》第4章4.7至4.9，整理前向传播、反向传播、参数初始化和分布偏移，并把4.10的房价预测案例完整跑了一遍。重点是弄清梯度从哪里来，以及真实数据怎样进入模型。</p>
-      <aside class="knn-note"><strong>本周实际结果：</strong>9个示例运行成功，4项自动测试通过；含L2正则项的两层手算梯度与PyTorch自动求导一致。房价基线使用331维特征，5折、每折训练100轮，平均验证log RMSE约0.1707；全量训练后生成1459条本地预测。</aside>
-
-      <div class="knn-at-a-glance" aria-label="本文内容">
-        <p class="knn-eyebrow">这篇复盘主要记录</p>
-        <ul>
-          <li>前向传播、反向传播和参数更新分别做什么</li>
-          <li>梯度为什么会消失或爆炸，初始化怎样影响训练</li>
-          <li>训练和使用模型时，数据分布变化意味着什么</li>
-          <li>房价数据预处理、5折验证与真实训练结果</li>
-        </ul>
-      </div>
+      <p class="article-lead">写下 <code>loss.backward()</code> 以后，损失对每一层参数的影响是怎样算出来的？</p>
+      <p><a href="week12-mlp-regularization-review.html">上周跑通了多层感知机、权重衰减和 Dropout</a>。这周按《动手学深度学习》第 4.7—4.10 节，手算反向传播，观察初始化和分布偏移，再用真实房价数据练习五折验证。</p>
+      <aside class="study-result" aria-label="本周结果">
+        <p>加入 L2 正则项后，两层网络的手算梯度与 PyTorch 自动求导一致。房价基线用了 331 维特征，5 折各训练 100 轮，平均验证 log RMSE 约为 0.1707。全量训练后生成了 1,459 条本地预测。</p>
+      </aside>
 
       <h2>一、从训练循环回到计算图</h2>
       <p>前向传播按输入到输出的顺序计算预测和损失；反向传播从目标函数出发，沿计算图反方向应用链式法则，得到各个参数的梯度；优化器再使用梯度更新参数。这三步有先后顺序，也有不同职责。</p>
@@ -108,7 +104,7 @@ loss.backward()             # 计算梯度
 optimizer.step()            # 更新参数</code></pre>
       <p><code>backward()</code>不会自动替我们做梯度下降。PyTorch默认累加梯度，所以通常还需要先清零。反向传播会用到前向计算的中间结果，这也是训练通常比单纯预测需要更多内存的原因之一。</p>
 
-      <h2>二、手算一次反向传播</h2>
+      <h2 id="二-手算一次反向传播">二、手算一次反向传播</h2>
       <p>4.7以一个不含偏置的单隐藏层网络说明计算过程。沿用书中的列向量写法，输入先经过隐藏层权重和ReLU，再进入输出层：</p>
       <p class="knn-formula">z = W₁x，h = ReLU(z)，o = W₂h</p>
       <p>本次数值示例选择半平方误差，并加入L2正则项：</p>
@@ -146,7 +142,7 @@ manual_hidden += penalty_coefficient * hidden_weights</code></pre>
       </figure>
       <p>反向传播也涉及多次矩阵乘法，因此权重尺度会影响梯度尺度。缩放对照帮助观察这一点，但不能保证所有随机连乘都稳定，更不能替代对真实训练中损失和梯度的检查。</p>
 
-      <h2>五、初始化不只是随便放几个随机数</h2>
+      <h2 id="五-初始化不只是随便放几个随机数">五、初始化不只是随便放几个随机数</h2>
       <p>如果同一隐藏层的神经元使用完全相同的权重、偏置，后续连接也对称，它们就会给出相同输出并得到相同梯度。本次示例中三个隐藏单元经过一次更新后三行权重仍然相同，没有学出不同的表示。</p>
       <p>随机初始化可以打破这种对称性，但随机数的尺度也需要控制。Xavier初始化按照输入和输出宽度设置方差：</p>
       <p class="knn-formula">Var(w) = 2 / (输入宽度 + 输出宽度)</p>
@@ -155,7 +151,7 @@ torch.nn.init.xavier_uniform_(weights)
 expected_variance = 2 / (128 + 256)</code></pre>
       <p>理论方差约0.005208，本次样本方差约0.005214。初始化方案需要结合激活函数选择；理解这个尺度关系是起点，方差推导和不同激活函数下的选择还没有完全熟练。</p>
 
-      <h2>六、模型上线后为什么可能失效</h2>
+      <h2 id="六-模型上线后为什么可能失效">六、模型上线后为什么可能失效</h2>
       <p>4.9讨论环境与分布偏移。训练数据和实际使用时的数据未必来自同一种分布，模型在旧测试集上的表现也就未必能代表新环境。</p>
       <div class="knn-table-wrap" role="region" aria-label="三种分布偏移的区别" tabindex="0">
         <table class="knn-table">
@@ -187,7 +183,7 @@ all_features[numeric_names] = (
 all_features = pd.get_dummies(all_features, dummy_na=True, dtype=float)</code></pre>
       <p>常量列和全缺失数值列需要处理零或缺失标准差；较新pandas中的独热编码也要明确转换为浮点类型。自动测试覆盖了缺失值、常量列、全空列和测试集新增类别，确认输出维度对齐且没有非有限值。</p>
 
-      <h2>八、房价基线与5折交叉验证</h2>
+      <h2 id="八-房价基线与5折交叉验证">八、房价基线与5折交叉验证</h2>
       <p>模型沿用书中的单层线性回归，用Adam训练，学习率5、权重衰减0、批量大小64，每折训练100轮。训练目标是原始房价的均方误差；评估时使用log RMSE，两者不能混为一谈。</p>
       <p class="knn-formula">log RMSE = √mean[(log(预测价格) − log(真实价格))²]</p>
       <p>计算评估指标前，将小于1的预测值裁剪为1，避免对数出现非法值。对数误差更接近相对价格偏差：同样差10万元，对低价房和高价房的意义不同。</p>
@@ -238,11 +234,27 @@ all_features = pd.get_dummies(all_features, dummy_na=True, dtype=float)</code></
       </ol>
       <p class="knn-summary-words"><span>计算图</span><span>链式法则</span><span>初始化</span><span>分布偏移</span><span>验证</span></p>
       <p>这周最有帮助的变化，是把调用框架函数与背后的数学过程连起来，再用真实表格数据练习完整建模流程。能跑出一个结果是起点，说明结果怎样得到、评估条件是什么，以及哪些问题还没有解决，同样需要认真记录。</p>
+      <aside class="study-record" aria-label="实验记录">本周运行了 9 个示例，4 项自动测试通过。</aside>
+      <nav class="study-review" aria-label="本周回顾">
+        <h2>读完，试着回答</h2>
+        <ol>
+          <li><a href="#二-手算一次反向传播">怎样用手算检查反向传播得到的梯度？</a></li>
+          <li><a href="#五-初始化不只是随便放几个随机数">初始化会怎样改变层与层之间的数值尺度？</a></li>
+          <li><a href="#六-模型上线后为什么可能失效">模型上线后，哪些分布变化会让预测失准？</a></li>
+          <li><a href="#八-房价基线与5折交叉验证">房价基线的五折验证分数是怎样得到的？</a></li>
+        </ol>
+      </nav>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
-      <a class="article-pagination-link article-pagination-link-prev" href="software-development-models-beginner-guide.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：软件开发模型入门</span></a>
-      <span class="article-pagination-link article-pagination-link-next is-disabled" aria-disabled="true"><span class="article-pagination-link-text">已经是最新一篇</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+    <nav class="article-pagination" aria-label="机器学习与深度学习周报系列翻页">
+      <a class="article-pagination-link article-pagination-link-prev" href="week12-mlp-regularization-review.html">
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">第十二周学习复盘：隐藏层、过拟合与正则化</span>
+      </a>
+      <a class="article-pagination-link article-pagination-link-next" href="week14-model-parameters-device-house-validation-review.html">
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">第十四周学习复盘：模型构造、参数管理与验证隔离</span>
+      </a>
     </nav>
   </main>
 </body>

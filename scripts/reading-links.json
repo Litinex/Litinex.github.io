@@ -1,0 +1,183 @@
+{
+  "week23-mt-dataset-mask-encoder-decoder": {
+    "week21-bptt-rnn-gru-lstm-comparison": "翻译实验里的 GRU 怎样记住前文？先回看更新门和重置门。",
+    "week20-rnn-scratch-concise-perplexity": "从单个字符的状态更新，回看填充为什么会改变最后一步的隐状态。",
+    "week19-sequence-text-language-model-data": "先弄清词元、词表和批次，方便对照英法句对的处理过程。"
+  },
+  "gpt-6-3-astra-frontier-model-comparison": {
+    "llm-nlp-era-summary": "回到翻译、问答和事实核查这些具体任务，看看榜单以外还该问什么。",
+    "week18-resnet-densenet-controlled-comparison": "换一个小规模的例子，看看怎样把训练预算、指标和测试条件写清楚。"
+  },
+  "week22-deep-rnn-bidirectional-leakage": {
+    "week20-rnn-scratch-concise-perplexity": "先把单向循环的状态传递画清楚，再看反向分支多用了哪些信息。",
+    "week19-sequence-text-language-model-data": "把输入和标签逐位对齐，检查预测时到底能看到哪些字符。",
+    "week14-model-parameters-device-house-validation-review": "另一个容易忽略的泄漏入口，藏在训练前的数据预处理中。"
+  },
+  "week21-bptt-rnn-gru-lstm-comparison": {
+    "week19-sequence-text-language-model-data": "回到字符批次的构造，理解一段序列的起点和终点。",
+    "week13-backprop-initialization-house-price-review": "先算通普通网络的反向传播，再把计算沿时间轴展开。",
+    "week23-mt-dataset-mask-encoder-decoder": "看看循环单元怎样在翻译中分别承担编码和解码。"
+  },
+  "week20-rnn-scratch-concise-perplexity": {
+    "week10-pytorch-tensor-autograd-review": "回到自动求导和 detach，弄清跨批次保留的状态和梯度有什么不同。",
+    "week22-deep-rnn-bidirectional-leakage": "当循环层变深或者多了一个方向，隐状态的形状怎样变化？",
+    "week23-mt-dataset-mask-encoder-decoder": "从字符生成走向翻译，看看最后一个有效位置为什么重要。"
+  },
+  "week19-sequence-text-language-model-data": {
+    "python-naive-bayes-spam-filter": "把同样的文本交给邮件分类器，比较词袋和有顺序的字符序列。",
+    "python-string-container-basic": "用字符串切片、替换和分割练习词表建立前的清洗步骤。",
+    "week22-deep-rnn-bidirectional-leakage": "如果把后面的字符喂给模型，下一步预测还算公平吗？"
+  },
+  "week18-resnet-densenet-controlled-comparison": {
+    "week15-convolution-pooling-lenet-review": "从 LeNet 的混淆矩阵开始，练习找出最容易认错的类别。",
+    "week16-alexnet-vgg-nin-googlenet-review": "把参数量、输入尺寸和实际训练过的模型分开记录。",
+    "week21-bptt-rnn-gru-lstm-comparison": "换成循环网络，再做一次固定训练轮数的对照。"
+  },
+  "week17-batchnorm-resnet-densenet-review": {
+    "week15-convolution-pooling-lenet-review": "残差相加前先检查尺寸。卷积的步幅和通道数会改变哪些维度？",
+    "week14-model-parameters-device-house-validation-review": "沿着参数与缓冲区的区别，理解 BatchNorm 的运行统计如何保存。"
+  },
+  "week16-alexnet-vgg-nin-googlenet-review": {
+    "week18-resnet-densenet-controlled-comparison": "把不同网络放回同一份数据和训练预算，再比较曲线和错误样本。",
+    "week14-model-parameters-device-house-validation-review": "从重复的网络块回到层和参数的注册，看看框架怎样组织模型。"
+  },
+  "week15-convolution-pooling-lenet-review": {
+    "week11-linear-softmax-regression-review": "同样用 Fashion-MNIST，先看一个没有卷积层的分类器怎样工作。",
+    "week17-batchnorm-resnet-densenet-review": "弄懂基本卷积后，再看特征相加和沿通道拼接的区别。"
+  },
+  "week14-model-parameters-device-house-validation-review": {
+    "pytorch-tensor-numpy-conversion": "数据预处理涉及两种数组时，先确认改动一边会不会影响另一边。",
+    "week10-pytorch-tensor-autograd-review": "回看梯度和计算图，理清参数更新依赖哪些张量。",
+    "week22-deep-rnn-bidirectional-leakage": "对照字符预测中的未来信息泄漏，辨认另一种不公平的验证。"
+  },
+  "structured-development-data-flow-diagram-guide": {
+    "software-testing-project-management-quality-guide": "订单在图里走通以后，哪些流程还需要写测试来验证？",
+    "technical-notes-method": "把画图时做过的判断记下来，方便日后解释每个处理步骤。"
+  },
+  "software-testing-project-management-quality-guide": {
+    "software-development-models-beginner-guide": "测试和验收应该在哪个阶段安排？回到开发模型里看。",
+    "structured-development-data-flow-diagram-guide": "沿着订单数据的去向，找出最容易漏测的环节。"
+  },
+  "week13-backprop-initialization-house-price-review": {
+    "week10-pytorch-tensor-autograd-review": "把手算梯度交给自动求导核对，先看梯度怎样沿计算图传递。",
+    "week6-regression-learning-review": "在房价模型之前，先用一条直线理解回归与交叉验证。"
+  },
+  "software-development-models-beginner-guide": {
+    "software-testing-project-management-quality-guide": "选定开发方式后，怎样给测试、风险和进度留出位置？",
+    "software-design-patterns-cheatsheet": "开发过程会变化，代码里经常变化的部分又可以怎样组织？"
+  },
+  "week12-mlp-regularization-review": {
+    "week6-regression-learning-review": "把神经网络的权重衰减和岭回归放在一起看。",
+    "week14-model-parameters-device-house-validation-review": "判断模型有没有过拟合，还得先保证验证数据独立。",
+    "week17-batchnorm-resnet-densenet-review": "比较 Dropout 和 BatchNorm 在训练与推理时各自做了什么。"
+  },
+  "pytorch-tensor-numpy-conversion": {
+    "week10-pytorch-tensor-autograd-review": "把数组互转放回张量的日常操作里，顺便核对形状与广播。",
+    "week14-model-parameters-device-house-validation-review": "当模型和数据需要迁移设备时，还得检查哪些状态？"
+  },
+  "week11-linear-softmax-regression-review": {
+    "week6-regression-learning-review": "先从直线斜率和残差理解线性回归要做什么。",
+    "python-logistic-regression-sigmoid-classification": "从二分类的 Sigmoid 出发，再看 softmax 怎样处理多个类别。",
+    "week15-convolution-pooling-lenet-review": "换成卷积网络，观察同一类衣物图像怎样被分类。"
+  },
+  "software-designer-cryptography-cheatsheet": {
+    "software-design-patterns-cheatsheet": "同一门考试的另一组速查笔记，按使用场景辨认设计模式。",
+    "software-development-models-beginner-guide": "从项目的需求和风险出发，复习开发模型的选择。"
+  },
+  "software-design-patterns-cheatsheet": {
+    "software-development-models-beginner-guide": "把代码层面的变化放回项目中，看看需求变化怎样影响开发方式。",
+    "technical-notes-method": "记下选择某种模式的原因，比单独记住名字更容易回想。"
+  },
+  "week10-pytorch-tensor-autograd-review": {
+    "pytorch-tensor-numpy-conversion": "一个小实验可以看清，张量和数组什么时候会共享内存。",
+    "week13-backprop-initialization-house-price-review": "沿着同一张计算图，对照手算结果和框架给出的梯度。"
+  },
+  "week9-association-analysis-fp-growth-review": {
+    "python-naive-bayes-spam-filter": "从商品是否共同出现，换到某个词出现后邮件属于哪一类的概率。",
+    "python-list-basic": "把每笔交易写成一个列表，先练习遍历、查找和计数。"
+  },
+  "week8-kmeans-clustering-learning-review": {
+    "python-knn-basic-algorithm": "两种方法都要量距离，K 个邻居和 K 个簇各自代表什么？",
+    "week6-regression-learning-review": "再看平方误差怎样用来衡量一条直线的拟合程度。"
+  },
+  "week7-regression-tree-learning-review": {
+    "python-decision-tree-beginner-guide": "先看分类树怎样选择问题，再比较回归树在叶节点里存什么。",
+    "week5-adaboost-learning-review": "把树简化成只有一次判断的树桩，还能做什么？"
+  },
+  "week6-regression-learning-review": {
+    "week11-linear-softmax-regression-review": "用 PyTorch 再做一次线性回归，把拟合过程拆成训练步骤。",
+    "week13-backprop-initialization-house-price-review": "换到房价数据，看看交叉验证和特征处理怎样接起来。"
+  },
+  "week5-adaboost-learning-review": {
+    "python-decision-tree-beginner-guide": "从完整的决策树回看，树桩只保留了哪一次判断？",
+    "python-logistic-regression-sigmoid-classification": "同样做病马分类，换成概率模型后怎样给出预测？"
+  },
+  "python-logistic-regression-sigmoid-classification": {
+    "week5-adaboost-learning-review": "接着读第五周的 AdaBoost，看看怎样让模型多关注分错的样本。",
+    "week11-linear-softmax-regression-review": "从两个类别扩展到十个类别，比较 Sigmoid 和 softmax。",
+    "week6-regression-learning-review": "名字里都有回归，输出概率与预测连续数值有什么区别？"
+  },
+  "python-naive-bayes-spam-filter": {
+    "python-string-container-basic": "把邮件拆成词以前，先练习处理大小写、分隔符和两端空白。",
+    "week19-sequence-text-language-model-data": "词袋忽略了先后顺序。想保留顺序，可以怎样准备文本？"
+  },
+  "python-decision-tree-beginner-guide": {
+    "python-if-elif-else": "沿着一条树枝走到底，就是连续做几次条件判断。",
+    "week7-regression-tree-learning-review": "把叶节点的类别换成数值，决策树也能用来估计连续结果。",
+    "week5-adaboost-learning-review": "如果每棵树都只问一个问题，能把许多棵合起来用吗？"
+  },
+  "python-knn-basic-algorithm": {
+    "week8-kmeans-clustering-learning-review": "同样要计算距离，没有现成标签时还能怎样把样本分组？",
+    "python-list-basic": "把邻居的距离存进列表，练习排序和取前 K 项。",
+    "python-logistic-regression-sigmoid-classification": "同一个分类问题，还可以先估计概率再做决定。"
+  },
+  "python-tuple-basic": {
+    "python-list-basic": "比较列表和元组，判断一行成绩里的哪些内容需要修改。",
+    "python-if-elif-else": "把平均分恰好等于 90 的情况单独拿出来，练习边界判断。",
+    "python-operators": "用加法和除法手算一位同学的成绩，核对程序输出。"
+  },
+  "python-string-container-basic": {
+    "python-string-definition": "回到引号、转义和格式化，练习把结果写进一句话。",
+    "python-naive-bayes-spam-filter": "把分割和查找用到真实文本里，看看邮件怎样变成词的集合。"
+  },
+  "python-list-basic": {
+    "python-tuple-basic": "如果每行的字段固定，可以用元组来组织一份成绩单。",
+    "python-knn-basic-algorithm": "把排好序的列表切出前 K 项，就接近了最近邻分类的一步。"
+  },
+  "python-if-elif-else": {
+    "python-string-container-basic": "把几个字符串检查合在一个条件里，试着找出会被漏掉的输入。",
+    "python-decision-tree-beginner-guide": "条件由人写好是分支判断，由样本来选问题又会怎样？"
+  },
+  "python-operators": {
+    "python-literals-variables": "同样是加号，参与运算的值是什么类型会改变结果。",
+    "python-tuple-basic": "把求和、除法和比较放进一张成绩单里一起用。"
+  },
+  "python-input-output": {
+    "python-literals-variables": "接到输入后，先分清字符串和数字分别表示什么。",
+    "python-if-elif-else": "根据输入给出不同回应，试试判断正数、负数和零。"
+  },
+  "python-string-definition": {
+    "python-string-container-basic": "把已经写好的字符串拆开，按位置取字符或替换一段文字。",
+    "python-operators": "试着在 f-string 的花括号里放一个算式。"
+  },
+  "python-literals-variables": {
+    "python-input-output": "名字里的值也可以来自键盘。看看输入的数字为什么还是字符串。",
+    "python-operators": "比较整数、浮点数参与运算时的输出。"
+  },
+  "llm-nlp-era-summary": {
+    "python-naive-bayes-spam-filter": "从一封垃圾邮件出发，看一个专门为文本分类设计的模型。",
+    "week23-mt-dataset-mask-encoder-decoder": "把翻译任务拆开，看看词表和填充怎样影响一次小实验。",
+    "gpt-6-3-astra-frontier-model-comparison": "带着评价方式与使用成本这两个问题，读一篇具体的模型对比。"
+  },
+  "python-hello-world": {
+    "python-string-definition": "把固定的问候改成带名字的自我介绍。",
+    "python-input-output": "让程序开口问一句，再用收到的名字打招呼。"
+  },
+  "technical-notes-method": {
+    "pytorch-tensor-numpy-conversion": "用三个能复现的小实验，把一件容易弄混的事写明白。",
+    "week18-resnet-densenet-controlled-comparison": "当笔记里有多组成绩时，怎样写清比较条件和结论的范围？"
+  },
+  "life-fragments-writing": {
+    "llm-nlp-era-summary": "把整理片段的办法用在阅读中，看看一篇长综述怎样围绕问题展开。"
+  }
+}

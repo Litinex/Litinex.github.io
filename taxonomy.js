@@ -1,6 +1,5 @@
 (() => {
-  const rawPosts = window.__BLOG_POSTS__;
-  const posts = Array.isArray(rawPosts) ? rawPosts.filter(Boolean) : [];
+  const { posts } = window.blogIndex;
   if (posts.length === 0) return;
 
   const rootPathname = String(window.location?.pathname || "").replace(/\\/g, "/");
@@ -54,7 +53,7 @@
     const name = safeText(raw.name).trim();
     const index = Number.isFinite(raw.index) ? Math.trunc(raw.index) : Number.parseInt(String(raw.index || ""), 10);
     if (!id || !name || !Number.isFinite(index) || index <= 0) return null;
-    return { id, name, index };
+    return { id, name, index, stage: safeText(raw.stage).trim() };
   }
 
   function seriesPosts(seriesId) {
@@ -132,12 +131,14 @@
 
       const nameLink = document.createElement("a");
       nameLink.className = "article-series-name";
-      nameLink.href = `${archiveHref}?q=${encodeURIComponent(series.name)}`;
+      nameLink.href = `${archiveHref}?series=${encodeURIComponent(series.id)}`;
       nameLink.textContent = series.name;
 
       const progress = document.createElement("span");
       progress.className = "article-series-progress";
-      progress.textContent = `第 ${series.index} 篇 / 共 ${total} 篇`;
+      progress.textContent = series.id === "study-weeks" && series.stage
+        ? series.stage
+        : `第 ${series.index} 篇，共 ${total} 篇`;
 
       seriesRow.append(label, nameLink, progress);
       taxonomy.appendChild(seriesRow);
@@ -179,69 +180,50 @@
     const seriesList = seriesPosts(series.id);
     if (seriesList.length <= 1) return;
 
-    const currentIndex = seriesList.findIndex((p) => safeText(p.href) === safeText(currentPost.href));
-    if (currentIndex < 0) return;
-
-    const card = document.createElement("section");
+    const card = document.createElement("details");
     card.className = "article-series-card";
-    card.setAttribute("aria-label", "系列阅读");
     card.setAttribute("data-series-card", "");
 
-    const heading = document.createElement("div");
-    heading.className = "article-series-card-heading";
-    heading.innerHTML = `<h2 class="article-series-card-title">系列阅读</h2>`;
-    card.appendChild(heading);
+    const summary = document.createElement("summary");
+    summary.textContent = "系列目录";
+    const subtitle = document.createElement("span");
+    subtitle.textContent = currentPost.series.stage || series.name;
+    summary.appendChild(subtitle);
+    card.appendChild(summary);
 
-    const nav = document.createElement("div");
-    nav.className = "article-series-nav";
-
-    const prev = seriesList[currentIndex - 1] || null;
-    const next = seriesList[currentIndex + 1] || null;
-
-    const buildNavLink = (post, direction) => {
-      if (!post) {
-        const span = document.createElement("span");
-        span.className = "article-series-nav-link is-disabled";
-        span.setAttribute("aria-disabled", "true");
-        span.textContent = direction === "prev" ? "本篇是系列第一篇" : "本篇是系列最后一篇";
-        return span;
+    let stage;
+    let list;
+    for (const post of seriesList) {
+      if (!list || post.series.stage !== stage) {
+        stage = post.series.stage;
+        if (stage) {
+          const heading = document.createElement("h3");
+          heading.textContent = stage;
+          card.appendChild(heading);
+        }
+        list = document.createElement("ol");
+        list.className = "article-series-list";
+        list.start = post.series.index;
+        card.appendChild(list);
       }
-
-      const link = document.createElement("a");
-      link.className = `article-series-nav-link article-series-nav-link-${direction}`;
-      link.href = postLinkFromHere(post);
-      link.innerHTML = `
-        <span class="article-series-nav-kicker">${direction === "prev" ? "上一篇" : "下一篇"}</span>
-        <span class="article-series-nav-title">${safeText(post.title)}</span>
-      `;
-      return link;
-    };
-
-    nav.append(buildNavLink(prev, "prev"), buildNavLink(next, "next"));
-    card.appendChild(nav);
-
-    const list = document.createElement("ol");
-    list.className = "article-series-list";
-    list.setAttribute("aria-label", "系列文章列表");
-    seriesList.forEach((post) => {
       const item = document.createElement("li");
-      item.className = "article-series-list-item";
-      if (safeText(post.href) === safeText(currentPost.href)) {
-        item.classList.add("is-current");
-      }
       const link = document.createElement("a");
       link.href = postLinkFromHere(post);
-      link.textContent = safeText(post.title);
+      if (post.week) {
+        item.className = "series-week";
+        const label = document.createElement("span");
+        label.textContent = post.week;
+        link.append(label, post.topic);
+        link.setAttribute("aria-label", post.title);
+      } else {
+        link.textContent = post.topic;
+      }
+      if (post === currentPost) link.setAttribute("aria-current", "page");
       item.appendChild(link);
       list.appendChild(item);
-    });
-    card.appendChild(list);
-
-    if (pagination && typeof pagination.insertAdjacentElement === "function") {
-      pagination.insertAdjacentElement("beforebegin", card);
-    } else {
-      shell.appendChild(card);
     }
+    if (pagination) pagination.before(card);
+    else shell.appendChild(card);
   }
 
   function renderArchiveSidebarPanel() {
@@ -297,7 +279,7 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = "tag-chip tag-chip-button";
-        button.setAttribute("data-taxonomy-query", entry.name);
+        button.dataset.series = entry.id;
 
         const text = document.createElement("span");
         text.className = "tag-chip-text";

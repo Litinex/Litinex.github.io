@@ -35,12 +35,18 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="assets/fonts/common.css?v=12e2e8d0">
+  <link rel="stylesheet" href="assets/fonts/common.css?v=9ffa4e7e">
   <!-- /font-assets -->
-  <link rel="stylesheet" href="styles.css?v=1608d45f">
+  <link rel="stylesheet" href="styles.css?v=b7c8b900">
   <script src="ambient-background.js?v=355ba8ac" defer></script>
+  <!-- partial:post-index -->
+  <script src="post-order.js?v=4c86cad6" defer></script>
+  <script src="posts-data.js?v=e0b7e89c" defer></script>
+  <script src="article-index.js?v=6ce09988" defer></script>
+  <script src="quick-search.js?v=e060298f" defer></script>
+  <!-- /partial:post-index -->
   <script src="music-playlist.js?v=dd8fb6e2" defer></script>
   <script src="music-player.js?v=3bd0e03f" defer></script>
   <script src="views.js?v=452498db" defer></script>
@@ -48,7 +54,7 @@
   <script src="page-transitions.js?v=909c2440" defer></script>
   <script src="surface-highlights.js?v=46fd80c0" defer></script>
 </head>
-<body>
+<body class="fuwari-page error-page">
   <div class="site-shell">
     <!-- partial:site-header -->
     <header class="site-header">
@@ -66,11 +72,11 @@
     <!-- /partial:site-header -->
 
     <main class="page-main">
-      <section class="page-hero page-hero-compact" aria-label="404 Not Found">
+      <section class="error-illustration" aria-label="404 Not Found">
         <p class="eyebrow">404 Not Found</p>
-        <h1>这个页面不存在。</h1>
+        <h1>这页没有找到。</h1>
         <p>
-          你可能访问了一个过期链接，或者地址输入有误。可以回到首页，或者直接在归档里查找文章。
+          链接可能已过期。去归档里找找，或回首页读一首诗。
         </p>
         <div class="hero-actions">
           <a class="button button-primary" href="index.html">返回首页</a>

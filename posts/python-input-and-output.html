@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-  <title>Python 中输入与输出 | 风迁夏回</title>
-  <meta name="description" content="Python 输入与输出基础：使用 input() 获取用户输入，用 print() 与 f-string 输出格式化内容。">
+  <title>Python 输入与输出，从问候到求和 | 风迁夏回</title>
+  <meta name="description" content="用 input() 接收输入，再用 print() 和 f-string 输出问候、取款后的余额和两个整数的和。">
   <meta name="robots" content="index,follow">
   <meta name="theme-color" content="#111318">
   <script>
@@ -25,31 +25,34 @@
     })();
   </script>
   <link rel="canonical" href="https://yezizhuang.top/posts/python-input-and-output.html">
-  <meta property="og:title" content="Python 中输入与输出 | 风迁夏回">
-  <meta property="og:description" content="Python 输入与输出基础：使用 input() 获取用户输入，用 print() 与 f-string 输出格式化内容。">
+  <meta property="og:title" content="Python 输入与输出，从问候到求和 | 风迁夏回">
+  <meta property="og:description" content="用 input() 接收输入，再用 print() 和 f-string 输出问候、取款后的余额和两个整数的和。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://yezizhuang.top/posts/python-input-and-output.html">
-  <meta property="og:image" content="https://yezizhuang.top/assets/hero-sky-1280.jpg">
+  <meta property="og:image" content="https://yezizhuang.top/assets/lake-morning.webp">
   <meta property="og:site_name" content="风迁夏回">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-python-input-and-output.css?v=3a37abc2">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-python-input-and-output.css?v=c646590d">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -63,11 +66,11 @@
     {
       "@context": "https://schema.org",
       "@type": "BlogPosting",
-      "headline": "Python 中输入与输出",
-      "description": "Python 输入与输出基础：使用 input() 获取用户输入，用 print() 与 f-string 输出格式化内容。",
+      "headline": "Python 输入与输出，从问候到求和",
+      "description": "用 input() 接收输入，再用 print() 和 f-string 输出问候、取款后的余额和两个整数的和。",
       "url": "https://yezizhuang.top/posts/python-input-and-output.html",
       "datePublished": "2026-04-29",
-      "dateModified": "2026-04-30",
+      "dateModified": "2026-12-26",
       "inLanguage": "zh-CN",
       "author": {
         "@type": "Person",
@@ -97,39 +100,43 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.04.29 · Python 入门</p>
-      <h1>Python 中输入与输出</h1>
+      <p class="meta">2026.04.29 · Python 入门 · 约 2 分钟</p>
+      <h1>Python 输入与输出，从问候到求和</h1>
+      <p class="article-deck">键盘上敲下 20，程序收到的却是两个字符。什么时候直接打印，什么时候要先转成数？</p>
     </header>
 
     <article class="article-body">
-      <pre data-code-id="python-input-output-example"><code>#获取键盘上输入的数据：input
-name = input("请输入您的姓名：")
-age = input("请输入您的年龄：")
-
-print(f"您好,{name},{age}")
-
-#需求：小智的银行卡中有10000元，现在到ATM进行取钱操作，请根据输入的金额执行取钱操作，取钱完毕后，展示其银行卡余额。
-money = 10000
-take_money = input("请输入您要取的金额：")
-last_money = money - int(take_money)
-print(f"您剩余的金额为：{last_money}")
-#也可以这样写
-print(f"您剩余的金额为：{money - int(take_money)}")
-
-#需求：根据用户输入的两个数字，计算两个数之和，并将其输出到控制台。
-a = input()
-b = input()
-print(f"{int(a)+int(b)}")</code></pre>
+      <h2>名字和年龄都能直接显示</h2>
+      <p>上一回，自我介绍里的姓名写在代码里。现在把它交给运行程序的人填写。</p>
+      <pre data-code-id="python-input-output-example"><code class="language-python">name = input("请输入姓名：")
+age = input("请输入年龄：")
+print(f"你好，{name}，今年{age}岁。")</code></pre>
+      <p><code>input()</code> 每次读入一行字符串。这里只把年龄原样显示出来，所以用字符串就够了。</p>
+      <h2>余额要用数字算</h2>
+      <p>假设小智的卡里有 10000 元，输入 <code>200</code> 后应该还剩 9800 元。下面只练习整数的输入和减法，约定取款额是余额以内的正整数。</p>
+      <pre data-code-id="python-input-output-balance"><code class="language-python">money = 10000
+take_money = int(input("取款金额："))
+last_money = money - take_money
+print(f"剩余金额为 {last_money} 元")
+print(f"再算一次是 {money - take_money} 元")</code></pre>
+      <p>第一种写法把结果存在 <code>last_money</code> 里，第二种把算式写进了花括号。两次都从原来的余额计算。</p>
+      <h2>同样的加号，为什么会得到两个答案</h2>
+      <p>分别输入 <code>2</code> 和 <code>3</code>。先猜猜下面两行输出有什么不同。</p>
+      <pre data-code-id="python-input-output-sum"><code class="language-python">a = input("第一个整数：")
+b = input("第二个整数：")
+print(a + b)
+print(int(a) + int(b))</code></pre>
+      <p>第一行把两段文本拼成 <code>23</code>，第二行先转换成整数，再相加得到 <code>5</code>。如果要输入带小数点的数，接下来就要用到 <code>float()</code>。</p>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
+    <nav class="article-pagination" aria-label="Python 入门系列翻页">
       <a class="article-pagination-link article-pagination-link-prev" href="python-strings-definition-and-operations.html">
-        <span class="article-pagination-link-arrow" aria-hidden="true">←</span>
-        <span class="article-pagination-link-text">上一篇：字符串的定义以及操作</span>
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">Python 字符串的定义、转义与格式化</span>
       </a>
       <a class="article-pagination-link article-pagination-link-next" href="python-operators.html">
-        <span class="article-pagination-link-text">下一篇：Python中的运算符</span>
-        <span class="article-pagination-link-arrow" aria-hidden="true">→</span>
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">Python 运算符，分清除法、整除和取余</span>
       </a>
     </nav>
   </main>

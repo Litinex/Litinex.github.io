@@ -35,21 +35,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-week5-adaboost-learning-review.css?v=0d73bfd0">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-week5-adaboost-learning-review.css?v=77d838d2">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -60,7 +63,7 @@
   <script src="../surface-highlights.js?v=46fd80c0" defer></script>
   <!-- /partial:article-assets -->
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第五周学习复盘：从一棵会犯错的树桩，到一群会纠错的分类器","description":"第五周机器学习实战总结：从单层决策树、样本权重和 alpha 加权投票出发，复现 AdaBoost 三轮训练、病马生存预测和 ROC-AUC 计算，并记录尚待解决的问题。","image":"https://yezizhuang.top/assets/adaboost-week5-flow.svg","url":"https://yezizhuang.top/posts/week5-adaboost-learning-review.html","datePublished":"2026-08-16","dateModified":"2026-08-16","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第五周学习复盘：从一棵会犯错的树桩，到一群会纠错的分类器","description":"第五周机器学习实战总结：从单层决策树、样本权重和 alpha 加权投票出发，复现 AdaBoost 三轮训练、病马生存预测和 ROC-AUC 计算，并记录尚待解决的问题。","image":"https://yezizhuang.top/assets/adaboost-week5-flow.svg","url":"https://yezizhuang.top/posts/week5-adaboost-learning-review.html","datePublished":"2026-08-16","dateModified":"2026-12-26","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
   </script>
 </head>
 <body class="article-page knn-article-page" data-post-id="week5-adaboost-learning-review">
@@ -80,25 +83,17 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.08.16 · 学习札记 · 约 22 分钟</p>
-      <h1>第五周学习复盘：<span class="article-title-topic">从一棵会犯错的树桩，到一群会纠错的分类器</span></h1>
-      <p class="article-deck">这周最重要的收获，不是又认识了一个分类算法，而是第一次真正看到：一个模型犯过的错，可以被变成下一轮学习的重点。</p>
+      <p class="meta">2026.08.16 · 学习周报 5 · 约 22 分钟</p>
+      <h1><span class="sr-only">第五周学习复盘：</span><span class="article-title-topic">从一棵会犯错的树桩，到一群会纠错的分类器</span></h1>
+      <p class="article-deck">AdaBoost 每一轮都在重分样本权重。上一棵树桩分错的样本，到了下一轮就更值得留意。 <a class="article-jump" href="#十一-auc-0-858668-应该怎样理解">看 AUC 解读 <span aria-hidden="true">↓</span></a></p>
     </header>
 
     <article class="article-body knn-guide">
-      <p class="article-lead">第五周完成了《机器学习实战》第 7 章 AdaBoost 的源码复现。从 5 个简单样本开始，我先寻找一棵只有一个判断条件的决策树桩，再调整样本权重、训练下一棵树，最后让多棵树按可靠程度加权投票。这个过程把“集成学习”从一句抽象定义，变成了一套可以逐行跟踪的纠错机制。</p>
-
-      <aside class="knn-note"><strong>本周成果概览：</strong>简单数据经过 3 轮训练后组合错误率从 20% 降到 0；病马数据使用 299 条训练、67 条测试和 10 个弱分类器，测试错误率为 23.8806%；训练集预测强度对应的 ROC-AUC 为 0.858668。</aside>
-
-      <div class="knn-at-a-glance" aria-label="本文内容">
-        <p class="knn-eyebrow">这篇复盘会讲清楚</p>
-        <ul>
-          <li>一棵只会问一个问题的树桩怎样分类</li>
-          <li>错分样本为什么会在下一轮变得更重要</li>
-          <li>alpha 怎样决定每棵弱分类器的投票权</li>
-          <li>病马预测、ROC 和 AUC 的结果应该怎样解读</li>
-        </ul>
-      </div>
+      <p class="article-lead">一棵只能问一个问题的树，很容易分错样本。把几棵这样的树接起来，怎么让下一棵专门去学前一棵没学好的地方？</p>
+      <p>从<a href="python-decision-tree-beginner-guide.html">决策树</a>里取出最简单的树桩，在 5 个样本上复现《机器学习实战》第 7 章的 AdaBoost。每一轮都记录样本权重的变化，最后再看各棵树怎样按可靠程度加权投票。</p>
+      <aside class="study-result" aria-label="本周结果">
+        <p>简单样本上，组合错误率在 3 轮内从 20% 降到 0。病马数据使用 299 条训练样本、67 条测试样本和 10 个弱分类器，测试错误率为 23.8806%。用训练集预测强度计算的 ROC-AUC 为 0.858668。</p>
+      </aside>
 
       <h2>一、本周技术主线：让错误成为下一轮的教材</h2>
       <p>AdaBoost 的全称是 <span lang="en">Adaptive Boosting</span>，可以翻译为“自适应提升”。它不要求一次训练出一个非常复杂、非常强的模型，而是反复训练多个能力一般的<strong>弱分类器</strong>：</p>
@@ -115,7 +110,7 @@
       </figure>
       <blockquote class="knn-principle">一个弱分类器负责解决一部分问题；被它忽略的难题，会被下一位分类器放大并重新学习。</blockquote>
 
-      <h2>二、弱分类器有多弱：只问一个问题</h2>
+      <h2 id="二-弱分类器有多弱-只问一个问题">二、弱分类器有多弱：只问一个问题</h2>
       <p>本章使用的弱分类器是<strong>单层决策树</strong>，也叫决策树桩。它不像普通决策树那样连续分裂，而是只选择：</p>
       <ul>
         <li>一个特征。</li>
@@ -173,7 +168,7 @@ errors[predictions == labels] = 0
 weighted_error = float(D.T @ errors)</code></pre>
       <p>同一组数据在不同轮次拥有不同的 <code>D</code>，因此每轮选出的最佳树桩也可能不同。这就是“自适应”的具体含义。</p>
 
-      <h2>五、alpha：分类器说话的分量</h2>
+      <h2 id="五-alpha-分类器说话的分量">五、alpha：分类器说话的分量</h2>
       <p>每棵树桩还有一个权重 <code>alpha</code>，它决定最终投票时有多少话语权：</p>
       <p class="knn-formula">alpha = 0.5 × ln[(1 − ε) ÷ ε]</p>
       <p>先从结果理解公式：</p>
@@ -187,7 +182,7 @@ weighted_error = float(D.T @ errors)</code></pre>
       <p class="knn-formula">alpha = 0.5 × ln(0.8 ÷ 0.2) = 0.6931</p>
       <p>第二棵树桩的加权错误率为 0.125，因此 <code>alpha = 0.9730</code>，比第一棵更大。它在当前难题分布上更可靠，最终投票时声音也更响。</p>
 
-      <h2>六、为什么错分样本会变重</h2>
+      <h2 id="六-为什么错分样本会变重">六、为什么错分样本会变重</h2>
       <p>样本权重的更新公式是本周最难理解的地方：</p>
       <p class="knn-formula">Dᵢ ← Dᵢ × exp(−alpha × yᵢ × hᵢ) ÷ Z</p>
       <p>这里 <code>yᵢ</code> 是真实标签，<code>hᵢ</code> 是树桩预测，两者都只能是 <code>+1</code> 或 <code>−1</code>。把情况拆开后，指数公式就不再神秘：</p>
@@ -285,7 +280,7 @@ test_predictions = classify(test_data, classifiers)</code></pre>
         <figcaption>图 2：本次 ROC 使用的是 299 条训练数据的组合预测强度；蓝线越靠近左上角，排序区分能力越强。</figcaption>
       </figure>
 
-      <h2>十一、AUC = 0.858668 应该怎样理解</h2>
+      <h2 id="十一-auc-0-858668-应该怎样理解">十一、AUC = 0.858668 应该怎样理解</h2>
       <p><strong>AUC</strong> 是 ROC 曲线下的面积。它也可以直观理解为：随机抽一个正样本和一个负样本，模型把正样本排在负样本前面的概率。</p>
       <ul>
         <li><code>AUC = 0.5</code>：排序能力接近随机猜测。</li>
@@ -342,11 +337,23 @@ test_predictions = classify(test_data, classifiers)</code></pre>
       <p class="knn-summary-words"><span>弱规则</span><span>错题</span><span>权重</span><span>投票</span><span>复盘</span></p>
       <p>一棵树桩只是一个<strong>弱规则</strong>；AdaBoost 把上一轮的<strong>错题</strong>放大，用样本<strong>权重</strong>改变下一轮学习重点，再让可靠的分类器拥有更大的<strong>投票</strong>权。最后的<strong>复盘</strong>则提醒我，实验结果、公式理解和工程复现是三条需要同时推进的线。</p>
       <p>如果只用一句话总结第五周，那就是：我不再把集成学习理解成“多训练几个模型”，而是开始理解多个弱模型怎样围绕彼此的错误形成协作。</p>
+      <nav class="study-review" aria-label="本周回顾">
+        <h2>读完，试着回答</h2>
+        <ol>
+          <li><a href="#二-弱分类器有多弱-只问一个问题">只回答一个问题的树桩怎样分类？</a></li>
+          <li><a href="#五-alpha-分类器说话的分量">每棵树的投票权 alpha 是怎样得到的？</a></li>
+          <li><a href="#六-为什么错分样本会变重">错分样本的权重为什么会变大？</a></li>
+          <li><a href="#十一-auc-0-858668-应该怎样理解">训练集上的 AUC 能说明什么？</a></li>
+        </ol>
+      </nav>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
-      <a class="article-pagination-link article-pagination-link-prev" href="python-logistic-regression-sigmoid-classification.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：Logistic 回归与 Sigmoid 分类</span></a>
-      <a class="article-pagination-link article-pagination-link-next" href="week6-regression-learning-review.html"><span class="article-pagination-link-text">下一篇：第六周回归学习复盘</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></a>
+    <nav class="article-pagination" aria-label="机器学习与深度学习周报系列翻页">
+      <span class="article-pagination-link article-pagination-link-prev is-disabled" aria-disabled="true"><span class="article-pagination-link-text">已是系列首篇</span></span>
+      <a class="article-pagination-link article-pagination-link-next" href="week6-regression-learning-review.html">
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">第六周学习复盘：从一条直线开始理解回归</span>
+      </a>
     </nav>
   </main>
 </body>

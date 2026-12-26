@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-  <title>Python 中 if elif else 用法 | 风迁夏回</title>
-  <meta name="description" content="Python 条件判断示例：使用 if、elif、else 完成分数判断、账号密码登录判断，以及正数、负数和 0 的判断。">
+  <title>Python 条件判断，写好 if、elif 和 else | 风迁夏回</title>
+  <meta name="description" content="先判断分数，再检查两个条件是否同时成立，最后用 if、elif、else 区分正数、负数和零。">
   <meta name="robots" content="index,follow">
   <meta name="theme-color" content="#111318">
   <script>
@@ -25,31 +25,34 @@
     })();
   </script>
   <link rel="canonical" href="https://yezizhuang.top/posts/python-if-elif-else.html">
-  <meta property="og:title" content="Python 中 if elif else 用法 | 风迁夏回">
-  <meta property="og:description" content="Python 条件判断示例：使用 if、elif、else 完成分数判断、账号密码登录判断，以及正数、负数和 0 的判断。">
+  <meta property="og:title" content="Python 条件判断，写好 if、elif 和 else | 风迁夏回">
+  <meta property="og:description" content="先判断分数，再检查两个条件是否同时成立，最后用 if、elif、else 区分正数、负数和零。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://yezizhuang.top/posts/python-if-elif-else.html">
-  <meta property="og:image" content="https://yezizhuang.top/assets/hero-sky-1280.jpg">
+  <meta property="og:image" content="https://yezizhuang.top/assets/lake-morning.webp">
   <meta property="og:site_name" content="风迁夏回">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-python-if-elif-else.css?v=746c102f">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-python-if-elif-else.css?v=26b0799a">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -63,11 +66,11 @@
     {
       "@context": "https://schema.org",
       "@type": "BlogPosting",
-      "headline": "Python 中 if elif else 用法",
-      "description": "Python 条件判断示例：使用 if、elif、else 完成分数判断、账号密码登录判断，以及正数、负数和 0 的判断。",
+      "headline": "Python 条件判断，写好 if、elif 和 else",
+      "description": "先判断分数，再检查两个条件是否同时成立，最后用 if、elif、else 区分正数、负数和零。",
       "url": "https://yezizhuang.top/posts/python-if-elif-else.html",
       "datePublished": "2026-05-17",
-      "dateModified": "2026-05-28",
+      "dateModified": "2026-12-26",
       "inLanguage": "zh-CN",
       "author": {
         "@type": "Person",
@@ -97,50 +100,52 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.05.17 · Python 入门</p>
-      <h1>Python 中 if elif else 用法</h1>
+      <p class="meta">2026.05.17 · Python 入门 · 约 3 分钟</p>
+      <h1>Python 条件判断，写好 if、elif 和 else</h1>
+      <p class="article-deck">从一个分数、两个条件到三种结果，跟着缩进看程序会走到哪一行。</p>
     </header>
 
     <article class="article-body">
-      <pre data-code-id="python-if-elif-else-example"><code>#条件判断：如果分数超过680，我就去清华读书
-#在python中if所管辖的区域用代码块的缩进来划分
-score = 700
-if score &gt;680:
+      <h2>分数刚好是 680 呢</h2>
+      <p>用一个假想的分数线练习条件判断。规则是超过 680 分才打印两句祝贺。缩进相同的两句属于同一个代码块。</p>
+      <pre data-code-id="python-if-elif-else-example"><code class="language-python">score = 700
+if score &gt; 680:
     print("欢迎你来清华读书")
     print("也恭喜你即将踏入精彩的大学生活")
-print("-------------------------")
-
-#B站账号密码输入判断的逻辑案例
-ok_account = "188888"
+print("-------------------------")</code></pre>
+      <p>把 <code>700</code> 改成 <code>680</code>，两句祝贺都会消失，分隔线还在。因为 <code>&gt;</code> 不包含等号，最后一行也没有缩进。</p>
+      <h2>两个条件要同时满足</h2>
+      <p>下面用两段虚构的文本模拟登录判断。试试只输对其中一项，看看 <code>and</code> 会让程序走向哪一边。练习时只用示例值。</p>
+      <pre data-code-id="python-if-elif-else-both"><code class="language-python">ok_account = "188888"
 ok_password = "666666"
-account = input("请输入B站账号：")
-password = input("请输入B站密码：")
+account = input("示例账号：")
+password = input("示例密码：")
 
 if account == ok_account and password == ok_password:
     print("登录成功")
 else:
-    print("登录失败")
-
-#根据用户输入的数字，判断该数字是正数还是负数
-num = int(input("请输入数字 "))
-
+    print("登录失败")</code></pre>
+      <p>单个 <code>=</code> 给变量赋值，两个等号 <code>==</code> 比较两边的值。这里两个比较都为真时才会进入第一个分支。</p>
+      <h2>把零单独留下来</h2>
+      <p>如果结果有三种，先检查正数，再用 <code>elif</code> 检查负数，剩下的情况就交给 <code>else</code>。</p>
+      <pre data-code-id="python-if-elif-else-sign"><code class="language-python">num = int(input("请输入一个整数："))
 if num &gt; 0:
-    print(f"{num} 是一个正数")
-
+    print(f"{num} 是正数")
 elif num &lt; 0:
-    print(f"{num} 是一个负数")
+    print(f"{num} 是负数")
 else:
-    print(f"{num} 是0")</code></pre>
+    print("输入的是 0")</code></pre>
+      <p>依次输入 <code>5</code>、<code>-5</code> 和 <code>0</code>，每次只会打印一句。判断条件时，最值得单独试一遍的往往就是边界上的那个值。</p>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
+    <nav class="article-pagination" aria-label="Python 入门系列翻页">
       <a class="article-pagination-link article-pagination-link-prev" href="python-operators.html">
-        <span class="article-pagination-link-arrow" aria-hidden="true">←</span>
-        <span class="article-pagination-link-text">上一篇：Python中的运算符</span>
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">Python 运算符，分清除法、整除和取余</span>
       </a>
       <a class="article-pagination-link article-pagination-link-next" href="python-list-basic-usage.html">
-        <span class="article-pagination-link-text">下一篇：数据容器list基本用法</span>
-        <span class="article-pagination-link-arrow" aria-hidden="true">→</span>
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">Python 列表 list，索引、切片和增删</span>
       </a>
     </nav>
   </main>

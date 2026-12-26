@@ -35,21 +35,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-week6-regression-learning-review.css?v=e7ab2833">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-week6-regression-learning-review.css?v=9c5057be">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -60,7 +63,7 @@
   <script src="../surface-highlights.js?v=46fd80c0" defer></script>
   <!-- /partial:article-assets -->
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第六周学习复盘：从一条直线开始理解回归","description":"第六周机器学习实战总结：复现标准线性回归、局部加权线性回归、岭回归、前向逐步回归和交叉验证，并记录真实运行结果与未解决的问题。","image":"https://yezizhuang.top/assets/regression-week6-curves.png","url":"https://yezizhuang.top/posts/week6-regression-learning-review.html","datePublished":"2026-08-24","dateModified":"2026-08-24","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第六周学习复盘：从一条直线开始理解回归","description":"第六周机器学习实战总结：复现标准线性回归、局部加权线性回归、岭回归、前向逐步回归和交叉验证，并记录真实运行结果与未解决的问题。","image":"https://yezizhuang.top/assets/regression-week6-curves.png","url":"https://yezizhuang.top/posts/week6-regression-learning-review.html","datePublished":"2026-08-24","dateModified":"2026-12-26","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
   </script>
 </head>
 <body class="article-page knn-article-page" data-post-id="week6-regression-learning-review">
@@ -80,27 +83,19 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.08.24 · 学习札记 · 约 14 分钟</p>
-      <h1>第六周学习复盘：<span class="article-title-topic">从一条直线开始理解回归</span></h1>
-      <p class="article-deck">分类是在几个答案中做选择，回归则要给出一个具体数值。这周我从最简单的一条直线出发，开始理解模型怎样预测“多少”。</p>
+      <p class="meta">2026.08.24 · 学习周报 6 · 约 14 分钟</p>
+      <h1><span class="sr-only">第六周学习复盘：</span><span class="article-title-topic">从一条直线开始理解回归</span></h1>
+      <p class="article-deck">一条线可以贴得很紧，换一批数据却未必预测得准。这周用交叉验证检查回归模型。 <a class="article-jump" href="#七-交叉验证-不要拿练习题给自己打分">看交叉验证 <span aria-hidden="true">↓</span></a></p>
     </header>
 
     <article class="article-body knn-guide">
-      <p class="article-lead">第六周复现了《机器学习实战》第 8 章中能够离线运行的核心代码，包括标准线性回归、局部加权线性回归、岭回归、前向逐步回归和岭回归交叉验证。相比前几周一直处理的分类问题，这一章第一次把目标换成连续数值，也让我开始关注预测值与真实值之间到底差了多少。</p>
+      <p class="article-lead">从判断类别转到预测一个数，错一次到底算错了多少？我先在散点图上画一条直线，看看每个点离预测值有多远。</p>
+      <p><a href="week5-adaboost-learning-review.html">上周的 AdaBoost 实验</a>关注分错了几个样本。这次复现《机器学习实战》第 8 章中能离线运行的核心代码，从标准线性回归和局部加权回归，走到岭回归、前向逐步回归和交叉验证。</p>
+      <aside class="study-result" aria-label="本周结果">
+        <p>标准线性回归在 200 个样本上的训练 RSS 为 1.355249。局部加权回归的训练 RSS 随 k 减小而下降。岭回归在 4,177 条鲍鱼数据上测试了 30 个 λ，另做了 10 次交叉验证。前向逐步回归完成 200 轮。</p>
+      </aside>
 
-      <aside class="knn-note"><strong>本周成果概览：</strong>标准线性回归在 200 个样本上的训练 RSS 为 1.355249；局部加权回归的训练 RSS 会随着 k 减小而下降；岭回归使用 4177 条鲍鱼数据测试了 30 个 lambda；前向逐步回归完成 200 轮；岭回归又进行了 10 次交叉验证。</aside>
-
-      <div class="knn-at-a-glance" aria-label="本文内容">
-        <p class="knn-eyebrow">这篇复盘会讲清楚</p>
-        <ul>
-          <li>回归和分类到底有什么不同</li>
-          <li>标准线性回归怎样找到一条合适的直线</li>
-          <li>局部加权回归中的 k 为什么不能只看训练误差</li>
-          <li>岭回归、逐步回归和交叉验证分别解决什么问题</li>
-        </ul>
-      </div>
-
-      <h2>一、回归要回答的是“具体有多少”</h2>
+      <h2 id="一-回归要回答的是-具体有多少">一、回归要回答的是“具体有多少”</h2>
       <p>分类的输出通常是有限的类别。例如病马预测会回答“存活”或“死亡”，垃圾邮件过滤会回答“垃圾邮件”或“正常邮件”。回归的输出则是一个连续数值，例如房价、温度、销量或者鲍鱼年龄。</p>
       <div class="knn-comparison" aria-label="分类与回归对比">
         <section><h3>分类</h3><p>像判断一道题属于单选题中的哪一个选项，结果是预先规定好的类别。</p></section>
@@ -110,7 +105,7 @@
       <p class="knn-formula">RSS = Σ(真实值 − 预测值)²</p>
       <p>先求每个样本的误差，再平方并相加。平方可以避免正误差和负误差互相抵消，也会让较大的错误受到更明显的惩罚。</p>
 
-      <h2>二、标准线性回归：用一条直线概括数据</h2>
+      <h2 id="二-标准线性回归-用一条直线概括数据">二、标准线性回归：用一条直线概括数据</h2>
       <p>标准线性回归希望找到一组权重 <code>w</code>，让所有样本的预测误差平方和尽量小：</p>
       <p class="knn-formula">ŷ = Xw</p>
       <p class="knn-formula">w = (XᵀX)⁻¹Xᵀy</p>
@@ -132,7 +127,7 @@
 [3.12257084, 3.73301922, 4.69582855, 4.25946098, 4.67099547]</code></pre>
       <p>这里的 RSS 适合在同一批数据、同一目标尺度下比较模型，不能脱离数据直接说“1.35 一定很好”。样本数量或者目标值量级变化后，RSS 的大小也会跟着变化。</p>
 
-      <h2>三、局部加权线性回归：预测时更相信附近样本</h2>
+      <h2 id="三-局部加权线性回归-预测时更相信附近样本">三、局部加权线性回归：预测时更相信附近样本</h2>
       <p>标准线性回归只生成一个全局模型。如果数据在不同区域有不同趋势，一条直线可能过于简单。局部加权线性回归在预测每个点时临时建立模型，并让附近样本拥有较大权重，远处样本拥有较小权重。</p>
       <blockquote class="knn-principle">估计某套房子的价格时，同一小区、面积相近的房子通常比几十公里外的房子更值得参考。</blockquote>
       <p>书中使用高斯核计算权重：</p>
@@ -196,7 +191,7 @@
       <pre data-code-id="regression-stage-wise-result"><code class="language-code">[0.05, 0.00, 0.09, 0.03, 0.31, -0.64, 0.00, 0.36]</code></pre>
       <p>有些权重仍然为 0，表示在当前步长和轮数下，它们没有被优先选择。这个算法速度不快，但每次只改一个特征，能够清楚展示权重是怎样一步步进入模型的。</p>
 
-      <h2>七、交叉验证：不要拿练习题给自己打分</h2>
+      <h2 id="七-交叉验证-不要拿练习题给自己打分">七、交叉验证：不要拿练习题给自己打分</h2>
       <p>如果使用训练数据选择 <code>lambda</code>，就像做完练习题后仍拿同一套题给自己考试，容易高估效果。交叉验证会多次随机划分训练部分和测试部分：</p>
       <ol>
         <li>使用训练部分计算 30 个 lambda 对应的岭回归模型。</li>
@@ -246,11 +241,26 @@ return (centered - columnMeans) / safeVariance</code></pre>
       <p class="knn-summary-words"><span>数值</span><span>误差</span><span>局部</span><span>约束</span><span>验证</span></p>
       <p>回归预测的是连续<strong>数值</strong>，RSS 负责描述总体<strong>误差</strong>；局部加权回归让模型在不同位置使用不同的<strong>局部</strong>参考，岭回归通过<strong>约束</strong>降低权重的不稳定，最后还要用交叉<strong>验证</strong>判断参数能否应对未见数据。</p>
       <p>如果只用一句话总结第六周，那就是：模型把训练数据拟合得更紧，并不自动等于预测得更好；真正重要的是它面对新数据时还能不能保持可靠。</p>
+      <nav class="study-review" aria-label="本周回顾">
+        <h2>读完，试着回答</h2>
+        <ol>
+          <li><a href="#一-回归要回答的是-具体有多少">回归任务和分类任务各预测什么？</a></li>
+          <li><a href="#二-标准线性回归-用一条直线概括数据">标准线性回归怎样找到拟合直线？</a></li>
+          <li><a href="#三-局部加权线性回归-预测时更相信附近样本">为什么不能只看训练误差来选 k？</a></li>
+          <li><a href="#七-交叉验证-不要拿练习题给自己打分">交叉验证怎样帮助选择岭回归的参数？</a></li>
+        </ol>
+      </nav>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
-      <a class="article-pagination-link article-pagination-link-prev" href="week5-adaboost-learning-review.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：第五周 AdaBoost 学习复盘</span></a>
-      <a class="article-pagination-link article-pagination-link-next" href="week7-regression-tree-learning-review.html"><span class="article-pagination-link-text">下一篇：第七周树回归学习复盘</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></a>
+    <nav class="article-pagination" aria-label="机器学习与深度学习周报系列翻页">
+      <a class="article-pagination-link article-pagination-link-prev" href="week5-adaboost-learning-review.html">
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">第五周学习复盘：从一棵会犯错的树桩，到一群会纠错的分类器</span>
+      </a>
+      <a class="article-pagination-link article-pagination-link-next" href="week7-regression-tree-learning-review.html">
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">第七周学习复盘：让决策树也能预测连续数值</span>
+      </a>
     </nav>
   </main>
 </body>

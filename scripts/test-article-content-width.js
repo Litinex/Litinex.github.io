@@ -126,6 +126,33 @@ function assertDesktopArticleUsesAvailableSpace(pathname, viewport, measurement)
   }
 }
 
+async function assertMobileNotesReflow(page, origin) {
+  const article = "/posts/python-logistic-regression-sigmoid-classification.html";
+  const failures = [];
+  for (const width of [320, 340, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(origin + article);
+    await page.evaluate(() => document.fonts.ready);
+    const note = page.locator("aside").filter({ hasText: "剩余下标列表中的位置" });
+    const result = await note.evaluate((element) => {
+      const bounds = element.getBoundingClientRect();
+      const words = Array.from(element.querySelectorAll("code"));
+      const lines = words.flatMap((word) => Array.from(word.getClientRects()));
+      return {
+        pageWidth: document.documentElement.scrollWidth,
+        outsideNote: lines.some((line) => line.left < bounds.left - 1 || line.right > bounds.right + 1),
+        readable: words.some((word) => word.textContent === "remaining_indices[random_position]" && word.offsetHeight > 0),
+      };
+    });
+    if (result.pageWidth > width || result.outsideNote || !result.readable) {
+      failures.push({ width, ...result });
+    }
+  }
+  if (failures.length) {
+    throw new Error(`Long inline code must remain visible within the note and the mobile viewport: ${JSON.stringify(failures)}`);
+  }
+}
+
 async function run() {
   const server = createStaticServer();
   await listen(server, port);
@@ -152,6 +179,7 @@ async function run() {
       );
     });
     const origin = `http://127.0.0.1:${port}`;
+    await assertMobileNotesReflow(page, origin);
     for (const viewport of desktopViewports) {
       for (const fixture of articleFixtures) {
         const measurement = await measureArticleBody(page, origin, fixture, viewport);
@@ -159,7 +187,7 @@ async function run() {
       }
     }
 
-    console.log("Article bodies use the intended share of 1440px and 1920px desktop viewports.");
+    console.log("Article notes fit mobile screens and bodies use the intended share of desktop viewports.");
   } finally {
     try {
       if (browser) await browser.close();

@@ -59,6 +59,31 @@ async function checkFailureAndSvg(page, origin) {
   await page.keyboard.press("Escape");
 }
 
+async function checkTranslationCaptions(page, origin) {
+  await page.goto(`${origin}/posts/week23-mt-dataset-mask-encoder-decoder.html`, { waitUntil: "domcontentloaded" });
+  const diagrams = [
+    { name: /放大图片：采样规模/, tokens: ["<unk>"] },
+    { name: /放大图片：前2500条英法句对/, tokens: ["<eos>", "<pad>"] },
+    { name: /放大图片：三组最小编码器/, tokens: ["<pad>"] },
+  ];
+  const missing = [];
+  for (const { name, tokens } of diagrams) {
+    const trigger = page.getByRole("button", { name });
+    const figure = page.locator("figure").filter({ has: trigger });
+    const caption = await figure.locator("figcaption").innerText();
+    await trigger.click();
+    const preview = page.getByRole("dialog", { name: "图片预览" });
+    const previewCaption = await preview.locator("[data-image-caption]").innerText();
+    for (const token of tokens) {
+      if (!caption.includes(token)) missing.push(`Article missing ${token} in ${caption}`);
+      if (!previewCaption.includes(token)) missing.push(`Preview missing ${token} in ${previewCaption}`);
+    }
+    await page.keyboard.press("Escape");
+    await preview.waitFor({ state: "hidden" });
+  }
+  assert.deepEqual(missing, [], "The article and image viewer must show literal translation tokens");
+}
+
 async function run() {
   const server = createStaticServer();
   await listen(server, 0);
@@ -69,6 +94,7 @@ async function run() {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     await context.route("**/*", (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     const page = await context.newPage();
+    await checkTranslationCaptions(page, origin);
     for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 }, { width: 320, height: 640 }]) {
       await checkViewer(page, origin, viewport);
     }

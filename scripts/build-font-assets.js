@@ -126,8 +126,9 @@ async function buildFontAssets(rootDirectory, pages, posts) {
     ...["hero-poem.js", "learning-progress.js", "taxonomy.js", "article-reader.js", "home-essays.js"]
       .map((name) => path.join(rootDirectory, name)),
   ];
+  const headings = posts.map(({ title, series }) => [title, series?.name, series?.stage].join("")).join("");
   const commonText = uniqueCharacters(latinCharacters() + nonAsciiCharacters(
-    commonSources.map((file) => fs.readFileSync(file, "utf8")).join("") + posts.map((post) => post.title).join("")));
+    commonSources.map((file) => fs.readFileSync(file, "utf8")).join("") + headings));
   const commonCharacters = new Set(commonText);
   const serifEntries = await subsetStyles(fontFamilies[0], commonText, fontDirectory, cache);
   const commonEntries = [...serifEntries];

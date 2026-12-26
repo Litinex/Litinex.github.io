@@ -35,21 +35,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-week11-linear-softmax-regression-review.css?v=be540502">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-week11-linear-softmax-regression-review.css?v=96a91065">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -60,7 +63,7 @@
   <script src="../surface-highlights.js?v=46fd80c0" defer></script>
   <!-- /partial:article-assets -->
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十一周学习复盘：从线性回归到softmax分类","description":"复现《动手学深度学习》第3章：从零实现线性回归与softmax回归，并使用PyTorch在Fashion-MNIST上完成多分类训练。","image":"https://yezizhuang.top/assets/pytorch-week11-softmax-curves.png","url":"https://yezizhuang.top/posts/week11-linear-softmax-regression-review.html","datePublished":"2026-09-29","dateModified":"2026-09-29","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十一周学习复盘：从线性回归到softmax分类","description":"复现《动手学深度学习》第3章：从零实现线性回归与softmax回归，并使用PyTorch在Fashion-MNIST上完成多分类训练。","image":"https://yezizhuang.top/assets/pytorch-week11-softmax-curves.png","url":"https://yezizhuang.top/posts/week11-linear-softmax-regression-review.html","datePublished":"2026-09-29","dateModified":"2026-12-26","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
   </script>
 </head>
 <body class="article-page knn-article-page" data-post-id="week11-linear-softmax-regression-review">
@@ -80,24 +83,17 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.09.29 · 学习札记 · 约 12 分钟</p>
-      <h1>第十一周学习复盘：<span class="article-title-topic">从线性回归到softmax分类</span></h1>
-      <p class="article-deck">这一周真正把“数据进入模型以后发生了什么”跑了一遍：预测、算损失、反向传播，再更新参数。</p>
+      <p class="meta">2026.09.29 · 学习周报 11 · 约 12 分钟</p>
+      <h1><span class="sr-only">第十一周学习复盘：</span><span class="article-title-topic">从线性回归到softmax分类</span></h1>
+      <p class="article-deck">从线性回归到识别衣物，训练都要经过预测、计算损失、反向传播和更新参数这几步。 <a class="article-jump" href="#九-两种softmax实现的真实结果">看分类结果 <span aria-hidden="true">↓</span></a></p>
     </header>
 
     <article class="article-body knn-guide">
-      <p class="article-lead">本周学习《动手学深度学习》第3章线性神经网络。我先从零实现线性回归，再用PyTorch高级API写一遍；随后读取Fashion-MNIST，分别完成softmax回归的从零实现和简洁实现。相比只会调用模型，这次重点是理解训练循环里每一步的作用。</p>
-      <aside class="knn-note"><strong>本周实际结果：</strong>RTX 4060已能参与训练；5项基础测试通过；线性回归恢复出w≈[2.000,-3.400]、b≈4.199；两种softmax实现训练10轮后，测试准确率分别约为83.4%和82.9%。</aside>
-
-      <div class="knn-at-a-glance" aria-label="本文内容">
-        <p class="knn-eyebrow">这篇复盘主要记录</p>
-        <ul>
-          <li>线性回归中的模型、平方损失和SGD分别做什么</li>
-          <li>从零实现与PyTorch简洁实现的对应关系</li>
-          <li>softmax怎样把十个分数变成类别概率</li>
-          <li>Fashion-MNIST训练结果和仍未解决的问题</li>
-        </ul>
-      </div>
+      <p class="article-lead">先自己造一份知道答案的数据，再把答案藏起来。只给模型输入和目标，它能找回原来的权重和偏置吗？</p>
+      <p><a href="week10-pytorch-tensor-autograd-review.html">上周练习了张量和自动求导</a>，这周把它们用进《动手学深度学习》第 3 章的训练循环。线性回归和 Fashion-MNIST 的 softmax 分类都写两遍，先从零实现，再用 PyTorch 的高级接口核对。</p>
+      <aside class="study-result" aria-label="本周结果">
+        <p>线性回归恢复出 w ≈ [2.000, -3.400]，b ≈ 4.199。两种 softmax 实现各训练 10 轮后，测试准确率分别约为 83.4% 和 82.9%。</p>
+      </aside>
 
       <h2>一、这一章的两类问题</h2>
       <p>线性回归回答“有多少”，例如根据面积和房龄估计房价；softmax回归回答“是哪一类”，例如判断一张服装图片是T恤、裤子还是鞋。两者输出不同，但训练主线几乎一样：</p>
@@ -119,7 +115,7 @@ labels = labels.reshape((-1, 1))</code></pre>
     batch_indices = torch.tensor(indices[start:start + batch_size])
     yield features[batch_indices], labels[batch_indices]</code></pre>
 
-      <h2>四、线性回归从零实现</h2>
+      <h2 id="四-线性回归从零实现">四、线性回归从零实现</h2>
       <p>从零版只使用张量与自动求导。模型负责计算Xw+b，平方损失负责衡量预测与真实值的距离，SGD沿着梯度反方向把参数挪动一小步。</p>
       <pre data-code-id="week11-linear-scratch"><code class="language-python">for X, y in data_iter(batch_size, features, labels):
     loss = squared_loss(linreg(X, w, b), y)
@@ -132,7 +128,7 @@ labels = labels.reshape((-1, 1))</code></pre>
 学到偏置： 4.1995</code></pre>
       <p>参数没有一模一样，是因为数据里故意加入了噪声。不过误差已经很小，说明训练循环确实在工作。</p>
 
-      <h2>五、简洁实现并没有换掉原理</h2>
+      <h2 id="五-简洁实现并没有换掉原理">五、简洁实现并没有换掉原理</h2>
       <div class="knn-table-wrap" role="region" aria-label="两种线性回归实现对应关系" tabindex="0">
         <table class="knn-table">
           <thead><tr><th>从零实现</th><th>PyTorch简洁实现</th><th>作用</th></tr></thead>
@@ -155,7 +151,7 @@ labels = labels.reshape((-1, 1))</code></pre>
 28、28：图片高度和宽度</code></pre>
       <p>softmax线性模型会先把每张图片展平成784个像素，再输出10个类别分数。</p>
 
-      <h2>七、softmax到底做了什么</h2>
+      <h2 id="七-softmax到底做了什么">七、softmax到底做了什么</h2>
       <p>线性层输出的10个数字可能为负，也不保证总和为1，不能直接当概率。softmax先取指数让结果都为正，再除以同一行的总和：</p>
       <p class="knn-formula">softmax(X) = exp(X) / sum(exp(X))</p>
       <p>可以把它理解成把10个候选类别的“原始支持分”换算成总和为1的支持率。概率最大的类别就是最终预测。</p>
@@ -166,7 +162,7 @@ labels = labels.reshape((-1, 1))</code></pre>
     true_probabilities = probabilities[range(len(probabilities)), labels]
     return -torch.log(true_probabilities)</code></pre>
 
-      <h2>九、两种softmax实现的真实结果</h2>
+      <h2 id="九-两种softmax实现的真实结果">九、两种softmax实现的真实结果</h2>
       <figure class="knn-figure knn-figure-wide">
         <picture>
           <source type="image/webp" srcset="../assets/pytorch-week11-softmax-curves-800.webp 800w, ../assets/pytorch-week11-softmax-curves.webp 1961w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)">
@@ -213,11 +209,27 @@ labels = labels.reshape((-1, 1))</code></pre>
       <h2>十三、本周最值得保留的认识</h2>
       <p class="knn-summary-words"><span>模型</span><span>损失</span><span>梯度</span><span>更新</span><span>评估</span></p>
       <p>模型先给出预测，损失把“错多少”变成一个数字，反向传播计算每个参数应该往哪里改，优化器完成更新，最后用测试集评估效果。线性回归、softmax回归乃至后面更深的网络，都会反复使用这条主线。</p>
+      <aside class="study-record" aria-label="实验记录">本周开始用 RTX 4060 训练，5 项基础测试通过。</aside>
+      <nav class="study-review" aria-label="本周回顾">
+        <h2>读完，试着回答</h2>
+        <ol>
+          <li><a href="#四-线性回归从零实现">平方损失和小批量梯度下降各做什么？</a></li>
+          <li><a href="#五-简洁实现并没有换掉原理">简洁实现替换了手写训练中的哪些步骤？</a></li>
+          <li><a href="#七-softmax到底做了什么">softmax 怎样把十个分数变成概率？</a></li>
+          <li><a href="#九-两种softmax实现的真实结果">两种实现训练十轮后，测试结果相差多少？</a></li>
+        </ol>
+      </nav>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
-      <a class="article-pagination-link article-pagination-link-prev" href="week10-pytorch-tensor-autograd-review.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：第十周PyTorch基础复盘</span></a>
-      <a class="article-pagination-link article-pagination-link-next" href="pytorch-tensor-numpy-conversion.html"><span class="article-pagination-link-text">下一篇：张量与NumPy互转</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></a>
+    <nav class="article-pagination" aria-label="机器学习与深度学习周报系列翻页">
+      <a class="article-pagination-link article-pagination-link-prev" href="week10-pytorch-tensor-autograd-review.html">
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">第十周学习复盘：从张量到自动求导</span>
+      </a>
+      <a class="article-pagination-link article-pagination-link-next" href="week12-mlp-regularization-review.html">
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">第十二周学习复盘：隐藏层、过拟合与正则化</span>
+      </a>
     </nav>
   </main>
 </body>

@@ -35,21 +35,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-week12-mlp-regularization-review.css?v=3a68cadf">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-week12-mlp-regularization-review.css?v=29c6e558">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -60,7 +63,7 @@
   <script src="../surface-highlights.js?v=46fd80c0" defer></script>
   <!-- /partial:article-assets -->
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十二周学习复盘：隐藏层、过拟合与正则化","description":"学习《动手学深度学习》第4章4.1至4.6，复现多层感知机、欠拟合与过拟合、权重衰减和Dropout。","image":"https://yezizhuang.top/assets/pytorch-week12-accuracy.png","url":"https://yezizhuang.top/posts/week12-mlp-regularization-review.html","datePublished":"2026-10-05","dateModified":"2026-10-05","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十二周学习复盘：隐藏层、过拟合与正则化","description":"学习《动手学深度学习》第4章4.1至4.6，复现多层感知机、欠拟合与过拟合、权重衰减和Dropout。","image":"https://yezizhuang.top/assets/pytorch-week12-accuracy.png","url":"https://yezizhuang.top/posts/week12-mlp-regularization-review.html","datePublished":"2026-10-05","dateModified":"2026-12-26","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
   </script>
 </head>
 <body class="article-page knn-article-page" data-post-id="week12-mlp-regularization-review">
@@ -80,38 +83,31 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.10.05 · 学习札记 · 约 13 分钟</p>
-      <h1>第十二周学习复盘：<span class="article-title-topic">隐藏层、过拟合与正则化</span></h1>
-      <p class="article-deck">模型变复杂以后，问题不只是“能不能把训练集学会”，还要问“换一批数据能不能继续做对”。</p>
+      <p class="meta">2026.10.05 · 学习周报 12 · 约 13 分钟</p>
+      <h1><span class="sr-only">第十二周学习复盘：</span><span class="article-title-topic">隐藏层、过拟合与正则化</span></h1>
+      <p class="article-deck">训练误差还在降，测试误差却开始升高。顺着这两条曲线看，正好能理解为什么要做正则化。 <a class="article-jump" href="#六-欠拟合和过拟合">看拟合曲线 <span aria-hidden="true">↓</span></a></p>
     </header>
 
     <article class="article-body knn-guide">
-      <p class="article-lead">本周学习《动手学深度学习》第4章4.1至4.6。内容从多层感知机和激活函数开始，接着用多项式实验观察欠拟合与过拟合，最后复现权重衰减和Dropout。代码仍然分成独立案例，并在RTX 4060上完成四组Fashion-MNIST训练。</p>
-      <aside class="knn-note"><strong>本周实际结果：</strong>6项自动测试通过；4阶多项式测试损失约0.0112；权重衰减把测试损失从约185降到30；普通MLP两种实现本轮测试准确率约85.0%和83.4%，Dropout两种实现约86.4%和86.3%。</aside>
-
-      <div class="knn-at-a-glance" aria-label="本文内容">
-        <p class="knn-eyebrow">这篇复盘主要记录</p>
-        <ul>
-          <li>为什么只堆叠线性层仍然只是线性模型</li>
-          <li>ReLU怎样给网络加入非线性表达能力</li>
-          <li>欠拟合、过拟合与模型容量之间的关系</li>
-          <li>权重衰减和Dropout如何限制模型过度记忆训练集</li>
-        </ul>
-      </div>
+      <p class="article-lead">给模型多加一层，它就能学到更复杂的规律吗？我先试着只叠线性层，再加上激活函数，看看差别出现在哪里。</p>
+      <p>从<a href="week11-linear-softmax-regression-review.html">前一周的线性分类器</a>出发，按《动手学深度学习》第 4.1—4.6 节练习多层感知机。用多项式实验观察欠拟合与过拟合，再分别试权重衰减和 Dropout。</p>
+      <aside class="study-result" aria-label="本周结果">
+        <p>4 阶多项式的测试损失约为 0.0112。权重衰减实验中，测试损失从约 185 降到 30。四组 Fashion-MNIST 训练中，两种普通 MLP 实现的测试准确率约为 85.0% 和 83.4%，两种 Dropout 实现约为 86.4% 和 86.3%。</p>
+      </aside>
 
       <h2>一、为什么要增加隐藏层</h2>
       <p>上周的softmax回归把784个像素直接映射到10个类别。它只能学习一层线性关系，而图片中一个像素是否重要，往往取决于周围像素。多层感知机先让隐藏层学习一组中间表示，再由输出层完成分类。</p>
       <p class="knn-formula">H = ReLU(XW₁ + b₁)，O = HW₂ + b₂</p>
       <p>可以把隐藏层理解为一组“中间判断”：它不直接宣布图片属于哪一类，而是先学习轮廓、亮暗组合等更适合分类的表示。</p>
 
-      <h2>二、只堆线性层为什么没有用</h2>
+      <h2 id="二-只堆线性层为什么没有用">二、只堆线性层为什么没有用</h2>
       <p>如果隐藏层后面没有激活函数，两层线性变换可以合并为一层：</p>
       <pre data-code-id="week12-linear-collapse"><code class="language-code">H = XW1 + b1
 O = HW2 + b2
   = X(W1W2) + (b1W2 + b2)</code></pre>
       <p>无论堆多少层，最后仍然是一条线性公式。ReLU等非线性激活函数让这种合并不再成立，网络才有能力表示弯曲、分段和更复杂的关系。</p>
 
-      <h2>三、三种激活函数</h2>
+      <h2 id="三-三种激活函数">三、三种激活函数</h2>
       <figure class="knn-figure knn-figure-wide">
         <picture>
           <source type="image/webp" srcset="../assets/pytorch-week12-activations-800.webp 800w, ../assets/pytorch-week12-activations.webp 1598w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)">
@@ -160,7 +156,7 @@ O = HW2 + b2
       </div>
       <p>不能根据这一次实验就断言“从零版一定比简洁版好”或“Dropout一定提升准确率”。随机初始化、样本顺序和训练轮数都会让测试准确率波动。更可靠的比较需要多次重复、控制变量，并观察整段曲线。</p>
 
-      <h2>六、欠拟合和过拟合</h2>
+      <h2 id="六-欠拟合和过拟合">六、欠拟合和过拟合</h2>
       <p><strong>欠拟合</strong>是模型连训练数据的规律都没有学好；<strong>过拟合</strong>是训练数据学得很好，但把噪声和偶然细节也记住了，换到测试数据表现下降。</p>
       <figure class="knn-figure knn-figure-wide">
         <picture>
@@ -181,7 +177,7 @@ O = HW2 + b2
 lambda=3：测试损失=30.4501，权重范数=5.4014</code></pre>
       <p>这个小样本高维实验里，加入权重衰减后权重整体变小，测试损失明显下降。λ越大并不一定越好，过强的惩罚也可能让模型学不动。</p>
 
-      <h2>八、Dropout</h2>
+      <h2 id="八-dropout">八、Dropout</h2>
       <p>Dropout训练时随机把一部分隐藏单元设为0，并放大留下的值以保持期望不变。可以类比小组练习时随机让一部分同学暂时不回答，迫使其他成员也学会解决问题，避免整个小组只依赖固定几个人。</p>
       <pre data-code-id="week12-dropout"><code class="language-python">mask = (torch.rand(X.shape, device=X.device) > probability).float()
 return mask * X / (1.0 - probability)</code></pre>
@@ -215,11 +211,27 @@ return mask * X / (1.0 - probability)</code></pre>
       <h2>十二、本周最值得保留的认识</h2>
       <p class="knn-summary-words"><span>隐藏层</span><span>非线性</span><span>容量</span><span>泛化</span><span>正则化</span></p>
       <p><strong>隐藏层</strong>配合激活函数带来<strong>非线性</strong>表达能力；模型<strong>容量</strong>增加后更容易学会训练数据，也更需要关注测试数据上的<strong>泛化</strong>；权重衰减和Dropout等<strong>正则化</strong>方法用于限制模型过度记忆。</p>
+      <aside class="study-record" aria-label="实验记录">四组 Fashion-MNIST 训练在 RTX 4060 上完成。6 项自动测试通过。</aside>
+      <nav class="study-review" aria-label="本周回顾">
+        <h2>读完，试着回答</h2>
+        <ol>
+          <li><a href="#二-只堆线性层为什么没有用">把几层线性变换叠起来，为什么还是线性的？</a></li>
+          <li><a href="#三-三种激活函数">ReLU 怎样引入非线性？</a></li>
+          <li><a href="#六-欠拟合和过拟合">怎样从两条误差曲线区分欠拟合和过拟合？</a></li>
+          <li><a href="#八-dropout">训练结束后，Dropout 的行为有什么变化？</a></li>
+        </ol>
+      </nav>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
-      <a class="article-pagination-link article-pagination-link-prev" href="pytorch-tensor-numpy-conversion.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：张量与NumPy互转</span></a>
-      <a class="article-pagination-link article-pagination-link-next" href="software-development-models-beginner-guide.html"><span class="article-pagination-link-text">下一篇：软件开发模型入门</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></a>
+    <nav class="article-pagination" aria-label="机器学习与深度学习周报系列翻页">
+      <a class="article-pagination-link article-pagination-link-prev" href="week11-linear-softmax-regression-review.html">
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">第十一周学习复盘：从线性回归到softmax分类</span>
+      </a>
+      <a class="article-pagination-link article-pagination-link-next" href="week13-backprop-initialization-house-price-review.html">
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">第十三周学习复盘：反向传播、初始化与房价预测</span>
+      </a>
     </nav>
   </main>
 </body>

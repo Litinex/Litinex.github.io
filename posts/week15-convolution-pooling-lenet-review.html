@@ -35,21 +35,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-week15-convolution-pooling-lenet-review.css?v=f596892a">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-week15-convolution-pooling-lenet-review.css?v=08af685c">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -60,7 +63,7 @@
   <script src="../surface-highlights.js?v=46fd80c0" defer></script>
   <!-- /partial:article-assets -->
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十五周学习复盘：卷积、池化与LeNet","description":"学习《动手学深度学习》第6章，从零实现互相关、多通道与池化，在Fashion-MNIST上训练LeNet，并记录完整曲线和类别混淆。","image":"https://yezizhuang.top/assets/pytorch-week15-lenet-curves.png","url":"https://yezizhuang.top/posts/week15-convolution-pooling-lenet-review.html","datePublished":"2026-10-26","dateModified":"2026-10-26","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十五周学习复盘：卷积、池化与LeNet","description":"学习《动手学深度学习》第6章，从零实现互相关、多通道与池化，在Fashion-MNIST上训练LeNet，并记录完整曲线和类别混淆。","image":"https://yezizhuang.top/assets/pytorch-week15-lenet-curves.png","url":"https://yezizhuang.top/posts/week15-convolution-pooling-lenet-review.html","datePublished":"2026-10-26","dateModified":"2026-12-26","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
   </script>
 </head>
 <body class="article-page knn-article-page" data-post-id="week15-convolution-pooling-lenet-review">
@@ -80,17 +83,17 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.10.26 · 学习札记 · 约 12 分钟</p>
-      <h1>第十五周学习复盘：<span class="article-title-topic">卷积、池化与LeNet</span></h1>
-      <p class="article-deck">从一个检测边缘的小卷积核出发，把空间尺寸、通道和池化串成一条完整的图像分类流程。</p>
+      <p class="meta">2026.10.26 · 学习周报 15 · 约 12 分钟</p>
+      <h1><span class="sr-only">第十五周学习复盘：</span><span class="article-title-topic">卷积、池化与LeNet</span></h1>
+      <p class="article-deck">一个小卷积核能找出边缘。把它放进 LeNet，再顺着每一层的尺寸变化，就能从像素走到分类结果。 <a class="article-jump" href="#九-10轮实际训练记录">看训练记录 <span aria-hidden="true">↓</span></a></p>
     </header>
 
     <article class="article-body knn-guide">
-      <p class="article-lead">上周整理了模型构造、参数管理和设备迁移，本周开始《动手学深度学习》第6章。先从一个小矩阵的互相关和边缘检测出发，理解填充、步幅、多通道与池化，再把这些组件放进LeNet，在Fashion-MNIST上完成一次10轮训练。</p>
-      <aside class="knn-note"><strong>本周实际结果：</strong>8个独立示例运行成功，9项自动测试通过。教材版本LeNet有61706个可训练参数，在RTX 4060上训练10轮，最终训练准确率82.62%，测试准确率80.00%；训练曲线和混淆矩阵均来自本次运行。</aside>
-      <div class="knn-at-a-glance" aria-label="本文内容"><p class="knn-eyebrow">这篇复盘主要记录</p>
-        <ul><li>卷积为什么适合处理图像，以及互相关怎样检测边缘</li><li>填充、步幅、输入输出通道怎样决定张量形状</li><li>池化和1×1卷积分别做什么</li><li>LeNet逐层结构、实际训练曲线和类别混淆</li></ul>
-      </div>
+      <p class="article-lead">一张灰度图里，哪两个像素之间有一条竖直边缘？拿一个小矩阵手算一次互相关，就能看到卷积核在找什么。</p>
+      <p>用上周练习的<a href="week14-model-parameters-device-house-validation-review.html">模型构造和设备迁移</a>，这周开始《动手学深度学习》第 6 章。先弄清填充、步幅、多通道与池化怎样改变尺寸，再把这些组件装进 LeNet，试着识别 Fashion-MNIST 里的衣物。</p>
+      <aside class="study-result" aria-label="本周结果">
+        <p>教材版 LeNet 有 61,706 个可训练参数。在 RTX 4060 上训练 10 轮后，最终训练准确率为 82.62%，测试准确率为 80.00%。训练曲线和混淆矩阵均来自本次运行。</p>
+      </aside>
 
       <h2>一、为什么不直接把图片全部展平</h2>
       <p>前面的多层感知机把28×28图片变成784维向量。这样仍然可以分类，但模型需要自己学到相邻像素之间的关系，而且每个位置都使用独立权重。卷积则通过局部连接，让一个小窗口先观察相邻区域，再让同一组权重滑过不同位置。</p>
@@ -108,7 +111,7 @@ corr2d(X, K)
 #         [37., 43.]])</code></pre>
       <p>左上角的19来自0×0＋1×1＋3×2＋4×3。窗口向右移动一格，就得到25。从零实现先计算每个窗口，再把标量结果堆叠起来；测试既对照了PyTorch输出，也对照了输入和核的梯度。</p>
 
-      <h2>三、用相邻像素差检测竖直边缘</h2>
+      <h2 id="三-用相邻像素差检测竖直边缘">三、用相邻像素差检测竖直边缘</h2>
       <p>书中的示例把6×8图片中间几列置为0，两边保持1。核[1,−1]计算左像素减右像素：亮到暗的边界得到正响应，暗到亮的边界得到负响应，平坦区域响应为0。</p>
       <figure class="knn-figure knn-figure-wide"><picture>
           <source type="image/webp" srcset="../assets/pytorch-week15-edge-800.webp 800w, ../assets/pytorch-week15-edge.webp 1530w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)">
@@ -119,7 +122,7 @@ corr2d(X, K)
       <p>把图片转置后，同一个核沿水平方向看到的值不再变化，本例输出全0。这说明核有方向性，并不是看到任何边缘都会响应。</p>
       <p>下一步不直接指定[1,−1]，而是用Conv2d和目标边缘响应学习它。学习率0.03，训练10步，本次核变成[1.0487, -0.9277]；平方误差和从31.6313降到更新后的0.2215。它已接近目标，但没有精确等于目标核。</p>
 
-      <h2>四、填充与步幅决定输出尺寸</h2>
+      <h2 id="四-填充与步幅决定输出尺寸">四、填充与步幅决定输出尺寸</h2>
       <p>不填充且每次移动一格时，高和宽都会因卷积核而缩小。填充在边缘补值；步幅决定每次移动多少格。以下公式假设dilation为1：</p>
       <p class="knn-formula">输出尺寸 = floor((输入尺寸 + 2 × 每侧填充 − 核尺寸) / 步幅) + 1</p>
       <div class="knn-table-wrap" role="region" aria-label="8乘8输入的卷积输出尺寸" tabindex="0"><table class="knn-table">
@@ -140,7 +143,7 @@ K.shape  # (2, 3, 2, 3)
 F.conv2d(X, K).shape  # (1, 2, 4, 4)</code></pre>
       <p>本周从零实现了输入通道求和与输出通道堆叠，并与Conv2d对照。输入通道不匹配时明确报错，避免直接zip遍历时悄悄漏算通道。</p>
 
-      <h2>六、1×1卷积不是没有作用</h2>
+      <h2 id="六-1-1卷积不是没有作用">六、1×1卷积不是没有作用</h2>
       <p>1×1核在空间上只看一个位置，但可以观察该位置的所有输入通道，并组合成新的输出通道。步幅为1且不填充时，它保持高宽不变，改变的是通道表示。</p>
       <pre data-code-id="week15-one-by-one"><code class="language-python"># X: (输入通道, 高, 宽)，K: (输出通道, 输入通道, 1, 1)
 features = X.reshape(in_channels, height * width)
@@ -172,7 +175,7 @@ Y = (weights @ features).reshape(out_channels, height, width)</code></pre>
 <tr><td>Linear</td><td>1 × 10</td></tr></tbody></table></div>
       <p>模型总共61706个可训练参数。最后输出的是10个类别分数，直接传给CrossEntropyLoss；训练时不用先做softmax。逐层打印形状，能解释为什么第一层全连接的输入是16×5×5=400。</p>
 
-      <h2>九、10轮实际训练记录</h2>
+      <h2 id="九-10轮实际训练记录">九、10轮实际训练记录</h2>
       <p>数据使用原有Fashion-MNIST缓存，训练60000张、测试10000张。固定随机种子42，卷积和全连接权重使用Xavier均匀初始化，偏置保留PyTorch默认值；SGD学习率0.9，批量256，训练10轮，设备为RTX 4060 Laptop GPU。</p>
       <figure class="knn-figure knn-figure-wide"><picture>
           <source type="image/webp" srcset="../assets/pytorch-week15-lenet-curves-800.webp 800w, ../assets/pytorch-week15-lenet-curves.webp 1870w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)">
@@ -193,7 +196,7 @@ Y = (weights @ features).reshape(out_channels, height, width)</code></pre>
       <p>第一轮测试准确率只有10%，第二轮升到49.23%，说明开始阶段还没有学好。最终训练交叉熵为0.4658，训练准确率82.62%，测试准确率80.00%。这里记录的是预先设定的第10轮结果，没有用测试集选最佳轮次。</p>
       <p>早期学习慢可以作为后续研究初始化、激活函数和学习率的线索，但当前没有对照实验，不能单独断言某一因素就是原因。上周MLP训练结果来自不同结构和运行条件，也不能凭一次数字比较证明LeNet普遍更好。</p>
 
-      <h2>十、混淆矩阵里哪些类别更难</h2>
+      <h2 id="十-混淆矩阵里哪些类别更难">十、混淆矩阵里哪些类别更难</h2>
       <figure class="knn-figure knn-figure-wide"><picture>
           <source type="image/webp" srcset="../assets/pytorch-week15-lenet-confusion-800.webp 800w, ../assets/pytorch-week15-lenet-confusion.webp 1440w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)">
           <img src="../assets/pytorch-week15-lenet-confusion.png" alt="LeNet最终测试混淆矩阵，行是真实类别列是预测类别" width="1440" height="1280" loading="lazy" decoding="async">
@@ -208,11 +211,27 @@ Y = (weights @ features).reshape(out_channels, height, width)</code></pre>
       <p>代码继续按01至08拆成独立示例，数据加载复用第十二周函数；Windows使用num_workers=0。教材的d2l训练与绘图工具改成普通PyTorch和Matplotlib，参数更新使用优化器，原有学习目标和LeNet结构保持一致。</p>
       <p>本次是一组固定超参数下的单次训练，测试集每轮用于记录表现，没有独立验证集、重复种子或系统调参。下周开始第7章现代卷积网络，先看AlexNet与VGG，再练习NiN和GoogLeNet里的1×1卷积与多分支结构；同时继续复习卷积尺寸、感受野和错误样本分析。</p>
       <p class="knn-summary-words"><span>局部连接</span><span>权重共享</span><span>多通道</span><span>池化</span><span>LeNet</span></p>
+      <aside class="study-record" aria-label="实验记录">本周运行了 8 个独立示例，9 项自动测试通过。</aside>
+      <nav class="study-review" aria-label="本周回顾">
+        <h2>读完，试着回答</h2>
+        <ol>
+          <li><a href="#三-用相邻像素差检测竖直边缘">互相关怎样找到一条竖直边缘？</a></li>
+          <li><a href="#四-填充与步幅决定输出尺寸">填充和步幅怎样决定输出尺寸？</a></li>
+          <li><a href="#六-1-1卷积不是没有作用">1×1 卷积怎样改变通道数？</a></li>
+          <li><a href="#十-混淆矩阵里哪些类别更难">LeNet 最容易混淆哪些类别？</a></li>
+        </ol>
+      </nav>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
-      <a class="article-pagination-link article-pagination-link-prev" href="week14-model-parameters-device-house-validation-review.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：模型构造、参数管理与验证隔离</span></a>
-      <a class="article-pagination-link article-pagination-link-next" href="week16-alexnet-vgg-nin-googlenet-review.html"><span class="article-pagination-link-text">下一篇：AlexNet、VGG、NiN与GoogLeNet</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></a>
+    <nav class="article-pagination" aria-label="机器学习与深度学习周报系列翻页">
+      <a class="article-pagination-link article-pagination-link-prev" href="week14-model-parameters-device-house-validation-review.html">
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">第十四周学习复盘：模型构造、参数管理与验证隔离</span>
+      </a>
+      <a class="article-pagination-link article-pagination-link-next" href="week16-alexnet-vgg-nin-googlenet-review.html">
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">第十六周学习复盘：AlexNet、VGG、NiN与GoogLeNet</span>
+      </a>
     </nav>
   </main>
 </body>

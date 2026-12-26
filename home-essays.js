@@ -10,37 +10,9 @@
     return match ? `${match[1]}-${match[2]}-${match[3]}` : "";
   };
 
-  const dateValue = (value) => {
-    const normalized = normalizeDate(value);
-    if (!normalized) return 0;
-    const date = new Date(`${normalized}T00:00:00+08:00`);
-    return Number.isNaN(date.getTime()) ? 0 : date.getTime();
-  };
-
   const formatDotDate = (value) => {
     const normalized = normalizeDate(value);
     return normalized ? normalized.replace(/-/g, ".") : safeText(value);
-  };
-
-  const seriesIndex = (post) => {
-    const raw = post?.series?.index;
-    const parsed = Number.isFinite(raw) ? raw : Number.parseInt(String(raw || ""), 10);
-    return Number.isFinite(parsed) ? parsed : 0;
-  };
-
-  const sortNewestFirst = (posts) => {
-    return posts.slice().sort((a, b) => {
-      const dateDiff = dateValue(b?.date) - dateValue(a?.date);
-      if (dateDiff !== 0) return dateDiff;
-
-      const aSeries = safeText(a?.series?.id);
-      const bSeries = safeText(b?.series?.id);
-      if (aSeries && aSeries === bSeries) {
-        return seriesIndex(b) - seriesIndex(a);
-      }
-
-      return safeText(a?.title).localeCompare(safeText(b?.title), "zh-Hans-CN");
-    });
   };
 
   const pageSize = (() => {
@@ -49,12 +21,7 @@
     return Number.isFinite(parsed) && parsed > 0 ? parsed : 6;
   })();
 
-  const posts = Array.isArray(window.__BLOG_POSTS__)
-    ? window.__BLOG_POSTS__.filter((post) => safeText(post?.href) && safeText(post?.title))
-    : [];
-  const covers = window.__BLOG_POST_COVERS__ && typeof window.__BLOG_POST_COVERS__ === "object"
-    ? window.__BLOG_POST_COVERS__
-    : {};
+  const { posts } = window.blogIndex;
 
   document.querySelectorAll("[data-home-post-count]").forEach((node) => {
     node.textContent = String(posts.length);
@@ -64,17 +31,12 @@
     return;
   }
 
-  const orderedPosts = sortNewestFirst(posts);
-
   function createPostCard(post, index) {
     const isLatest = index === 0;
-    const coverSrc = safeText(covers[safeText(post.id)]);
+    const fullTitle = safeText(post.title);
     const item = document.createElement("li");
     item.className = "essay-item post-card fuwari-card";
     item.classList.toggle("is-latest", isLatest);
-    if (coverSrc) {
-      item.classList.add(isLatest ? "is-featured-plate" : "has-thumb");
-    }
 
     const card = document.createElement("div");
     card.className = "post-card-inner";
@@ -85,7 +47,7 @@
     if (isLatest) {
       const badge = document.createElement("span");
       badge.className = "post-featured-badge";
-      badge.textContent = "LATEST";
+      badge.textContent = "最新";
       aside.appendChild(badge);
     }
 
@@ -99,7 +61,7 @@
     if (safeText(post.category)) {
       const cat = document.createElement("span");
       cat.className = "post-toc-category";
-      cat.textContent = safeText(post.category);
+      cat.textContent = post.week ? `学习周报 · ${post.week}` : safeText(post.category);
       aside.appendChild(cat);
     }
 
@@ -111,7 +73,8 @@
     const title = document.createElement("a");
     title.className = "essay-title post-card-title";
     title.href = safeText(post.href);
-    title.textContent = safeText(post.title);
+    title.textContent = post.topic;
+    if (post.week) title.setAttribute("aria-label", fullTitle);
     heading.appendChild(title);
 
     const excerpt = document.createElement("p");
@@ -131,57 +94,30 @@
 
     card.append(aside, body);
 
-    if (coverSrc) {
-      const plate = document.createElement("a");
-      plate.className = isLatest ? "post-card-plate" : "post-card-thumb";
-      plate.href = safeText(post.href);
-      plate.tabIndex = -1;
-      plate.setAttribute("aria-hidden", "true");
-      const img = document.createElement("img");
-      img.src = coverSrc;
-      img.alt = "";
-      img.decoding = "async";
-      plate.appendChild(img);
-      card.appendChild(plate);
-    }
-
     item.appendChild(card);
     return item;
   }
 
   list.innerHTML = "";
 
-  orderedPosts
+  posts
     .slice(0, pageSize)
     .forEach((post, index) => {
       list.appendChild(createPostCard(post, index));
     });
 
-  // Populate left sidebar reading tracks and top tags from live post data.
+  // Populate reading tracks and top tags from live post data.
   const tracksSection = document.querySelector("[data-colophon-tracks]");
   const trackList = document.querySelector("[data-colophon-track-list]");
   if (tracksSection && trackList) {
-    const trackDefs = [
-      {
-        title: "深度学习与 PyTorch",
-        href: "archive.html?tag=%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0",
-        match: (post) => Array.isArray(post.tags) && post.tags.includes("深度学习"),
-      },
-      {
-        title: "Python 入门",
-        href: "archive.html?series=python-intro",
-        match: (post) => safeText(post?.series?.id) === "python-intro",
-      },
-      {
-        title: "软件工程与软考",
-        href: "archive.html?tag=%E8%BD%AF%E4%BB%B6%E8%AE%BE%E8%AE%A1%E5%B8%88",
-        match: (post) => Array.isArray(post.tags) && post.tags.includes("软件设计师"),
-      },
-    ];
-
-    const populated = trackDefs
-      .map((def) => ({ ...def, count: posts.filter(def.match).length }))
-      .filter((def) => def.count > 0);
+    const tracks = new Map();
+    for (const { series } of posts) {
+      if (!series?.id || !series.name) continue;
+      const track = tracks.get(series.id) || { title: series.name, count: 0, href: `archive.html?series=${encodeURIComponent(series.id)}` };
+      track.count += 1;
+      tracks.set(series.id, track);
+    }
+    const populated = Array.from(tracks.values()).sort((a, b) => b.count - a.count);
 
     if (populated.length > 0) {
       trackList.innerHTML = "";

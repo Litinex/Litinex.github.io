@@ -35,21 +35,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-week16-alexnet-vgg-nin-googlenet-review.css?v=2d5af160">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-week16-alexnet-vgg-nin-googlenet-review.css?v=8a4375c3">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -60,7 +63,7 @@
   <script src="../surface-highlights.js?v=46fd80c0" defer></script>
   <!-- /partial:article-assets -->
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十六周学习复盘：AlexNet、VGG、NiN与GoogLeNet","description":"学习现代卷积网络的可复用模块，核对AlexNet、VGG、NiN与Inception结构，并记录96×96教学变体的独立验证和最终测试结果。","image":"https://yezizhuang.top/assets/pytorch-week16-alexnet-curves.png","url":"https://yezizhuang.top/posts/week16-alexnet-vgg-nin-googlenet-review.html","datePublished":"2026-11-02","dateModified":"2026-11-02","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十六周学习复盘：AlexNet、VGG、NiN与GoogLeNet","description":"学习现代卷积网络的可复用模块，核对AlexNet、VGG、NiN与Inception结构，并记录96×96教学变体的独立验证和最终测试结果。","image":"https://yezizhuang.top/assets/pytorch-week16-alexnet-curves.png","url":"https://yezizhuang.top/posts/week16-alexnet-vgg-nin-googlenet-review.html","datePublished":"2026-11-02","dateModified":"2026-12-26","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
   </script>
 </head>
 <body class="article-page knn-article-page" data-post-id="week16-alexnet-vgg-nin-googlenet-review">
@@ -80,15 +83,17 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.11.02 · 学习札记 · 约 12 分钟</p>
-      <h1>第十六周学习复盘：<span class="article-title-topic">AlexNet、VGG、NiN与GoogLeNet</span></h1>
-      <p class="article-deck">从加深卷积到复用模块，理解1×1卷积、多尺度分支和一次带独立验证的教学实验。</p>
+      <p class="meta">2026.11.02 · 学习周报 16 · 约 12 分钟</p>
+      <h1><span class="sr-only">第十六周学习复盘：</span><span class="article-title-topic">AlexNet、VGG、NiN与GoogLeNet</span></h1>
+      <p class="article-deck">四种网络里，有的把卷积反复叠起来，有的让几条分支同时看图。这次实际训练了 AlexNet 教学版。 <a class="article-jump" href="#六-先确定划分-再开始训练">看训练过程 <span aria-hidden="true">↓</span></a></p>
     </header>
 
     <article class="article-body knn-guide">
-      <p class="article-lead">上周从二维互相关、池化走到LeNet，本周继续学习《动手学深度学习》第7章7.1—7.4。问题从“卷积怎样计算”变成了“怎样把卷积组织成更深的网络”：AlexNet加深特征提取，VGG重复相同的块，NiN在每个像素位置混合通道，GoogLeNet则把不同尺度的分支组合起来。</p>
-      <p><b>本周实际完成：</b>8个编号示例运行成功，6项自动测试通过。四种网络完成结构与组件验证，其中AlexNet的96×96教学变体用12,000张图片训练5轮，最终验证准确率85.75%，官方测试集准确率86.09%。本周只对这一模型进行数据训练，其他三种结构尚未做相同预算的性能实验。</p>
-      <div class="knn-at-a-glance" aria-label="本文内容"><p class="knn-eyebrow">这篇复盘主要记录</p><ul><li>AlexNet与VGG怎样加深卷积网络</li><li>NiN的1×1卷积和全局平均池化</li><li>Inception如何降维并拼接多尺度分支</li><li>小规模训练、独立验证与最终测试的实际结果</li></ul></div>
+      <p class="article-lead">把小卷积核一层层叠起来，和让几组卷积核同时看一张图，各有什么用？</p>
+      <p>从<a href="week15-convolution-pooling-lenet-review.html">上周的 LeNet</a> 出发，继续读《动手学深度学习》第 7.1—7.4 节。AlexNet 加深特征提取，VGG 重复相同的块，NiN 在每个位置混合通道，GoogLeNet 把不同尺度的分支接起来。</p>
+      <aside class="study-result" aria-label="本周结果">
+        <p>四种网络都做了结构和组件验证。实际训练的是 96×96 输入的 AlexNet 教学版。用 12,000 张图片训练 5 轮，最终验证准确率为 85.75%，官方测试集准确率为 86.09%。</p>
+      </aside>
 
       <h2>一、AlexNet从LeNet继续向深处走</h2>
       <p>AlexNet延续“卷积提取特征，再用分类头输出类别”的思路，但使用五层卷积、更多通道和更宽的全连接层。ReLU用分段线性激活替代LeNet示例中的sigmoid；Dropout放在全连接部分，在训练时随机屏蔽部分激活，减轻共同适应。Dropout在评估模式下关闭，所以训练与验证必须分别调用train()和eval()。</p>
@@ -104,7 +109,7 @@ nn.Dropout(0.5)
 nn.Linear(4096, 10)</code></pre>
       <p>模型仍保留五层卷积和两个4096宽度的隐藏层，但分类头输入维度发生变化。参数量统计和后面的实验结果，均对应这个明确的教学变体。</p>
 
-      <h2>二、VGG把重复的卷积组织成块</h2>
+      <h2 id="二-vgg把重复的卷积组织成块">二、VGG把重复的卷积组织成块</h2>
       <p>VGG的重要思路是把“若干个3×3卷积与ReLU，再接一次最大池化”封装成一个块。每次卷积用padding=1保持空间尺寸，块末端的2×2、步幅2池化再把宽高减半。网络的深度和通道数通过配置表描述，结构更容易复用和核对。</p>
       <pre data-code-id="week16-vgg-block"><code class="language-python">def vgg_block(num_convs, in_channels, out_channels):
     layers = []
@@ -119,7 +124,7 @@ nn.Linear(4096, 10)</code></pre>
       <p>VGG-11中的“11”按带参数的层计数：8层卷积加3层线性层，ReLU、池化和Dropout不计入这个数字。本周使用64、128、256、512、512的块输出通道，输入96×96经过五次池化后是3×3，分类头的输入因而为512×3×3。</p>
       <p>两个步幅1的3×3卷积具有5×5的理论感受野，并在中间引入额外非线性。这不意味着它与单个5×5卷积完全等价，也不意味着任何通道配置下都一定更省参数。感受野、参数量与实际效果需要分别计算。</p>
 
-      <h2>三、NiN把通道混合留在特征图里</h2>
+      <h2 id="三-nin把通道混合留在特征图里">三、NiN把通道混合留在特征图里</h2>
       <p>1×1卷积虽然不扩大观察邻域，仍能把同一位置的多个通道重新组合。对每个像素位置，它等价于共享同一个线性映射；加入ReLU并重复堆叠后，就能做更丰富的非线性通道变换。</p>
       <p>NiN块先用一个普通空间卷积提取局部特征，再接两个1×1卷积。它不在最后放巨大的全连接分类头，而是让最后一个块输出10个类别通道，再对每个通道的空间位置求平均，形成10个分类分数。</p>
       <pre data-code-id="week16-global-average-pooling"><code class="language-python">features = torch.randn(2, 10, 3, 5)
@@ -129,7 +134,7 @@ torch.testing.assert_close(pooled, expected)
 # 输出形状为(2, 10)</code></pre>
       <p>自适应全局平均池化不需要手写最后特征图的宽高，但前面的卷积和池化仍需要足够大的输入。本周96×96的NiN末端空间图较小，代码主要用于观察结构，没有据此推断它在这一分辨率下的训练优势。</p>
 
-      <h2>四、Inception同时观察不同尺度</h2>
+      <h2 id="四-inception同时观察不同尺度">四、Inception同时观察不同尺度</h2>
       <p>Inception把四条路径并行放在一个模块里：1×1卷积、1×1后接3×3卷积、1×1后接5×5卷积，以及3×3池化后接1×1卷积。每条路径都保持相同的高和宽，在通道维度拼接，输出通道数为四个分支输出通道数之和。</p>
       <p>以输入(batch,192,12,10)为例，四条路径的输出通道分别为64、128、32和32，最终输出就是(batch,256,12,10)。这里的拼接不是逐元素相加：它保留各分支的特征，只要求批量与空间尺寸一致，分支通道数可以不同。</p>
       <p>在计算昂贵的3×3或5×5卷积前，先用1×1卷积减少输入通道，可以控制参数量。例如直接做192→32的5×5卷积，含偏置有153,632个参数；先192→16的1×1，再16→32的5×5，合计15,920个参数。这个数字对应本次特定配置，不能推广为任何瓶颈层都能节省同样比例。</p>
@@ -144,7 +149,7 @@ torch.testing.assert_close(pooled, expected)
       <figure><picture><source type="image/webp" srcset="../assets/pytorch-week16-model-parameters-800.webp 800w, ../assets/pytorch-week16-model-parameters.webp 1440w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)"><img src="../assets/pytorch-week16-model-parameters.png" alt="96乘96输入的AlexNet、VGG、NiN和GoogLeNet教学模型参数量柱状图" width="1440" height="720" loading="lazy" decoding="async"></picture><figcaption>本次四种网络的参数量。该图比较模型存储规模，不表示速度或精度排名。</figcaption></figure>
       <p>NiN和GoogLeNet的参数量较少，与减少大规模全连接层、使用1×1瓶颈等设计有关。但参数少不等于运算少，也不等于激活内存少。分支数量、特征图面积、算子实现和硬件都会影响运行表现，本周没有对这四个模型做延迟或吞吐量基准。</p>
 
-      <h2>六、先确定划分，再开始训练</h2>
+      <h2 id="六-先确定划分-再开始训练">六、先确定划分，再开始训练</h2>
       <p>训练使用Fashion-MNIST。官方训练集有60,000张图片，本次固定seed=42，以randperm产生索引，抽取12,000张训练、2,400张独立验证；其余45,600张暂不使用。官方10,000张测试图片保持独立，只在预先指定的第5轮模型上评估一次。划分索引及其摘要已保存，便于之后使用相同样本继续实验。</p>
       <p>图片先双线性插值到96×96，再转为张量，并按均值0.5、标准差0.5归一化，不做数据增强。优化器为Adam，学习率0.0003，weight decay为0.0005，batch size为128，使用PyTorch默认初始化，固定训练5轮。这些是本周教学实验的设置，与教材SGD配方不同。</p>
       <div class="knn-table-wrap" role="region" aria-label="AlexNet教学实验逐轮记录" tabindex="0"><table class="knn-table"><thead><tr><th>轮次</th><th>训练交叉熵</th><th>训练准确率</th><th>验证准确率</th></tr></thead><tbody><tr><td>1</td><td>1.2442</td><td>49.72%</td><td>70.62%</td></tr>
@@ -164,11 +169,27 @@ torch.testing.assert_close(pooled, expected)
       <h2>八、下周继续批量规范化与跳跃连接</h2>
       <p>下一步学习第7章7.5—7.7的批量规范化、ResNet和DenseNet，重点核对训练与评估模式的差别，以及残差相加、稠密拼接对通道和梯度传播的影响。在此之前，继续用手算和逐层输出来巩固尺寸变化，比只记网络名称更有帮助。</p>
       <p>教材参考：<a href="https://zh.d2l.ai/chapter_convolutional-modern/alexnet.html">AlexNet</a>、<a href="https://zh.d2l.ai/chapter_convolutional-modern/vgg.html">VGG</a>、<a href="https://zh.d2l.ai/chapter_convolutional-modern/nin.html">NiN</a>、<a href="https://zh.d2l.ai/chapter_convolutional-modern/googlenet.html">GoogLeNet</a>。上周内容可回看<a href="week15-convolution-pooling-lenet-review.html">卷积、池化与LeNet复盘</a>。</p>
+      <aside class="study-record" aria-label="实验记录">本周运行了 8 个编号示例，6 项自动测试通过。</aside>
+      <nav class="study-review" aria-label="本周回顾">
+        <h2>读完，试着回答</h2>
+        <ol>
+          <li><a href="#二-vgg把重复的卷积组织成块">VGG 如何把重复的卷积组织成块？</a></li>
+          <li><a href="#三-nin把通道混合留在特征图里">NiN 怎样用 1×1 卷积混合通道？</a></li>
+          <li><a href="#四-inception同时观察不同尺度">Inception 的几条分支怎样对齐并拼接？</a></li>
+          <li><a href="#六-先确定划分-再开始训练">AlexNet 的验证集和测试集分别在何时使用？</a></li>
+        </ol>
+      </nav>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
-      <a class="article-pagination-link article-pagination-link-prev" href="week15-convolution-pooling-lenet-review.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：卷积、池化与LeNet</span></a>
-      <a class="article-pagination-link article-pagination-link-next" href="week17-batchnorm-resnet-densenet-review.html"><span class="article-pagination-link-text">下一篇：BatchNorm、ResNet与DenseNet</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></a>
+    <nav class="article-pagination" aria-label="机器学习与深度学习周报系列翻页">
+      <a class="article-pagination-link article-pagination-link-prev" href="week15-convolution-pooling-lenet-review.html">
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">第十五周学习复盘：卷积、池化与LeNet</span>
+      </a>
+      <a class="article-pagination-link article-pagination-link-next" href="week17-batchnorm-resnet-densenet-review.html">
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">第十七周学习复盘：BatchNorm、ResNet与DenseNet</span>
+      </a>
     </nav>
   </main>
 </body>

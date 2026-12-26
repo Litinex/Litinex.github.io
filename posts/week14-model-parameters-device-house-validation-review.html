@@ -35,21 +35,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-week14-model-parameters-device-house-validation-review.css?v=0baba2d9">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-week14-model-parameters-device-house-validation-review.css?v=1636cfa1">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -60,7 +63,7 @@
   <script src="../surface-highlights.js?v=46fd80c0" defer></script>
   <!-- /partial:article-assets -->
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十四周学习复盘：模型构造、参数管理与验证隔离","description":"复现《动手学深度学习》第5章的模型构造、参数管理、自定义层、模型读写和GPU迁移，并用逐折预处理比较房价基线参数。","image":"https://yezizhuang.top/assets/pytorch-week14-house-comparison.png","url":"https://yezizhuang.top/posts/week14-model-parameters-device-house-validation-review.html","datePublished":"2026-10-18","dateModified":"2026-10-18","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十四周学习复盘：模型构造、参数管理与验证隔离","description":"复现《动手学深度学习》第5章的模型构造、参数管理、自定义层、模型读写和GPU迁移，并用逐折预处理比较房价基线参数。","image":"https://yezizhuang.top/assets/pytorch-week14-house-comparison.png","url":"https://yezizhuang.top/posts/week14-model-parameters-device-house-validation-review.html","datePublished":"2026-10-18","dateModified":"2026-12-26","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
   </script>
 </head>
 <body class="article-page knn-article-page" data-post-id="week14-model-parameters-device-house-validation-review">
@@ -80,18 +83,17 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.10.18 · 学习札记 · 约 13 分钟</p>
-      <h1>第十四周学习复盘：<span class="article-title-topic">模型构造、参数管理与验证隔离</span></h1>
-      <p class="article-deck">把可训练参数、模型状态和设备迁移串起来，再回到房价案例，练习更清楚的验证流程。</p>
+      <p class="meta">2026.10.18 · 学习周报 14 · 约 13 分钟</p>
+      <h1><span class="sr-only">第十四周学习复盘：</span><span class="article-title-topic">模型构造、参数管理与验证隔离</span></h1>
+      <p class="article-deck">先划分训练和验证数据，再逐折拟合预处理步骤。这样才能知道模型面对新房子时能预测多准。 <a class="article-jump" href="#九-三组参数的真实结果">看参数对比 <span aria-hidden="true">↓</span></a></p>
     </header>
 
     <article class="article-body knn-guide">
-      <p class="article-lead">前几周主要在复现模型的数学计算，本周继续《动手学深度学习》第5章，开始整理模型在框架里怎样组织：层如何注册，参数怎样访问和共享，模型如何保存，以及输入与模型怎样迁移到GPU。同时继续上周的房价案例，把预处理改成只在每折训练部分拟合，再对比三组参数。</p>
-      <aside class="knn-note"><strong>本周实际结果：</strong>8个独立示例运行成功，8项自动测试通过。模型保存恢复后的预测最大误差为0；RTX 4060设备迁移验证通过。房价连续5折、每折100轮，学习率5且权重衰减0时，平均验证log RMSE约0.1690。</aside>
-      <div class="knn-at-a-glance" aria-label="本文内容">
-        <p class="knn-eyebrow">这篇复盘主要记录</p>
-        <ul><li>模型构造、参数注册和共享参数</li><li>延后初始化与自定义层的梯度</li><li>模型读写、固定buffer和设备迁移</li><li>房价逐折预处理与三组参数的实际比较</li></ul>
-      </div>
+      <p class="article-lead">同一份房价数据，先做预处理再分折，和先分折再做预处理，验证时能看到的信息一样吗？</p>
+      <p>沿着<a href="week13-backprop-initialization-house-price-review.html">上周的房价基线</a>，这次只用每折的训练部分拟合预处理，再比较三组参数。《动手学深度学习》第 5 章还串起了层的注册、参数共享、模型保存和 GPU 迁移。</p>
+      <aside class="study-result" aria-label="本周结果">
+        <p>房价实验按顺序划分 5 折，每折训练 100 轮。学习率为 5、权重衰减为 0 时，平均验证 log RMSE 约为 0.1690。模型恢复前后的预测最大误差为 0。</p>
+      </aside>
 
       <h2>一、模型不仅是一条前向公式</h2>
       <p>一个模型既要说明怎样计算输出，也要让框架找到可训练参数。简单网络可以直接写成<code>nn.Sequential</code>；需要控制流、多个输入或复杂组合时，可以继承<code>nn.Module</code>并定义<code>forward</code>。</p>
@@ -106,7 +108,7 @@
       <p>本周复现了顺序模型、自定义MLP、自定义容器、带控制流的模型和嵌套模型。前三种示例都将形状为(2,20)的输入变成(2,10)的输出，但随机初始化不同，不能因此说它们的输出数值相同。测试另外用相同层参数确认自定义容器与Sequential的计算一致。</p>
       <p>自定义容器使用公开的<code>add_module</code>注册层，再按顺序调用子层。这样框架能发现7946个参数，优化器、保存函数和设备迁移也能沿着模型结构工作。</p>
 
-      <h2>二、参数访问与共享</h2>
+      <h2 id="二-参数访问与共享">二、参数访问与共享</h2>
       <p>参数的值、形状和梯度是不同的信息。<code>named_parameters()</code>给出参数名及参数本身；反向传播前梯度通常为None，执行反向传播后才有本轮累积的梯度。嵌套模型的名字则体现层级关系。</p>
       <p>共享参数需要复用同一个层对象。两个层的权重恰好相等，只能说明当时的数值一样，并不意味着后续更新会同步。</p>
       <pre data-code-id="week14-shared-layer"><code class="language-python">shared = nn.Linear(8, 8)
@@ -127,7 +129,7 @@ print(model[0].weight.shape)  # (256, 20)
 print(model[2].weight.shape)  # (10, 256)</code></pre>
       <p>第一次前向之前，权重是尚未确定形状的参数；之后输入宽度固定为20，并不会在每次输入时自动适应不同宽度。自定义初始化可以在参数形状确定后执行。这个示例帮助理解概念，大型模型中的初始化顺序与保存恢复还需要继续练习。</p>
 
-      <h2>四、自定义层需要真正参与训练</h2>
+      <h2 id="四-自定义层需要真正参与训练">四、自定义层需要真正参与训练</h2>
       <p>无参数的中心化层直接返回输入减去均值。这里沿用书中的定义，减去整个张量的均值，而不是每个样本各自的均值。对[1,2,3,4,5]得到的结果是[−2,−1,0,1,2]。</p>
       <p>带参数的层需要把权重和偏置注册成<code>nn.Parameter</code>，并在前向计算中直接使用它们：</p>
       <pre data-code-id="week14-custom-linear"><code class="language-python">class MyLinear(nn.Module):
@@ -154,7 +156,7 @@ print(model[2].weight.shape)  # (10, 256)</code></pre>
       <pre data-code-id="week14-register-buffer"><code class="language-python">self.register_buffer("rand_weight", torch.rand(20, 20))</code></pre>
       <p>buffer还可以设为不持久，此时不进入state_dict；本周使用默认的持久buffer。这个区别直接影响模型恢复和GPU迁移，不只是命名上的分类。</p>
 
-      <h2>六、保存模型与恢复预测</h2>
+      <h2 id="六-保存模型与恢复预测">六、保存模型与恢复预测</h2>
       <p>5.5练习了张量、张量列表、字典和模型参数的读写。模型采用state_dict方式保存；恢复时先创建相同结构，再载入参数，最后切换到评估模式。</p>
       <pre data-code-id="week14-save-load"><code class="language-python">torch.save(model.state_dict(), path)
 clone = MLP()
@@ -171,7 +173,7 @@ model = model.to(device)
 outputs = model(inputs.to(device))</code></pre>
       <p>本次数值示例中CPU和CUDA输出最大误差为0，但这不代表不同设备和算法永远逐位一致。代码用容差进行结果比较。没有可用GPU时回退CPU，也不执行书中需要第二块GPU的cuda:1操作。</p>
 
-      <h2>八、房价预处理只在每折训练部分拟合</h2>
+      <h2 id="八-房价预处理只在每折训练部分拟合">八、房价预处理只在每折训练部分拟合</h2>
       <p><a href="week13-backprop-initialization-house-price-review.html">上周的房价复盘</a>记录了教材联合预处理的限制。本周把每一折的数据处理拆成fit和transform：训练部分确定数值均值、标准差、类别词表和最终特征列，再将相同规则应用到验证部分。</p>
       <pre data-code-id="week14-fold-preprocessing"><code class="language-python">preprocessor = HousePreprocessor().fit(train_features)
 train_x = preprocessor.transform(train_features)
@@ -179,7 +181,7 @@ valid_x = preprocessor.transform(valid_features)</code></pre>
       <p>验证中的新类别不用于扩展训练词表，而是在本次实现中映射为类别缺失指示列；数值缺失、常量列和全空数值列得到明确处理。自动测试用验证集极大值和新增类别确认：它们不会改变训练均值、训练特征和编码列。</p>
       <p>这次不使用官方测试数据的特征来拟合预处理。由于每折只看到自己的训练数据，编码维度可能随折变化，不能再假定每折都固定为上周联合编码的331维。</p>
 
-      <h2>九、三组参数的真实结果</h2>
+      <h2 id="九-三组参数的真实结果">九、三组参数的真实结果</h2>
       <p>仍使用书中的线性基线、原始价格MSE训练目标和Adam，批量64、连续5折、每折100轮。各折种子固定为42至46；三组设置使用相同折划分和对应种子，便于比较。</p>
       <div class="knn-table-wrap" role="region" aria-label="房价参数对比结果" tabindex="0">
         <table class="knn-table"><thead><tr><th>学习率</th><th>权重衰减</th><th>平均训练log RMSE</th><th>平均验证log RMSE</th></tr></thead>
@@ -201,11 +203,27 @@ valid_x = preprocessor.transform(valid_features)</code></pre>
       <p>8项自动测试覆盖自定义容器、自定义层输出与梯度、中心化层梯度、共享参数、LazyLinear、buffer保存、模型恢复和预处理统计量隔离。8个示例也分别运行成功，实验记录和图表保存在第十四周代码目录。</p>
       <p>目前对模型组织和参数管理更清楚，但复杂共享结构、延后初始化后的管理，以及调参中的优化与泛化分析还需要继续实践。下周开始第6章卷积神经网络，练习互相关、填充、步幅、多通道和池化，再复现LeNet图像分类。</p>
       <p class="knn-summary-words"><span>模型组织</span><span>参数共享</span><span>自定义层</span><span>设备迁移</span><span>验证隔离</span></p>
+      <aside class="study-record" aria-label="实验记录">本周运行了 8 个独立示例，8 项自动测试通过，也验证了 RTX 4060 上的设备迁移。</aside>
+      <nav class="study-review" aria-label="本周回顾">
+        <h2>读完，试着回答</h2>
+        <ol>
+          <li><a href="#二-参数访问与共享">两层共用一个参数时，怎么确认它们真的共享？</a></li>
+          <li><a href="#四-自定义层需要真正参与训练">怎样确认自定义层的参数收到了梯度？</a></li>
+          <li><a href="#六-保存模型与恢复预测">恢复模型后，怎样检查预测有没有变？</a></li>
+          <li><a href="#八-房价预处理只在每折训练部分拟合">每折预处理为什么只能从训练部分学习？</a></li>
+        </ol>
+      </nav>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
-      <a class="article-pagination-link article-pagination-link-prev" href="structured-development-data-flow-diagram-guide.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：结构化开发与数据流图</span></a>
-      <a class="article-pagination-link article-pagination-link-next" href="week15-convolution-pooling-lenet-review.html"><span class="article-pagination-link-text">下一篇：卷积、池化与LeNet</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></a>
+    <nav class="article-pagination" aria-label="机器学习与深度学习周报系列翻页">
+      <a class="article-pagination-link article-pagination-link-prev" href="week13-backprop-initialization-house-price-review.html">
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">第十三周学习复盘：反向传播、初始化与房价预测</span>
+      </a>
+      <a class="article-pagination-link article-pagination-link-next" href="week15-convolution-pooling-lenet-review.html">
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">第十五周学习复盘：卷积、池化与LeNet</span>
+      </a>
     </nav>
   </main>
 </body>

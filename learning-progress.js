@@ -143,7 +143,7 @@
       const progress = document.createElement("div");
       progress.className = "series-learning-progress";
       const summary = document.createElement("p");
-      summary.textContent = `系列进度 ${done} / ${items.length} · 当前第 ${Number(post.series.index)} 节`;
+      summary.textContent = `已读完 ${done} 篇，共 ${items.length} 篇`;
       const track = document.createElement("div");
       track.className = "series-learning-track";
       track.setAttribute("role", "progressbar");
@@ -163,7 +163,8 @@
       copy.appendChild(note);
     }
 
-    pagination.insertAdjacentElement("beforebegin", card);
+    const seriesDirectory = document.querySelector("[data-series-card]");
+    (seriesDirectory || pagination).before(card);
     return card;
   }
 
@@ -231,7 +232,8 @@
       .filter((post) => safeText(post.id) && post.series && state.posts[post.id])
       .sort((a, b) => safeText(state.posts[b.id].lastReadAt).localeCompare(safeText(state.posts[a.id].lastReadAt)));
     const hasHistory = candidates.length > 0;
-    const current = candidates[0] || posts.find((post) => post.series && Number(post.series.index) === 1);
+    const current = candidates[0] || posts.find((post) => post.series?.id === "python-intro" && post.series.index === 1)
+      || posts.find((post) => post.series?.index === 1);
     if (!current) return;
 
     // 有阅读记录时把"继续阅读"放到主列最前面；没有记录时它只是系列入口，
@@ -243,7 +245,9 @@
 
     const items = seriesPosts(current);
     const done = completedCount(items, state);
-    const record = state.posts[current.id] || {};
+    const following = items.slice(items.indexOf(current) + 1).find((post) => !state.posts[post.id]?.completed);
+    const target = state.posts[current.id]?.completed && following ? following : current;
+    const record = state.posts[target.id] || {};
     const card = document.createElement("section");
     card.className = "content-card continue-learning-card fuwari-card";
     card.setAttribute("data-continue-learning", "");
@@ -269,13 +273,13 @@
     const description = document.createElement("p");
     description.className = "continue-learning-description";
     description.textContent = hasHistory
-      ? `继续阅读：${safeText(current.title)}${record.progress ? ` · ${Math.round(record.progress * 100)}%` : ""}`
-      : `${items.length} 篇文章，从基础开始学习。`;
+      ? `${safeText(target.title)}${record.progress && !record.completed ? ` · ${Math.round(record.progress * 100)}%` : ""}`
+      : `从第一行代码开始，共 ${items.length} 篇。`;
 
     const link = document.createElement("a");
     link.className = "button button-primary";
-    link.href = postLinkFromCurrentPage(current);
-    link.textContent = hasHistory ? "继续阅读" : "开始学习";
+    link.href = postLinkFromCurrentPage(target);
+    link.textContent = !hasHistory ? "开始学习" : record.completed ? "重读本篇" : "继续阅读";
     card.append(heading, description, link);
     anchor.insertAdjacentElement("beforebegin", card);
   }

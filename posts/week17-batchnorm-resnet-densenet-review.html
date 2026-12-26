@@ -35,21 +35,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-week17-batchnorm-resnet-densenet-review.css?v=74a11cdf">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-week17-batchnorm-resnet-densenet-review.css?v=e2a86b1d">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -60,7 +63,7 @@
   <script src="../surface-highlights.js?v=46fd80c0" defer></script>
   <!-- /partial:article-assets -->
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十七周学习复盘：BatchNorm、ResNet与DenseNet","description":"学习批量规范化、残差网络和稠密网络，记录BatchNorm状态、残差捷径、DenseBlock通道增长与ResNet教学实验。","image":"https://yezizhuang.top/assets/pytorch-week17-resnet-curves.png","url":"https://yezizhuang.top/posts/week17-batchnorm-resnet-densenet-review.html","datePublished":"2026-11-08","dateModified":"2026-11-08","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十七周学习复盘：BatchNorm、ResNet与DenseNet","description":"学习批量规范化、残差网络和稠密网络，记录BatchNorm状态、残差捷径、DenseBlock通道增长与ResNet教学实验。","image":"https://yezizhuang.top/assets/pytorch-week17-resnet-curves.png","url":"https://yezizhuang.top/posts/week17-batchnorm-resnet-densenet-review.html","datePublished":"2026-11-08","dateModified":"2026-12-26","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
   </script>
 </head>
 <body class="article-page knn-article-page" data-post-id="week17-batchnorm-resnet-densenet-review">
@@ -80,17 +83,19 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.11.08 · 学习札记 · 约 10 分钟</p>
-      <h1>第十七周学习复盘：<span class="article-title-topic">BatchNorm、ResNet与DenseNet</span></h1>
-      <p class="article-deck">从BatchNorm的两个状态出发，理解残差相加、稠密拼接和一次可复核的ResNet教学实验。</p>
+      <p class="meta">2026.11.08 · 学习周报 17 · 约 10 分钟</p>
+      <h1><span class="sr-only">第十七周学习复盘：</span><span class="article-title-topic">BatchNorm、ResNet与DenseNet</span></h1>
+      <p class="article-deck">ResNet 把新旧特征相加，DenseNet 把它们沿通道拼起来。画出两边的形状，就能看清区别。 <a class="article-jump" href="#四-三种连接方式对应三种形状规则">看连接方式 <span aria-hidden="true">↓</span></a></p>
     </header>
 
     <article class="article-body knn-guide">
-      <p class="article-lead">上周把现代卷积网络拆成AlexNet、VGG、NiN和GoogLeNet，本周继续学习第7章7.5—7.7。重点从“怎样组织卷积”转向“怎样让更深的网络稳定训练”：BatchNorm管理训练与推理的统计量，ResNet把输入沿捷径传到后面，DenseNet则把已有特征沿通道持续拼接。</p>
-      <p><b>本周实际完成：</b>8个编号示例运行成功，6项自动测试通过。ResNet-18教学变体使用与上周相同的12,000张训练图片、2,400张验证图片和96×96输入，固定训练5轮，最终验证准确率88.00%，官方测试集准确率87.91%。DenseNet完成结构和通道增长验证，暂未做同预算训练。</p>
-      <div class="knn-at-a-glance" aria-label="本文内容"><p class="knn-eyebrow">这篇复盘主要记录</p><ul><li>BatchNorm为什么要区分训练模式和推理模式</li><li>残差块怎样用恒等或1×1投影捷径对齐形状</li><li>DenseBlock为什么会让通道数逐层增加</li><li>ResNet教学实验的划分、曲线与结果边界</li></ul></div>
+      <p class="article-lead">卷积层堆得更深，输入怎样才能顺利传到后面？我把残差块和稠密块画在一起，先追踪每一条路径上的张量形状。</p>
+      <p>接着<a href="week16-alexnet-vgg-nin-googlenet-review.html">上周的四种卷积网络</a>，这周学习《动手学深度学习》第 7.5—7.7 节。先看 BatchNorm 在训练和推理时分别用什么统计量，再看 ResNet 如何走捷径、DenseNet 如何保留旧特征。</p>
+      <aside class="study-result" aria-label="本周结果">
+        <p>ResNet-18 教学版沿用上周的 12,000 张训练图片、2,400 张验证图片和 96×96 输入。固定训练 5 轮，最终验证准确率为 88.00%，官方测试集准确率为 87.91%。DenseNet 只验证了结构和通道增长。</p>
+      </aside>
 
-      <h2>一、BatchNorm的两个状态</h2>
+      <h2 id="一-batchnorm的两个状态">一、BatchNorm的两个状态</h2>
       <p>BatchNorm先在一个小批量内计算均值和方差，把激活标准化，再用可学习的缩放参数γ和偏移参数β恢复模型需要的表达能力。它还维护running mean和running variance，供推理阶段使用。</p>
       <p>训练模式下，当前批量的统计量参与前向计算，同时更新运行统计；推理模式下，层不再使用当前输入的统计量，也不再更新它们。代码中调用<code>model.train()</code>和<code>model.eval()</code>不是形式上的切换，而是会改变BatchNorm和Dropout的计算行为。</p>
       <pre data-code-id="week17-batchnorm-state"><code class="language-python">layer = nn.BatchNorm2d(3)
@@ -100,7 +105,7 @@ layer.eval()
 eval_output = layer(images)   # 使用running statistics</code></pre>
       <p>本次用同一个批量观察到，训练输出的每通道均值接近0、标准差接近1；训练后running mean约为0.53、0.51和0.49，切换到eval后输出与训练输出的最大差异约为5.67。验证集和测试集必须在eval模式下计算，否则指标会混入当前批次统计波动。</p>
 
-      <h2>二、ResNet让输入有一条捷径</h2>
+      <h2 id="二-resnet让输入有一条捷径">二、ResNet让输入有一条捷径</h2>
       <p>普通深层网络要求连续层直接学习完整映射。ResNet把它改成<code>F(x) + x</code>：卷积分支学习残差，捷径分支保留输入。若输入和输出的通道数、空间尺寸相同，捷径就是恒等映射；若尺寸或通道改变，则用1×1卷积和相同步幅完成投影。</p>
       <pre data-code-id="week17-residual-block"><code class="language-python">residual = self.shortcut(inputs)
 outputs = self.conv1(self.activation(self.bn1(inputs)))
@@ -109,7 +114,7 @@ return outputs + residual</code></pre>
       <p>本周的恒等残差块把(batch,8,12,10)保持为同样形状；投影残差块把(batch,16,24,20)变为(batch,32,12,10)。两种情况都沿完整前向路径反向传播，输入梯度没有断开。</p>
       <p>ResNet-18教学结构有一个初始卷积、四个阶段，每个阶段包含两个残差块，共8个残差块；每个残差块由两层3×3卷积组成。与上一周的GoogLeNet一样，末端使用全局平均池化和线性分类层，不过ResNet的模块边界更简单。</p>
 
-      <h2>三、DenseNet把所有旧特征留下来</h2>
+      <h2 id="三-densenet把所有旧特征留下来">三、DenseNet把所有旧特征留下来</h2>
       <p>DenseNet不把新特征与旧特征相加，而是在通道维拼接。一个DenseBlock中的第一个层接收输入，第二层接收输入和第一层输出，后续层继续接收此前所有特征。如果输入通道为24，有3层、增长率为8，输出通道就是24 + 3×8 = 48。</p>
       <pre data-code-id="week17-dense-block"><code class="language-python">features = [inputs]
 for block in self.blocks:
@@ -117,13 +122,13 @@ features.append(block(torch.cat(features, dim=1)))
 return torch.cat(features, dim=1)</code></pre>
       <p>通道不断增加会带来内存和计算压力，所以DenseNet在块之间使用transition层：1×1卷积先压缩通道，再用平均池化缩小空间尺寸。本周DenseNet教学变体使用4个稠密块和每层增长16个通道，参数量只有79,226；这个数字不能直接说明它比ResNet更快，因为激活图和拼接成本也会影响运行。</p>
 
-      <h2>四、三种连接方式对应三种形状规则</h2>
+      <h2 id="四-三种连接方式对应三种形状规则">四、三种连接方式对应三种形状规则</h2>
       <div class="knn-table-wrap" role="region" aria-label="ResNet与DenseNet结构记录" tabindex="0"><table class="knn-table"><thead><tr><th>模型</th><th>参数量</th><th>BatchNorm层</th><th>残差块</th><th>稠密块</th></tr></thead><tbody><tr><td>ResNet-18-96</td><td>11,172,682</td><td>17</td><td>8</td><td>0</td></tr>
 <tr><td>DenseNet-tiny-96</td><td>79,226</td><td>13</td><td>0</td><td>4</td></tr></tbody></table></div>
       <p>残差相加要求两个分支的批量、通道、高和宽全部相同；通道拼接只要求批量、高和宽相同，通道数可以相加；transition层则主动改变通道和空间尺寸，为下一个块准备输入。把这三条规则写在代码旁边，比只记“ResNet相加、DenseNet拼接”更不容易出错。</p>
       <figure><picture><source type="image/webp" srcset="../assets/pytorch-week17-model-parameters-800.webp 800w, ../assets/pytorch-week17-model-parameters.webp 1260w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)"><img src="../assets/pytorch-week17-model-parameters.png" alt="ResNet-18与DenseNet教学变体参数量对比" width="1260" height="720" loading="lazy" decoding="async"></picture><figcaption>本次96×96教学变体的参数量统计。ResNet-18为11,172,682，DenseNet-tiny为79,226。</figcaption></figure>
 
-      <h2>五、固定划分后训练ResNet</h2>
+      <h2 id="五-固定划分后训练resnet">五、固定划分后训练ResNet</h2>
       <p>为了和上一周实验保持可读的对照，我继续使用Fashion-MNIST的固定设置：seed=42，从官方训练集固定抽取12,000张训练图片和2,400张验证图片，验证样本与训练样本不重叠；官方10,000张测试图片只在最后的第5轮模型上评估一次。图片调整到96×96并按0.5均值和标准差归一化，不使用数据增强。</p>
       <p>优化器使用Adam，学习率0.0003，weight decay为0.0005，batch size为128，训练5轮。BatchNorm在训练阶段更新运行统计，验证和测试阶段使用eval模式。模型保存为ResNet-18教学变体，恢复到CPU后抽查8张测试图片，logits逐位一致。</p>
       <div class="knn-table-wrap" role="region" aria-label="ResNet教学实验逐轮记录" tabindex="0"><table class="knn-table"><thead><tr><th>轮次</th><th>训练交叉熵</th><th>训练准确率</th><th>验证准确率</th></tr></thead><tbody><tr><td>1</td><td>0.7091</td><td>75.71%</td><td>79.83%</td></tr>
@@ -142,11 +147,27 @@ return torch.cat(features, dim=1)</code></pre>
       <h2>七、下周继续第7章实验</h2>
       <p>下一步继续复习批量规范化、ResNet和DenseNet的细节，补充参数与运行统计的手算，并在统一数据划分、训练轮数和优化器设置下做一个小规模ResNet与DenseNet对照。之后再整理分类错误和训练曲线，观察连接方式对优化过程的影响。</p>
       <p>教材参考：<a href="https://zh.d2l.ai/chapter_convolutional-modern/batch-norm.html">批量规范化</a>、<a href="https://zh.d2l.ai/chapter_convolutional-modern/resnet.html">ResNet</a>、<a href="https://zh.d2l.ai/chapter_convolutional-modern/densenet.html">DenseNet</a>。上周内容可回看<a href="week16-alexnet-vgg-nin-googlenet-review.html">AlexNet、VGG、NiN与GoogLeNet复盘</a>。</p>
+      <aside class="study-record" aria-label="实验记录">本周运行了 8 个编号示例，6 项自动测试通过。</aside>
+      <nav class="study-review" aria-label="本周回顾">
+        <h2>读完，试着回答</h2>
+        <ol>
+          <li><a href="#一-batchnorm的两个状态">BatchNorm 在训练和推理时各用哪份统计量？</a></li>
+          <li><a href="#二-resnet让输入有一条捷径">残差块什么时候需要 1×1 卷积对齐形状？</a></li>
+          <li><a href="#三-densenet把所有旧特征留下来">DenseBlock 的通道数为什么逐层增加？</a></li>
+          <li><a href="#五-固定划分后训练resnet">这次 ResNet 实验如何分配训练、验证和测试数据？</a></li>
+        </ol>
+      </nav>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
-      <a class="article-pagination-link article-pagination-link-prev" href="week16-alexnet-vgg-nin-googlenet-review.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：AlexNet、VGG、NiN与GoogLeNet</span></a>
-      <a class="article-pagination-link article-pagination-link-next" href="week18-resnet-densenet-controlled-comparison.html"><span class="article-pagination-link-text">下一篇：ResNet与DenseNet统一预算对照</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></a>
+    <nav class="article-pagination" aria-label="机器学习与深度学习周报系列翻页">
+      <a class="article-pagination-link article-pagination-link-prev" href="week16-alexnet-vgg-nin-googlenet-review.html">
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">第十六周学习复盘：AlexNet、VGG、NiN与GoogLeNet</span>
+      </a>
+      <a class="article-pagination-link article-pagination-link-next" href="week18-resnet-densenet-controlled-comparison.html">
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">第十八周学习复盘：ResNet与DenseNet统一预算对照</span>
+      </a>
     </nav>
   </main>
 </body>

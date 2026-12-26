@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#b85c38" />
-      <stop offset="100%" stop-color="#e4af6f" />
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="18" fill="#fffaf1" />
-  <circle cx="32" cy="32" r="17" fill="url(#g)" />
-  <circle cx="32" cy="32" r="8" fill="#fffaf1" opacity="0.92" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <clipPath id="round"><circle cx="24" cy="24" r="22"/></clipPath>
+  <g clip-path="url(#round)">
+    <circle cx="24" cy="24" r="22" fill="#f1ecdc"/>
+    <circle cx="30" cy="14" r="5.5" fill="#cf5537"/>
+    <path fill="#82aaa0" d="M-1 21 8 17l4 2 5-5 7 9 5-2 3-4 7 4 5-5 6 9v14H-1Z"/>
+    <path fill="#326e65" d="m-2 21 7-1 4 3 6-5 6 8 10 5 14 5v14H-2Z"/>
+    <path fill="#153f3e" d="m0 30 6-2 9 3 7-1 11-6 4 1 8-6 4 5v24H0Z"/>
+    <path fill="#f9f2de" d="M0 32q28-2 37-1c-20 2-22 3-10 4 19 1 12 3-10 10l-6-2c26-5 28-6 11-7-13-1-9-3 0-4Z"/>
+  </g>
 </svg>

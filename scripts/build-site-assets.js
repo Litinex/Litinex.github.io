@@ -3,16 +3,17 @@ const path = require("node:path");
 const vm = require("node:vm");
 const crypto = require("node:crypto");
 const { buildFontAssets, renderFontAssets } = require("./build-font-assets");
+const { sortPostsByDate } = require("../post-order");
 
 const rootDir = path.resolve(__dirname, "..");
 const baseUrl = "https://yezizhuang.top";
 const siteTitle = "风迁夏回";
 const siteDescription = "一个关于写作、技术与日常观察的个人博客。记录长期学习、项目复盘和生活片段。";
-const defaultOgImage = `${baseUrl}/assets/hero-sky-1280.jpg`;
+const defaultOgImage = `${baseUrl}/assets/lake-morning.webp`;
 
 const staticPages = [
   { path: "/", lastmod: "2026-06-20", changefreq: "weekly", priority: "1.0", useLatestPostDate: true },
-  { path: "/about.html", lastmod: "2026-04-25", changefreq: "monthly", priority: "0.7" },
+  { path: "/about.html", lastmod: "2026-12-26", changefreq: "monthly", priority: "0.7" },
   { path: "/archive.html", changefreq: "weekly", priority: "0.8", useLatestPostDate: true },
 ];
 
@@ -211,21 +212,6 @@ function rfc2822Date(isoDate) {
   return Number.isNaN(date.getTime()) ? "" : date.toUTCString();
 }
 
-function sortPostsNewestFirst(posts) {
-  return posts.slice().sort((a, b) => {
-    const dateDiff = b.date.localeCompare(a.date);
-    if (dateDiff !== 0) return dateDiff;
-
-    const aSeries = safeText(a.series && a.series.id);
-    const bSeries = safeText(b.series && b.series.id);
-    if (aSeries && aSeries === bSeries) {
-      return Number(b.series.index || 0) - Number(a.series.index || 0);
-    }
-
-    return a.title.localeCompare(b.title, "zh-Hans-CN");
-  });
-}
-
 function buildRssItem(post) {
   const url = `${baseUrl}/${post.href}`;
   const pubDate = rfc2822Date(post.date);
@@ -245,7 +231,7 @@ function buildRssItem(post) {
 }
 
 function buildRssFeed(posts) {
-  const publicPosts = sortPostsNewestFirst(indexablePosts(posts));
+  const publicPosts = sortPostsByDate(indexablePosts(posts), { newestFirst: true });
   const lastBuildDate = rfc2822Date(newestDate(publicPosts));
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -279,7 +265,28 @@ function postTags(post) {
     : [];
 }
 
+function editorialLinks(posts) {
+  const links = require("./reading-links.json");
+  const byId = new Map(posts.map((post) => [post.id, post]));
+  const result = new Map();
+  for (const [source, targets] of Object.entries(links)) {
+    const entries = Object.entries(targets);
+    if (!byId.has(source) || entries.length < 1 || entries.length > 3) {
+      throw new Error(`Expected one to three reading links for a known post: ${source}`);
+    }
+    result.set(source, entries.map(([id, reason]) => {
+      const target = byId.get(id);
+      if (!target || target.indexable === false || source === id || !safeText(reason)) {
+        throw new Error(`Invalid reading link: ${source} → ${id}`);
+      }
+      return { id, reason };
+    }));
+  }
+  return result;
+}
+
 function buildRelatedPosts(posts) {
+  const selected = editorialLinks(posts);
   const publicPosts = indexablePosts(posts);
   const tagCounts = new Map();
 
@@ -290,6 +297,10 @@ function buildRelatedPosts(posts) {
   const related = {};
 
   posts.forEach((current) => {
+    if (selected.has(current.id)) {
+      related[current.id] = selected.get(current.id);
+      return;
+    }
     const currentTags = new Set(postTags(current));
     const currentSeriesId = safeText(current.series && current.series.id);
     const currentSeriesIndex = Number(current.series && current.series.index);
@@ -312,14 +323,8 @@ function buildRelatedPosts(posts) {
           score += 2;
         }
 
-        if (
-          sameSeries &&
-          Number.isFinite(currentSeriesIndex) &&
-          Number.isFinite(candidateSeriesIndex) &&
-          Math.abs(currentSeriesIndex - candidateSeriesIndex) === 1
-        ) {
-          score += 3;
-        }
+        // The article pager already points to immediate neighbours in this series.
+        if (sameSeries && Math.abs(currentSeriesIndex - candidateSeriesIndex) === 1) return null;
 
         const reasons = [];
         if (sameSeries) reasons.push(`同属“${safeText(current.series.name) || currentSeriesId}”系列`);
@@ -330,7 +335,7 @@ function buildRelatedPosts(posts) {
 
         return { candidate, reasons, score };
       })
-      .filter((entry) => entry.score >= 2)
+      .filter((entry) => entry && entry.score >= 2)
       .sort((a, b) => {
         if (b.score !== a.score) return b.score - a.score;
         return (b.candidate.updated || b.candidate.date).localeCompare(a.candidate.updated || a.candidate.date);
@@ -491,7 +496,48 @@ function listHtmlPages() {
   return [...rootPages, ...postPages].sort();
 }
 
-function buildHtmlPages(fontAssets) {
+function renderPageLink(neighbour, direction, inSeries) {
+  const previous = direction === "prev";
+  const classes = `article-pagination-link article-pagination-link-${direction}`;
+  if (!neighbour) {
+    const label = inSeries
+      ? (previous ? "已是系列首篇" : "已读到系列末篇")
+      : (previous ? "已经是最早一篇" : "已经是最新一篇");
+    return `<span class="${classes} is-disabled" aria-disabled="true"><span class="article-pagination-link-text">${label}</span></span>`;
+  }
+
+  const word = previous ? "上一篇" : "下一篇";
+  const label = inSeries ? `系列${word}` : `${word} · 按日期`;
+  const arrow = `<span class="article-pagination-link-arrow" aria-hidden="true">${previous ? "←" : "→"}</span>`;
+  const href = xmlEscape(path.posix.basename(neighbour.href));
+  return [
+    `<a class="${classes}" href="${href}">`,
+    `  <span class="article-pagination-label">${previous ? arrow + label : label + arrow}</span>`,
+    `  <span class="article-pagination-link-text">${xmlEscape(neighbour.title)}</span>`,
+    "</a>",
+  ].join("\n      ");
+}
+
+function renderArticlePagination(html, post, posts) {
+  const series = post.series;
+  const ordered = series
+    ? posts.filter((other) => other.series?.id === series.id).sort((a, b) => a.series.index - b.series.index)
+    : sortPostsByDate(posts, { newestFirst: false });
+  const index = ordered.indexOf(post);
+  const label = series ? `${series.name}系列翻页` : "按日期翻页";
+  const pager = [
+    `<nav class="article-pagination" aria-label="${xmlEscape(label)}">`,
+    `      ${renderPageLink(ordered[index - 1], "prev", Boolean(series))}`,
+    `      ${renderPageLink(ordered[index + 1], "next", Boolean(series))}`,
+    "    </nav>",
+  ].join("\n");
+  const slot = /<nav class="article-pagination"[^>]*>[\s\S]*?<\/nav>/;
+  if (!slot.test(html)) throw new Error(`Missing article pager in ${post.href}`);
+  return html.replace(slot, () => pager);
+}
+
+function buildHtmlPages(fontAssets, posts) {
+  const postsByFile = new Map(posts.map((post) => [path.join(rootDir, post.href), post]));
   let changed = 0;
   const pages = listHtmlPages();
 
@@ -510,6 +556,8 @@ function buildHtmlPages(fontAssets) {
       });
     }
 
+    const post = postsByFile.get(pageFile);
+    if (post) html = renderArticlePagination(html, post, posts);
     html = ensureDefaultOgImage(renderFontAssets(applyPartials(html, pageFile), pageFile, rootDir, fontAssets), pageFile);
     html = stampAssetVersions(html, pageFile);
     const output = usesCrlf ? html.replace(/\n/g, "\r\n") : html;
@@ -634,7 +682,7 @@ async function main() {
 
   // 必须放在 related-posts-data.js 写完之后，版本号才能反映最新内容。
   const fontAssets = await buildFontAssets(rootDir, listHtmlPages(), posts);
-  const pages = buildHtmlPages(fontAssets);
+  const pages = buildHtmlPages(fontAssets, posts);
   console.log(`Rendered partials and asset versions for ${pages.total} pages (${pages.changed} updated).`);
 }
 

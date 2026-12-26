@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
   <title>怎样写一篇未来自己也愿意重看的技术笔记 | 风迁夏回</title>
-  <meta name="description" content="技术笔记示例文章：如何让一篇技术记录在未来仍然具备可读性和价值。">
+  <meta name="description" content="从问题、判断、尝试和验证四个环节整理技术笔记，把失败路径和适用条件留给未来的自己。">
   <meta name="robots" content="index,follow">
   <meta name="theme-color" content="#111318">
   <script>
@@ -26,30 +26,33 @@
   </script>
   <link rel="canonical" href="https://yezizhuang.top/posts/notes-template.html">
   <meta property="og:title" content="怎样写一篇未来自己也愿意重看的技术笔记 | 风迁夏回">
-  <meta property="og:description" content="技术笔记示例文章：如何让一篇技术记录在未来仍然具备可读性和价值。">
+  <meta property="og:description" content="从问题、判断、尝试和验证四个环节整理技术笔记，把失败路径和适用条件留给未来的自己。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://yezizhuang.top/posts/notes-template.html">
-  <meta property="og:image" content="https://yezizhuang.top/assets/hero-sky-1280.jpg">
+  <meta property="og:image" content="https://yezizhuang.top/assets/lake-morning.webp">
   <meta property="og:site_name" content="风迁夏回">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-notes-template.css?v=581a2676">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-notes-template.css?v=3fc44bb1">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -64,10 +67,10 @@
       "@context": "https://schema.org",
       "@type": "BlogPosting",
       "headline": "怎样写一篇未来自己也愿意重看的技术笔记",
-      "description": "技术笔记示例文章：如何让一篇技术记录在未来仍然具备可读性和价值。",
+      "description": "从问题、判断、尝试和验证四个环节整理技术笔记，把失败路径和适用条件留给未来的自己。",
       "url": "https://yezizhuang.top/posts/notes-template.html",
       "datePublished": "2026-04-18",
-      "dateModified": "2026-04-18",
+      "dateModified": "2026-12-26",
       "inLanguage": "zh-CN",
       "author": {
         "@type": "Person",
@@ -97,30 +100,36 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.04.18 · 学习札记</p>
+      <p class="meta">2026.04.18 · 学习札记 · 约 2 分钟</p>
       <h1>怎样写一篇未来自己也愿意重看的技术笔记</h1>
+      <p class="article-deck">半年后再打开笔记，除了最后跑通的那行代码，我还想知道自己当初为什么选它。</p>
     </header>
 
     <article class="article-body">
-      <p>
-        技术笔记最常见的问题不是“不够专业”，而是缺少上下文。半年之后再看，往往只剩一堆结论，完全想不起自己当时为什么这么做。
-      </p>
-      <p>
-        一篇值得保留的技术笔记，至少应该包含问题背景、你的判断过程、实际踩过的坑，以及最终的解决方案。
-      </p>
-      <p>
-        如果能把失败路径也写进去，这篇笔记的价值会比只放正确答案高得多。
-      </p>
+      <h2>留住当时的问题</h2>
+      <p>一篇技术笔记最容易丢掉的是上下文。半年以后再看，命令还在，参数也抄得清清楚楚，却想不起自己当初为什么要改它。</p>
+      <p>我想给未来的自己留一个入口。开头先写当时要做什么、期待看到什么，再记下实际发生了什么。三句话说得明白，后面的代码才有了落脚点。</p>
+      <h2>把走过的弯路也写下来</h2>
+      <p>拿张量转成数组这件事举个例子。只留下“在这里复制一份”，下回还得猜一遍原因。要是补上一句“修改数组后，原来的张量也跟着变了”，就知道下一步应该去检查两边是否共用内存。</p>
+      <p>尝试过的办法很多，值得留下的是那些改变了判断的步骤。原本怀疑什么，做了什么观察，又是哪个结果让自己换了方向？</p>
+      <h2>收尾时，给自己留一份检查单</h2>
+      <ul>
+        <li>当时的输入和运行环境是什么？</li>
+        <li>哪一步能重现这个现象？</li>
+        <li>最后改了哪里，用什么结果确认它有效？</li>
+        <li>换一批数据、换一个版本，还有什么没试过？</li>
+      </ul>
+      <p>等过一段时间再回看，能沿着这些问题复现一次，就算这篇笔记没有白写。</p>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
+    <nav class="article-pagination" aria-label="按日期翻页">
       <a class="article-pagination-link article-pagination-link-prev" href="life-fragments.html">
-        <span class="article-pagination-link-arrow" aria-hidden="true">←</span>
-        <span class="article-pagination-link-text">上一篇：把散乱的生活片段整理成可阅读的博客内容</span>
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>上一篇 · 按日期</span>
+        <span class="article-pagination-link-text">把散乱的生活片段整理成可阅读的博客内容</span>
       </a>
       <a class="article-pagination-link article-pagination-link-next" href="first-post.html">
-        <span class="article-pagination-link-text">下一篇：人生苦短，我用Python</span>
-        <span class="article-pagination-link-arrow" aria-hidden="true">→</span>
+        <span class="article-pagination-label">下一篇 · 按日期<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">人生苦短，我用 Python</span>
       </a>
     </nav>
   </main>

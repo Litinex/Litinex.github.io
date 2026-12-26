@@ -34,24 +34,9 @@
   const pickFallback = () =>
     fallbackPoems[Math.floor(Math.random() * fallbackPoems.length)];
 
-  const fitPoemToLine = () => {
-    target.style.removeProperty("--hero-poem-scale");
-
-    const availableWidth = target.parentElement
-      ? target.parentElement.getBoundingClientRect().width
-      : target.getBoundingClientRect().width;
-    const actualWidth = target.scrollWidth;
-
-    if (!availableWidth || !actualWidth || actualWidth <= availableWidth) {
-      return;
-    }
-
-    const scale = Math.max(0.48, Math.min(1, availableWidth / actualWidth));
-    target.style.setProperty("--hero-poem-scale", String(scale));
-  };
-
   const renderPoemText = (poem) => {
     const parts = poem.split("，");
+    target.classList.toggle("is-long-verse", poem.length > 12);
     if (parts.length === 2 && parts[0].length >= 4 && parts[1].length >= 4) {
       target.textContent = "";
       target.append(
@@ -79,8 +64,6 @@
       sourceTarget.textContent = attribution;
       sourceTarget.hidden = !attribution;
     }
-
-    window.requestAnimationFrame(fitPoemToLine);
   };
 
   const requestPoem = async () => {
@@ -118,6 +101,5 @@
     }
   };
 
-  window.addEventListener("resize", fitPoemToLine);
   requestPoem();
 })();

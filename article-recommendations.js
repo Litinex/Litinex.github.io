@@ -38,14 +38,11 @@
     meta.textContent = safeText(entry.reason) || safeText(post.category);
     const postTitle = document.createElement("strong");
     postTitle.textContent = safeText(post.title);
-    const excerpt = document.createElement("span");
-    excerpt.className = "article-recommendation-excerpt";
-    excerpt.textContent = safeText(post.excerpt);
-    link.append(meta, postTitle, excerpt);
+    link.append(postTitle, meta);
     list.appendChild(link);
   });
 
   if (list.children.length === 0) return;
   section.append(heading, list);
-  pagination.insertAdjacentElement("beforebegin", section);
+  pagination.after(section);
 })();

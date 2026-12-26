@@ -45,7 +45,8 @@
     assert.equal(layout.glyphOpacity, "1", "The glyph remains visible instead of cross-fading away");
     assert.equal(layout.overflow, false, "Navigation fits the viewport");
     assert.ok(layout.thumb.left >= layout.track.left && layout.thumb.right <= layout.track.right);
-    assert.ok(layout.glyph.width >= 18 && layout.glyph.height >= 16, "Small controls keep a readable glyph");
+    assert.ok(layout.glyph.width >= 18 && layout.glyph.height >= 16,
+      `${new URL(page.url()).pathname} at ${page.viewportSize().width}px (${theme}): expected at least 18×16px for the theme glyph, got ${layout.glyph.width}×${layout.glyph.height}px`);
     const image = PNG.sync.read(await page.locator(".theme-toggle-pixels").screenshot());
     let visiblePixels = 0;
     for (let index = 0; index < image.data.length; index += 4) {
@@ -58,7 +59,7 @@
   }
 
   async function checkResponsiveThemes(page, origin) {
-    for (const width of [320, 390, 1440]) {
+    for (const width of [320, 359, 360, 390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       for (const file of ["index.html", "archive.html", "posts/week19-sequence-text-language-model-data.html"]) {
         await page.goto(`${origin}/${file}`, { waitUntil: "domcontentloaded" });

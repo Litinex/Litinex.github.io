@@ -11,7 +11,8 @@
   - `site-header.html`：根目录页面的页头导航
   - `article-header.html`：文章页的页头导航
   - `article-assets.html`：文章页统一引用的样式和脚本
-- `scripts/build-site-assets.js`：构建脚本（见下）
+- `scripts/build-site-assets.js` 负责构建站点，`post-order.js` 统一首页、归档、日期翻页和 RSS 的排序
+- `scripts/reading-links.json` 记录文章间的推荐关系和推荐理由
 - `scripts/test-*.js`：浏览器测试（需要 Playwright）
 - `styles.css`：全站样式；其余 `*.js` 是各页面的功能脚本
 - `assets/fonts/`：本地 WOFF2 字体子集、字形缓存、生成的字体样式与 OFL 授权文本
@@ -28,11 +29,11 @@ node scripts/build-site-assets.js
 它会依次：
 
 1. 校验 `posts-data.js`（id、日期、文件是否存在、代码块 id 是否重复等）
-2. 生成 `sitemap.xml` 和 `related-posts-data.js`
+2. 生成 `sitemap.xml`、`feed.xml`、`post-covers-data.js` 和 `related-posts-data.js`，并根据文章元数据更新前后篇链接
 3. 把 `partials/` 里的片段填进所有页面里 `<!-- partial:名字 -->` 和 `<!-- /partial:名字 -->` 之间（这两行注释之间的内容会被覆盖，不要手改）
 4. 把所有本地 `.css` / `.js` 引用的 `?v=` 改成文件内容哈希——文件改了版本号自动变，不需要再手动维护
 
-构建也会更新本地字体子集。常用界面、文章标题与备用诗句共享一份字集；文章正文按需补充缺少的字形，浏览器只加载当前页面用到的字体文件。字体仍为 Noto Serif SC、Manrope 和 JetBrains Mono，字号与排版规则保持原样。
+构建也会更新本地字体子集。常用界面、文章标题与备用诗句共享一份字集；文章正文按需补充缺少的字形，浏览器只加载当前页面用到的字体文件。正文、界面和代码分别使用 Noto Serif SC、Manrope 和 JetBrains Mono。
 
 现有内容的字体文件和缓存已放在仓库中，重复构建可离线完成。新增内容引入新字形时，构建需要连接 Google Fonts 的字符子集 API；下载失败会明确报错，此时联网后重新运行构建即可，无需安装额外字体工具。不要手动编辑 `assets/fonts/` 中生成的 CSS、WOFF2 或 `catalog.json`。
 
@@ -46,6 +47,32 @@ node scripts/build-site-assets.js
 2. 修改正文、`<head>` 里的标题/描述/canonical，以及 `<body>` 上的 `data-post-id`
 3. 在 `posts-data.js` 里加一条记录
 4. 运行构建脚本
+
+页头只显示「风迁夏回」四个字，个人头像留在作者资料区。诗句下方保留作者和出处，不放个人印章。首页和归档用标题、摘要、日期和阅读时间组织文章，不显示装饰性缩略图。图表和示例图片放在正文中需要解释的地方，配上说明文字。构建仍保留已有的 `post-covers-data.js` 插图索引，文章列表不会请求它。
+
+### 编排系列与延伸阅读
+
+同一系列使用固定的 `series.id` 和 `series.name`。`index` 从 1 开始，决定系列阅读顺序，与周报的自然周次和发布日期分别记录。`stage` 用于目录分组。比如 Python 第一篇可以写成下面这样。
+
+```json
+"series": { "id": "python-intro", "name": "Python 入门", "index": 1, "stage": "语法与表达式" }
+```
+
+首页与普通归档按时间倒序。访问 `archive.html?series=python-intro` 会按篇序从第一课显示。文章模板需保留 `<nav class="article-pagination">`，里面的链接由构建脚本生成。独立文章按日期翻页，系列文章在同一系列内翻页。
+
+在 `scripts/reading-links.json` 中可用当前文章的 id 作键，填写一到三条「目标文章 id → 推荐理由」。优先补充背景或不同解法，避免重复上下篇。未指定时会按系列、标签和分类自动推荐。
+
+周报的导语用 `.article-jump` 直达重点，文末的 `.study-review` 提供四个复习问题。更新题目时，将每个链接指向对应章节的 `id`，并保留旧锚点。构建后可运行以下检查。
+
+```sh
+node scripts/test-reading-paths.js
+node scripts/test-reading-discovery.js
+node scripts/test-same-day-order.js
+```
+
+### 搜索文章
+
+页头的放大镜和 `Ctrl + K` / `⌘ + K` 打开全站快捷搜索。按上下方向键选择，再按回车进入文章。按 Esc 关闭时保留原阅读位置。归档页的 `/` 直接定位筛选框。两个入口共用 `article-index.js`，可按标题、摘要、标签、分类、系列、日期或周次查找，多组词用空格分隔。新增文章后可用 `node scripts/test-quick-search.js` 检查搜索和键盘交互。
 
 ### 修改导航或公共脚本
 

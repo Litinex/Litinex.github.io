@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-  <title>Python 中的字面量及自变量 | 风迁夏回</title>
-  <meta name="description" content="Python 是动态类型语言，一个变量可以存储不同类型的数据。">
+  <title>Python 字面量与变量 | 风迁夏回</title>
+  <meta name="description" content="从整数、浮点数、布尔值、字符串和 None 开始，观察同一个变量怎样在赋值后指向不同的值。">
   <meta name="robots" content="index,follow">
   <meta name="theme-color" content="#111318">
   <script>
@@ -25,31 +25,34 @@
     })();
   </script>
   <link rel="canonical" href="https://yezizhuang.top/posts/python-literals-and-variables.html">
-  <meta property="og:title" content="Python 中的字面量及自变量 | 风迁夏回">
-  <meta property="og:description" content="Python 是动态类型语言，一个变量可以存储不同类型的数据。">
+  <meta property="og:title" content="Python 字面量与变量 | 风迁夏回">
+  <meta property="og:description" content="从整数、浮点数、布尔值、字符串和 None 开始，观察同一个变量怎样在赋值后指向不同的值。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://yezizhuang.top/posts/python-literals-and-variables.html">
-  <meta property="og:image" content="https://yezizhuang.top/assets/hero-sky-1280.jpg">
+  <meta property="og:image" content="https://yezizhuang.top/assets/lake-morning.webp">
   <meta property="og:site_name" content="风迁夏回">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-python-literals-and-variables.css?v=96db4b7a">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-python-literals-and-variables.css?v=f0f0ba56">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -63,11 +66,11 @@
     {
       "@context": "https://schema.org",
       "@type": "BlogPosting",
-      "headline": "Python 中的字面量及自变量",
-      "description": "Python 是动态类型语言，一个变量可以存储不同类型的数据。",
+      "headline": "Python 字面量与变量",
+      "description": "从整数、浮点数、布尔值、字符串和 None 开始，观察同一个变量怎样在赋值后指向不同的值。",
       "url": "https://yezizhuang.top/posts/python-literals-and-variables.html",
       "datePublished": "2026-04-28",
-      "dateModified": "2026-04-28",
+      "dateModified": "2026-12-26",
       "inLanguage": "zh-CN",
       "author": {
         "@type": "Person",
@@ -97,32 +100,30 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.04.28 · Python 入门</p>
-      <h1>Python 中的字面量及自变量</h1>
+      <p class="meta">2026.04.28 · Python 入门 · 约 2 分钟</p>
+      <h1>Python 字面量与变量</h1>
+      <p class="article-deck">100 是写在代码里的数，num 是给它起的名字。把这两件事分开，赋值就好懂了。</p>
     </header>
 
     <article class="article-body">
-      <p>
-        python是动态类型语言，一个变量可以存储不同类型的数据。
-      </p>
+      <h2>把值直接写出来</h2>
+      <p>上次在 <code>print()</code> 里写了两句问候。像 <code>"Hello Python"</code> 这样直接写在代码里的值，叫作字面量。换几个不同的值，看看它们打印出来的样子。</p>
+      <pre data-code-id="python-literals-variables-example"><code class="language-python">print(100)             # 整数 int
+print(3.14)            # 浮点数 float
+print(True)            # 布尔值 bool
+print(False)
+print("Hello Python")  # 字符串 str
+print(None)            # 空值 None
 
-      <pre data-code-id="python-literals-variables-example"><code>#字面量的写法
-print(100)#整数类型(int)
-print(3.14)#浮点数类型(float)
-print(True)#布尔类型(bool)
-print(False)#布尔类型(bool)
-print("Hello Python")#字符串类型(str)
-print(None)#空值(NoneType)
-
-#布尔类型本质也是整型类型(True - 1;False - 0)
 print(True + 1)
-print(False - 1)
-
-#变量python是动态类型语言，一个变量可以存储不同类型的数据
-num = 1114.1
+print(False - 1)</code></pre>
+      <p>最后两行输出 <code>2</code> 和 <code>-1</code>。在这两个算式里，<code>True</code> 和 <code>False</code> 分别按 1 和 0 参与运算。</p>
+      <h2>给值起个名字</h2>
+      <p>现在给一个浮点数起名叫 <code>num</code>。每次执行赋值语句，Python 先算等号右边，再把结果交给左边的名字。</p>
+      <pre data-code-id="python-literals-variables-reassign"><code class="language-python">num = 1114.1
 print(num)
 
-num,num1 = 1,2
+num, num1 = 1, 2
 num = num + 1
 print(num)
 
@@ -131,16 +132,17 @@ print(num)
 
 num = True
 print(num)</code></pre>
+      <p>在 <code>num = num + 1</code> 这一行，右边的 <code>num</code> 还是 1，算完以后左边的 <code>num</code> 才指向 2。接着又能给它赋字符串和布尔值。Python 是动态类型语言，同一个名字可以先后指向不同类型的值。</p>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
-      <a class="article-pagination-link article-pagination-link-prev" href="llm-nlp-era-summary.html">
-        <span class="article-pagination-link-arrow" aria-hidden="true">←</span>
-        <span class="article-pagination-link-text">上一篇：《大模型时代的自然语言处理: 挑战、机遇与发展文献》总结</span>
+    <nav class="article-pagination" aria-label="Python 入门系列翻页">
+      <a class="article-pagination-link article-pagination-link-prev" href="first-post.html">
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">人生苦短，我用 Python</span>
       </a>
       <a class="article-pagination-link article-pagination-link-next" href="python-strings-definition-and-operations.html">
-        <span class="article-pagination-link-text">下一篇：字符串的定义以及操作</span>
-        <span class="article-pagination-link-arrow" aria-hidden="true">→</span>
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">Python 字符串的定义、转义与格式化</span>
       </a>
     </nav>
   </main>

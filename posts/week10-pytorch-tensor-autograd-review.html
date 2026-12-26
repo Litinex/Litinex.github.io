@@ -35,21 +35,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-week10-pytorch-tensor-autograd-review.css?v=d9ad0284">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-week10-pytorch-tensor-autograd-review.css?v=89e75c78">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -60,7 +63,7 @@
   <script src="../surface-highlights.js?v=46fd80c0" defer></script>
   <!-- /partial:article-assets -->
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十周学习复盘：从张量到自动求导","description":"开始学习《动手学深度学习》，通过PyTorch张量、广播、数据预处理、线性代数、数值导数和自动求导打牢深度学习基础。","image":"https://yezizhuang.top/assets/pytorch-week10-tangent.png","url":"https://yezizhuang.top/posts/week10-pytorch-tensor-autograd-review.html","datePublished":"2026-09-21","dateModified":"2026-09-21","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第十周学习复盘：从张量到自动求导","description":"开始学习《动手学深度学习》，通过PyTorch张量、广播、数据预处理、线性代数、数值导数和自动求导打牢深度学习基础。","image":"https://yezizhuang.top/assets/pytorch-week10-tangent.png","url":"https://yezizhuang.top/posts/week10-pytorch-tensor-autograd-review.html","datePublished":"2026-09-21","dateModified":"2026-12-26","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
   </script>
 </head>
 <body class="article-page knn-article-page" data-post-id="week10-pytorch-tensor-autograd-review">
@@ -80,24 +83,17 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.09.21 · 学习札记 · 约 10 分钟</p>
-      <h1>第十周学习复盘：<span class="article-title-topic">从张量到自动求导</span></h1>
-      <p class="article-deck">从传统机器学习切换到深度学习的第一周，先不急着搭神经网络，先把数据形状和梯度弄明白。</p>
+      <p class="meta">2026.09.21 · 学习周报 10 · 约 10 分钟</p>
+      <h1><span class="sr-only">第十周学习复盘：</span><span class="article-title-topic">从张量到自动求导</span></h1>
+      <p class="article-deck">先看张量的形状能否对上，再沿着计算图往回找梯度。这是我开始用 PyTorch 时最常做的两件事。 <a class="article-jump" href="#十四-第十周最值得保留的认识">看本周小结 <span aria-hidden="true">↓</span></a></p>
     </header>
 
     <article class="article-body knn-guide">
-      <p class="article-lead">本周开始学习《动手学深度学习》第2章预备知识，使用PyTorch 2.5.1完成张量操作、广播、数据预处理、基础线性代数、数值导数、自动求导和概率抽样。它们看起来零散，实际会贯穿后面的每一次模型训练。</p>
-      <aside class="knn-note"><strong>本周实际结果：</strong>5项自动测试全部通过；CSV输入转换为4×3张量；函数在x=1处的数值导数约为2.0003；自动求导得到梯度[0,4,8,12]；一万次公平骰子实验的频率接近1/6。</aside>
-
-      <div class="knn-at-a-glance" aria-label="本文内容">
-        <p class="knn-eyebrow">这篇复盘主要记录</p>
-        <ul>
-          <li>张量与shape为什么是PyTorch代码的基础</li>
-          <li>广播怎样让不同形状的张量参与运算</li>
-          <li>按元素乘法、点积和矩阵乘法的区别</li>
-          <li>backward、梯度累积和detach分别做什么</li>
-        </ul>
-      </div>
+      <p class="article-lead">两个形状不同的张量为什么能相加？同一个计算连续求两次梯度，第二次的结果为什么会变？</p>
+      <p>从这周开始读《动手学深度学习》。第 2 章用 PyTorch 2.5.1 练习张量、广播、数据预处理、线性代数、数值导数、自动求导和概率抽样。做数据转换时，可以对照另一篇笔记看<a href="pytorch-tensor-numpy-conversion.html">张量和 NumPy 数组何时共享内存</a>。</p>
+      <aside class="study-result" aria-label="本周结果">
+        <p>CSV 输入转换成了 4×3 张量。数值求导的例子里，函数在 x = 1 处的导数约为 2.0003。自动求导的例子得到梯度 [0, 4, 8, 12]。一万次公平骰子实验中，各面的频率接近 1/6。</p>
+      </aside>
 
       <h2>一、运行环境</h2>
       <p>本周使用Python 3.12.3和PyTorch 2.5.1 CPU版。环境检查结果为：</p>
@@ -107,7 +103,7 @@ CUDA是否可用：False
 本周使用设备：cpu</code></pre>
       <p>第2章只有小规模张量计算，CPU足够。没有GPU不会妨碍理解广播、矩阵运算和自动求导，等到后面训练大型CNN时再评估速度。</p>
 
-      <h2>二、张量是什么</h2>
+      <h2 id="二-张量是什么">二、张量是什么</h2>
       <p>可以先把张量理解成能放到CPU或GPU上计算的多维数字容器：一个数字是0维张量，一列数字是1维张量，表格是2维张量，很多张图片组成的批量通常是4维张量。</p>
       <pre data-code-id="tensor-reshape"><code class="language-python">x = torch.arange(12)
 X = x.reshape(3, 4)
@@ -116,7 +112,7 @@ print(X.shape)   # torch.Size([3, 4])
 print(X.numel()) # 12</code></pre>
       <blockquote class="knn-principle">深度学习代码出错时，第一件事往往不是怀疑算法，而是检查每个张量的shape。</blockquote>
 
-      <h2>三、广播机制</h2>
+      <h2 id="三-广播机制">三、广播机制</h2>
       <p>广播允许两个形状不同但兼容的张量参与运算。例如一个3×1张量和一个1×2张量相加：</p>
       <pre data-code-id="tensor-broadcast"><code class="language-python">a = torch.arange(3).reshape(3, 1)
 b = torch.arange(2).reshape(1, 2)
@@ -136,7 +132,7 @@ print(a + b)</code></pre>
 输入形状：torch.Size([4, 3])</code></pre>
       <p>这里的4表示4条样本，3表示处理后的3个输入特征。神经网络只能处理数值张量，因此文本类别必须先转换成数值表示。</p>
 
-      <h2>五、三种“乘法”不能混在一起</h2>
+      <h2 id="五-三种-乘法-不能混在一起">五、三种“乘法”不能混在一起</h2>
       <div class="knn-table-wrap" role="region" aria-label="PyTorch乘法比较" tabindex="0">
         <table class="knn-table">
           <thead><tr><th>写法</th><th>含义</th><th>主要要求</th></tr></thead>
@@ -171,7 +167,7 @@ print(x.grad)</code></pre>
       <pre data-code-id="autograd-result"><code class="language-code">tensor([0., 4., 8., 12.])</code></pre>
       <p>自动求导结果与理论值一致。后面训练模型时，损失函数的<code>backward()</code>也是同一件事，只是计算图更复杂。</p>
 
-      <h2>八、为什么要清空梯度</h2>
+      <h2 id="八-为什么要清空梯度">八、为什么要清空梯度</h2>
       <p>PyTorch默认把新梯度累加到已有梯度中。如果连续调用两次反向传播而不清零，第二次看到的不是单独的新梯度，而是两次结果之和。因此训练循环通常包含：</p>
       <pre data-code-id="zero-grad"><code class="language-python">optimizer.zero_grad()
 loss.backward()
@@ -213,14 +209,30 @@ optimizer.step()</code></pre>
         <li><span>04</span><div><strong>开始分类</strong><p>读取Fashion-MNIST，理解softmax、交叉熵和准确率。</p></div></li>
       </ol>
 
-      <h2>十四、第十周最值得保留的认识</h2>
+      <h2 id="十四-第十周最值得保留的认识">十四、第十周最值得保留的认识</h2>
       <p class="knn-summary-words"><span>张量</span><span>形状</span><span>广播</span><span>计算图</span><span>梯度</span></p>
       <p>数据以<strong>张量</strong>进入模型，运算是否合法首先取决于<strong>形状</strong>；<strong>广播</strong>可以扩展兼容维度；前向运算形成<strong>计算图</strong>，反向传播沿图计算<strong>梯度</strong>。这五个词会贯穿后面的所有模型。</p>
+      <aside class="study-record" aria-label="实验记录">本周 5 项自动测试全部通过。</aside>
+      <nav class="study-review" aria-label="本周回顾">
+        <h2>读完，试着回答</h2>
+        <ol>
+          <li><a href="#二-张量是什么">张量的形状告诉我们什么？</a></li>
+          <li><a href="#三-广播机制">两个形状不同的张量什么时候能广播？</a></li>
+          <li><a href="#五-三种-乘法-不能混在一起">按元素乘法、点积和矩阵乘法有什么区别？</a></li>
+          <li><a href="#八-为什么要清空梯度">连续求梯度前为什么要清零？</a></li>
+        </ol>
+      </nav>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
-      <a class="article-pagination-link article-pagination-link-prev" href="week9-association-analysis-fp-growth-review.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：第九周关联分析复盘</span></a>
-      <a class="article-pagination-link article-pagination-link-next" href="week11-linear-softmax-regression-review.html"><span class="article-pagination-link-text">下一篇：第十一周线性模型复盘</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></a>
+    <nav class="article-pagination" aria-label="机器学习与深度学习周报系列翻页">
+      <a class="article-pagination-link article-pagination-link-prev" href="week9-association-analysis-fp-growth-review.html">
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">第九周学习复盘：从购物篮中寻找关联规则</span>
+      </a>
+      <a class="article-pagination-link article-pagination-link-next" href="week11-linear-softmax-regression-review.html">
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">第十一周学习复盘：从线性回归到softmax分类</span>
+      </a>
     </nav>
   </main>
 </body>

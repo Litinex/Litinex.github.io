@@ -24,37 +24,10 @@
     return match ? `${match[1]}-${match[2]}-${match[3]}` : "";
   }
 
-  function dateValue(value) {
-    const normalized = normalizeDate(value);
-    if (!normalized) return 0;
-    const date = new Date(`${normalized}T00:00:00+08:00`);
-    return Number.isNaN(date.getTime()) ? 0 : date.getTime();
-  }
-
-  function formatDate(value) {
-    const normalized = normalizeDate(value);
-    return normalized || safeText(value);
-  }
-
   function seriesIndex(post) {
     const raw = post?.series?.index;
     const parsed = Number.isFinite(raw) ? raw : Number.parseInt(String(raw || ""), 10);
     return Number.isFinite(parsed) ? parsed : 0;
-  }
-
-  function sortNewestFirst(posts) {
-    return posts.slice().sort((a, b) => {
-      const dateDiff = dateValue(b?.date) - dateValue(a?.date);
-      if (dateDiff !== 0) return dateDiff;
-
-      const aSeries = safeText(a?.series?.id);
-      const bSeries = safeText(b?.series?.id);
-      if (aSeries && aSeries === bSeries) {
-        return seriesIndex(b) - seriesIndex(a);
-      }
-
-      return safeText(a?.title).localeCompare(safeText(b?.title), "zh-Hans-CN");
-    });
   }
 
   function formatDotDate(value) {
@@ -81,51 +54,51 @@
     return wrap;
   }
 
-  function renderArchiveListFromData() {
-    const posts = Array.isArray(window.__BLOG_POSTS__)
-      ? window.__BLOG_POSTS__.filter((post) => safeText(post?.href) && safeText(post?.title))
-      : [];
+  const seriesNames = new Map();
 
+  function renderArchiveListFromData() {
+    const { posts } = window.blogIndex;
     if (posts.length === 0) {
       return;
     }
 
     listElement.innerHTML = "";
 
-    sortNewestFirst(posts).forEach((post) => {
+    posts.forEach((post) => {
       const item = document.createElement("li");
       item.className = "post-card fuwari-card";
 
       const href = safeText(post.href);
       const titleText = safeText(post.title);
       const isoDate = normalizeDate(post.date);
-      const dateText = formatDate(post.date);
       const dotDateText = formatDotDate(post.date);
       const categoryText = safeText(post.category);
       const tags = Array.isArray(post.tags) ? post.tags.map(safeText).filter(Boolean) : [];
       const seriesName = safeText(post?.series?.name);
 
       item.dataset.category = categoryText;
+      const seriesId = safeText(post.series?.id);
+      if (seriesId) {
+        item.dataset.series = seriesId;
+        item.dataset.position = String(seriesIndex(post));
+        seriesNames.set(seriesId, seriesName || seriesId);
+      }
       item.dataset.tags = JSON.stringify(tags);
-      item.dataset.searchText = [
-        titleText,
-        isoDate,
-        dateText,
-        dotDateText,
-        categoryText,
-        safeText(post.excerpt),
-        seriesName,
-        ...tags,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
+      item.dataset.searchText = post.searchText;
 
       const card = document.createElement("div");
       card.className = "post-card-inner";
 
       const aside = document.createElement("div");
       aside.className = "post-toc-aside";
+
+      if (seriesId) {
+        const position = document.createElement("span");
+        position.className = "post-series-position";
+        const label = post.week || `第 ${seriesIndex(post)} 篇`;
+        position.textContent = `${label} · ${post.series.stage || seriesName}`;
+        aside.appendChild(position);
+      }
 
       const time = document.createElement("time");
       time.className = "post-toc-date";
@@ -139,6 +112,12 @@
         cat.textContent = categoryText;
         aside.appendChild(cat);
       }
+      if (post.week) {
+        const week = document.createElement("span");
+        week.className = "post-toc-category";
+        week.textContent = post.week;
+        aside.appendChild(week);
+      }
 
       const body = document.createElement("div");
       body.className = "post-card-body";
@@ -148,7 +127,8 @@
       const title = document.createElement("a");
       title.className = "post-card-title";
       title.href = href;
-      title.textContent = titleText;
+      title.textContent = post.topic;
+      if (post.week) title.setAttribute("aria-label", titleText);
       heading.appendChild(title);
 
       const excerpt = document.createElement("p");
@@ -176,24 +156,6 @@
       }
 
       card.append(aside, body);
-      const covers = window.__BLOG_POST_COVERS__ && typeof window.__BLOG_POST_COVERS__ === "object"
-        ? window.__BLOG_POST_COVERS__
-        : {};
-      const coverSrc = safeText(covers[safeText(post.id)]);
-      if (coverSrc) {
-        item.classList.add("has-thumb");
-        const thumb = document.createElement("a");
-        thumb.className = "post-card-thumb";
-        thumb.href = href;
-        thumb.tabIndex = -1;
-        thumb.setAttribute("aria-hidden", "true");
-        const img = document.createElement("img");
-        img.src = coverSrc;
-        img.alt = "";
-        img.decoding = "async";
-        thumb.appendChild(img);
-        card.appendChild(thumb);
-      }
       item.appendChild(card);
       listElement.appendChild(item);
     });
@@ -211,12 +173,14 @@
     const parsed = Number.parseInt(raw, 10);
     return Number.isFinite(parsed) && parsed > 0 ? parsed : 7;
   })();
-  const matchedFlags = new Array(items.length).fill(true);
+  let results = items;
+  let displayedSeries = "";
   let matchedCount = items.length;
   let currentPage = 1;
   let currentTokens = [];
   let currentQuery = "";
   let currentCategory = "";
+  let currentSeries = "";
   let currentTag = "";
   const categories = [...new Set(items.map((item) => safeText(item.dataset.category)).filter(Boolean))];
   const itemTagLists = items.map((item) => {
@@ -278,9 +242,10 @@
       button.className = "tag-chip tag-chip-button";
       button.dataset.category = category;
       button.textContent = category || "全部";
-      button.setAttribute("aria-pressed", String(category === currentCategory));
       button.addEventListener("click", () => {
+        if (searchInput.value === seriesNames.get(currentSeries)) searchInput.value = "";
         currentCategory = category;
+        currentSeries = "";
         currentTag = "";
         applyFilter(searchInput.value, { resetPage: true });
       });
@@ -290,10 +255,6 @@
 
   function normalizeQuery(value) {
     return safeText(value);
-  }
-
-  function queryTokens(value) {
-    return normalizeQuery(value).toLowerCase().split(/\s+/).filter(Boolean);
   }
 
   function setUrlState(query, page) {
@@ -309,6 +270,11 @@
         url.searchParams.set("category", currentCategory);
       } else {
         url.searchParams.delete("category");
+      }
+      if (currentSeries) {
+        url.searchParams.set("series", currentSeries);
+      } else {
+        url.searchParams.delete("series");
       }
 
       if (currentTag) {
@@ -440,19 +406,23 @@
 
   function applyPagination() {
     const startIndex = (currentPage - 1) * pageSize;
-    const endIndex = startIndex + pageSize - 1;
-    let visibleIndex = 0;
+    const visible = new Set(results.slice(startIndex, startIndex + pageSize));
+    items.forEach((item) => { item.hidden = !visible.has(item); });
+  }
 
-    items.forEach((item, index) => {
-      if (!matchedFlags[index]) {
-        item.hidden = true;
-        return;
-      }
+  function compareSeriesPosition(left, right) {
+    return Number(left.dataset.position) - Number(right.dataset.position);
+  }
 
-      const shouldShow = visibleIndex >= startIndex && visibleIndex <= endIndex;
-      item.hidden = !shouldShow;
-      visibleIndex += 1;
-    });
+  // DOM order must follow the reading order for both pagination and keyboard navigation.
+  function syncReadingOrder() {
+    if (displayedSeries === currentSeries) return;
+    displayedSeries = currentSeries;
+    listElement.classList.toggle("is-series", Boolean(currentSeries));
+    const ordered = currentSeries
+      ? items.filter((item) => item.dataset.series === currentSeries).sort(compareSeriesPosition)
+      : items;
+    listElement.append(...ordered);
   }
 
   function renderState(options = {}) {
@@ -470,8 +440,9 @@
     if (countElement) {
       const filters = [
         currentCategory,
+        currentSeries ? `系列“${seriesNames.get(currentSeries)}”` : "",
         currentTag ? `标签“${currentTag}”` : "",
-        currentQuery ? `搜索“${currentQuery}”` : "",
+        currentQuery && currentQuery !== seriesNames.get(currentSeries) ? `搜索“${currentQuery}”` : "",
       ].filter(Boolean);
       let text = filters.length ? `${filters.join("，")}：找到 ${matchedCount} 篇文章` : `共 ${total} 篇文章`;
       if (totalPages > 1) {
@@ -481,11 +452,17 @@
     }
 
     if (clearButton) {
-      clearButton.hidden = currentTokens.length === 0 && !currentTag;
+      clearButton.hidden = currentTokens.length === 0 && !currentTag && !currentSeries;
     }
 
     categoryFilters?.querySelectorAll("button[data-category]").forEach((button) => {
-      button.setAttribute("aria-pressed", String(button.dataset.category === currentCategory));
+      const category = button.dataset.category;
+      const selected = category ? category === currentCategory : !currentCategory && !currentSeries;
+      button.setAttribute("aria-pressed", String(selected));
+    });
+
+    taxonomyPanel?.querySelectorAll("button[data-series]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.series === currentSeries));
     });
 
     if (options.updateUrl) {
@@ -499,21 +476,19 @@
 
   function applyFilter(rawQuery, options = {}) {
     const normalized = normalizeQuery(rawQuery);
-    const tokens = queryTokens(normalized);
+    const tokens = window.blogIndex.queryTokens(normalized);
     currentQuery = normalized;
     currentTokens = tokens;
-    matchedCount = 0;
-
-    items.forEach((item, index) => {
+    results = items.filter((item, index) => {
       const text = itemTexts[index] || "";
       const matchesCategory = !currentCategory || item.dataset.category === currentCategory;
+      const matchesSeries = !currentSeries || item.dataset.series === currentSeries;
       const matchesTag = !currentTag || itemTagKeys[index].includes(currentTag.toLowerCase());
-      const matched = matchesCategory && matchesTag && tokens.every((token) => text.includes(token));
-      matchedFlags[index] = matched;
-      if (matched) {
-        matchedCount += 1;
-      }
+      return matchesCategory && matchesSeries && matchesTag && tokens.every((token) => text.includes(token));
     });
+    if (currentSeries) results.sort(compareSeriesPosition);
+    matchedCount = results.length;
+    syncReadingOrder();
 
     if (options.resetPage) {
       currentPage = 1;
@@ -537,6 +512,7 @@
   if (clearButton) {
     clearButton.addEventListener("click", (event) => {
       event.preventDefault();
+      currentSeries = "";
       currentTag = "";
       searchInput.value = "";
       applyFilter("", { resetPage: true });
@@ -558,6 +534,7 @@
 
   resetButton?.addEventListener("click", () => {
     currentCategory = "";
+    currentSeries = "";
     currentTag = "";
     searchInput.value = "";
     applyFilter("", { resetPage: true });
@@ -573,7 +550,7 @@
     applyFilter("", { resetPage: true });
   });
 
-  const mobileLayout = window.matchMedia("(max-width: 720px)");
+  const mobileLayout = window.matchMedia("(max-width: 1040px)");
   if (taxonomyPanel) {
     const syncDisclosure = () => { taxonomyPanel.open = !mobileLayout.matches; };
     syncDisclosure();
@@ -586,12 +563,15 @@
       ? event.target.closest("[data-archive-list] a[data-tag], [data-archive-taxonomy-panel] button")
       : null;
     const tag = canonicalTags.get(safeText(target?.dataset.tag).toLowerCase());
-    const seriesQuery = safeText(target?.dataset.taxonomyQuery);
-    if (!tag && !seriesQuery) return;
+    const seriesId = safeText(target?.dataset.series);
+    if (!tag && !seriesNames.has(seriesId)) return;
 
     event.preventDefault();
     if (tag) currentTag = tag;
-    if (seriesQuery) searchInput.value = seriesQuery;
+    if (seriesId) {
+      currentSeries = seriesId;
+      searchInput.value = seriesNames.get(seriesId);
+    }
     applyFilter(searchInput.value, { resetPage: true });
     setFocus(searchInput);
     if (mobileLayout.matches && taxonomyPanel?.contains(target)) {
@@ -634,6 +614,8 @@
     const params = new URLSearchParams(window.location.search);
     const initialCategory = safeText(params.get("category"));
     if (categories.includes(initialCategory)) currentCategory = initialCategory;
+    const initialSeries = safeText(params.get("series"));
+    if (seriesNames.has(initialSeries)) currentSeries = initialSeries;
     const initialTag = safeText(params.get("tag"));
     if (initialTag) {
       const canonical = canonicalTags.get(initialTag.toLowerCase());

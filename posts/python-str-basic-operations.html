@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-  <title>数据容器 str 基本操作 | 风迁夏回</title>
-  <meta name="description" content="Python 字符串 str 基本操作示例：索引、遍历、切片，以及 find、count、upper、lower、split、strip、replace、startswith 和邮箱格式验证。">
+  <title>Python 字符串 str，切片、查找与替换 | 风迁夏回</title>
+  <meta name="description" content="从遍历字符到查找、分割、去空白和替换，再用一个简短的邮箱练习辨认规则的边界。">
   <meta name="robots" content="index,follow">
   <meta name="theme-color" content="#111318">
   <script>
@@ -25,31 +25,34 @@
     })();
   </script>
   <link rel="canonical" href="https://yezizhuang.top/posts/python-str-basic-operations.html">
-  <meta property="og:title" content="数据容器 str 基本操作 | 风迁夏回">
-  <meta property="og:description" content="Python 字符串 str 基本操作示例：索引、遍历、切片，以及 find、count、upper、lower、split、strip、replace、startswith 和邮箱格式验证。">
+  <meta property="og:title" content="Python 字符串 str，切片、查找与替换 | 风迁夏回">
+  <meta property="og:description" content="从遍历字符到查找、分割、去空白和替换，再用一个简短的邮箱练习辨认规则的边界。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://yezizhuang.top/posts/python-str-basic-operations.html">
-  <meta property="og:image" content="https://yezizhuang.top/assets/hero-sky-1280.jpg">
+  <meta property="og:image" content="https://yezizhuang.top/assets/lake-morning.webp">
   <meta property="og:site_name" content="风迁夏回">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-python-str-basic-operations.css?v=4a1e5469">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-python-str-basic-operations.css?v=4f1bd740">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -63,11 +66,11 @@
     {
       "@context": "https://schema.org",
       "@type": "BlogPosting",
-      "headline": "数据容器 str 基本操作",
-      "description": "Python 字符串 str 基本操作示例：索引、遍历、切片，以及 find、count、upper、lower、split、strip、replace、startswith 和邮箱格式验证。",
+      "headline": "Python 字符串 str，切片、查找与替换",
+      "description": "从遍历字符到查找、分割、去空白和替换，再用一个简短的邮箱练习辨认规则的边界。",
       "url": "https://yezizhuang.top/posts/python-str-basic-operations.html",
       "datePublished": "2026-06-17",
-      "dateModified": "2026-06-17",
+      "dateModified": "2026-12-26",
       "inLanguage": "zh-CN",
       "author": {
         "@type": "Person",
@@ -97,73 +100,58 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.06.17 · Python 入门</p>
-      <h1>数据容器 str 基本操作</h1>
+      <p class="meta">2026.06.17 · Python 入门 · 约 4 分钟</p>
+      <h1>Python 字符串 str，切片、查找与替换</h1>
+      <p class="article-deck">沿用列表的索引和切片，试着把 Hello-Python 拆开，再换掉其中一个词。</p>
     </header>
 
     <article class="article-body">
-      <pre data-code-id="python-string-container-example"><code>s = "Hello-Python"
-#字符串无法修改,有序性，不可迭代
-print(s[4])
-print(s[-8])
-
-for i in s:
-    print(i)
-
-#切片
-print(s[0:5])
-
-# 常用字符串方法示例
-print('----- 字符串方法示例 -----')
-print('原始字符串:', s)
-
-# find(): 查找子串，返回第一次出现的索引，找不到返回 -1
-print("find('Python'):", s.find('Python'))
-print("find('o'):", s.find('o'))
-
-# count(): 统计子串出现次数
-print("count('o'):", s.count('o'))
-print("count('l'):", s.count('l'))
-
-# upper(): 全部字母大写
-print('upper():', s.upper())
-
-# lower(): 全部字母小写
-print('lower():', s.lower())
-
-# split(): 按指定分隔符分割成列表
-print("split('-'):", s.split('-'))
-print("split('o'):", s.split('o'))
-
-# strip(): 去除两端空白或指定字符
-s2 = '  Hello-Python  '
-print('原始 s2:', repr(s2))
-print('strip():', repr(s2.strip()))
-print("strip('-'):", repr('***Hello***'.strip('*')))
-
-# replace(): 将指定子串替换为新子串
-print("replace('Hello', 'Hi'):", s.replace('Hello', 'Hi'))
-
-# startswith(): 检查是否以指定子串开头，返回布尔值
-print("startswith('Hello'):", s.startswith('Hello'))
-print("startswith('Python'):", s.startswith('Python'))
-
-# 邮箱格式验证：包含一个 @ 和至少一个 .
-email = input('请输入邮箱：')
-if email.count('@') == 1 and email.count('.') &gt;= 1:
-    print('邮箱格式正确')
+      <h2>一个字符和一段文字</h2>
+      <p>字符串和列表一样有顺序，可以按位置取字符，也能用 <code>for</code> 一个个读出来。</p>
+      <pre data-code-id="python-string-container-example"><code class="language-python">text = "Hello-Python"
+print(text[4], text[-8])
+for character in text:
+    print(character)
+print(text[0:5])</code></pre>
+      <p>两个索引都取到了字母 o。切片的终点不包含在结果里，所以 <code>text[0:5]</code> 取到的是 Hello。字符串可以遍历，但不能像列表那样直接给某个位置赋值。</p>
+      <h2>查位置，数次数</h2>
+      <p>想知道有没有某个词，可以先用 <code>find</code>。只想知道开头是否匹配，就用 <code>startswith</code>。</p>
+      <pre data-code-id="python-string-container-search"><code class="language-python">text = "Hello-Python"
+print(text.find("Python"))
+print(text.find("o"))
+print(text.find("Java"))
+print(text.count("o"), text.count("l"))
+print(text.startswith("Hello"))
+print(text.startswith("Python"))</code></pre>
+      <p>Python 从索引 6 开始，查不到的 Java 返回 <code>-1</code>。注意区分这里的返回值和用 <code>-1</code> 取最后一个字符的写法。</p>
+      <h2>处理文字后，再看原字符串</h2>
+      <p><code>strip()</code> 能清理两端的空白，<code>split()</code> 会把一段话拆成列表。下面把清理出来的字符串留给后面的操作。</p>
+      <pre data-code-id="python-string-container-transform"><code class="language-python">text = "  Hello-Python  ".strip()
+print("***Hello***".strip("*"))
+print(text.upper(), text.lower())
+print(text.split("-"))
+print(text.split("o"))
+print(text.replace("Hello", "Hi"))
+print(text)</code></pre>
+      <p>倒数第二行得到 Hi-Python，最后一行依旧是 Hello-Python。要保留替换结果，得把返回的新字符串存起来。</p>
+      <h2>这两条检查够用吗</h2>
+      <p>最后把 <code>count</code> 和之前学的 <code>if</code> 合在一起。练习的规则只有两条，恰好一个 <code>@</code>，并且至少有一个点。</p>
+      <pre data-code-id="python-string-container-email"><code class="language-python">email = input("输入一段示例文本：")
+if email.count("@") == 1 and email.count(".") &gt;= 1:
+    print("通过这两项检查")
 else:
-    print('邮箱格式错误')</code></pre>
+    print("没有通过检查")</code></pre>
+      <p>试试 <code>a@example.com</code>、<code>a@@example.com</code> 和 <code>@.</code>。第三个也通过了检查，可见只数符号还不能判断一个邮箱地址是否有效。</p>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
+    <nav class="article-pagination" aria-label="Python 入门系列翻页">
       <a class="article-pagination-link article-pagination-link-prev" href="python-list-basic-usage.html">
-        <span class="article-pagination-link-arrow" aria-hidden="true">←</span>
-        <span class="article-pagination-link-text">上一篇：数据容器list基本用法</span>
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">Python 列表 list，索引、切片和增删</span>
       </a>
       <a class="article-pagination-link article-pagination-link-next" href="python-tuple-basic-usage.html">
-        <span class="article-pagination-link-text">下一篇：Python数据容器-tuple</span>
-        <span class="article-pagination-link-arrow" aria-hidden="true">→</span>
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">Python 元组 tuple，用成绩单练习统计</span>
       </a>
     </nav>
   </main>

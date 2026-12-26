@@ -1,19 +1,11 @@
 :root {
   --writing-heatmap-cell: 14px;
   --writing-heatmap-gap: 5px;
-  --writing-heatmap-level-0: rgba(214, 224, 236, 0.055);
-  --writing-heatmap-level-1: rgba(126, 174, 218, 0.42);
-  --writing-heatmap-level-2: rgba(148, 198, 240, 0.72);
-  --writing-heatmap-level-3: #8ec5f4;
-  --writing-heatmap-level-4: #d97562;
-}
-
-html[data-theme="light"] {
-  --writing-heatmap-level-0: rgba(28, 33, 40, 0.055);
-  --writing-heatmap-level-1: rgba(47, 90, 133, 0.28);
-  --writing-heatmap-level-2: rgba(47, 90, 133, 0.56);
-  --writing-heatmap-level-3: #2f5a85;
-  --writing-heatmap-level-4: #b84332;
+  --writing-heatmap-level-0: color-mix(in srgb, var(--primary) 6%, transparent);
+  --writing-heatmap-level-1: color-mix(in srgb, var(--primary) 32%, transparent);
+  --writing-heatmap-level-2: color-mix(in srgb, var(--primary) 65%, transparent);
+  --writing-heatmap-level-3: var(--primary);
+  --writing-heatmap-level-4: var(--seal);
 }
 
 .writing-heatmap {

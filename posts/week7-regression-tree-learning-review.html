@@ -35,21 +35,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-week7-regression-tree-learning-review.css?v=ab7cb1d1">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-week7-regression-tree-learning-review.css?v=dee31e00">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -60,7 +63,7 @@
   <script src="../surface-highlights.js?v=46fd80c0" defer></script>
   <!-- /partial:article-assets -->
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第七周学习复盘：让决策树也能预测连续数值","description":"第七周机器学习实战总结：复现回归树、预剪枝、后剪枝、模型树和预测函数，并比较三种回归方法的实际结果。","image":"https://yezizhuang.top/assets/regression-tree-week7-curves.png","url":"https://yezizhuang.top/posts/week7-regression-tree-learning-review.html","datePublished":"2026-08-31","dateModified":"2026-08-31","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第七周学习复盘：让决策树也能预测连续数值","description":"第七周机器学习实战总结：复现回归树、预剪枝、后剪枝、模型树和预测函数，并比较三种回归方法的实际结果。","image":"https://yezizhuang.top/assets/regression-tree-week7-curves.png","url":"https://yezizhuang.top/posts/week7-regression-tree-learning-review.html","datePublished":"2026-08-31","dateModified":"2026-12-26","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
   </script>
 </head>
 <body class="article-page knn-article-page" data-post-id="week7-regression-tree-learning-review">
@@ -80,27 +83,19 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.08.31 · 学习札记 · 约 13 分钟</p>
-      <h1>第七周学习复盘：<span class="article-title-topic">让决策树也能预测连续数值</span></h1>
-      <p class="article-deck">分类树在叶节点给出一个类别，回归树则给出一个数值。这周我把第3章熟悉的“不断提问”，重新用在了回归问题上。</p>
+      <p class="meta">2026.08.31 · 学习周报 7 · 约 13 分钟</p>
+      <h1><span class="sr-only">第七周学习复盘：</span><span class="article-title-topic">让决策树也能预测连续数值</span></h1>
+      <p class="article-deck">同样是把数据一分为二，叶子上放平均数，预测就像台阶。换成局部直线，曲线会怎样？ <a class="article-jump" href="#八-三种回归方法的实际比较">看三种方法对比 <span aria-hidden="true">↓</span></a></p>
     </header>
 
     <article class="article-body knn-guide">
-      <p class="article-lead">第七周复现了《机器学习实战》第 9 章的树回归源码，包括数据二元切分、回归树、预剪枝、后剪枝、模型树、预测函数和 Tkinter 交互界面。代码主线仍然是递归建树，但叶节点不再保存类别，而是保存一个平均值或一条线性模型。</p>
+      <p class="article-lead">一棵树走到叶子时，除了给出一个类别，能不能直接报出一个数字？</p>
+      <p>沿用<a href="python-decision-tree-beginner-guide.html">分类树递归切分数据的思路</a>，这周把叶子换成平均值或一条线性模型。按《机器学习实战》第 9 章依次复现二元切分、回归树、预剪枝、后剪枝、模型树、预测函数和 Tkinter 交互界面。</p>
+      <aside class="study-result" aria-label="本周结果">
+        <p>简单回归树的根节点阈值为 0.48813。换三组预剪枝参数，分别得到 83、399 和 3 个节点。后剪枝把节点数从 399 减到 281。自行车测试集上，模型树预测值与真实值的相关系数为 0.976041。</p>
+      </aside>
 
-      <aside class="knn-note"><strong>本周成果概览：</strong>简单回归树的根阈值为 0.48813；不同预剪枝参数得到 83、399 和 3 个节点；后剪枝把节点从 399 减少到 281；自行车测试集上模型树的相关系数为 0.976041。</aside>
-
-      <div class="knn-at-a-glance" aria-label="本文内容">
-        <p class="knn-eyebrow">这篇复盘会讲清楚</p>
-        <ul>
-          <li>回归树与分类树的叶节点有什么不同</li>
-          <li>tolS、tolN 怎样控制树的复杂度</li>
-          <li>预剪枝和后剪枝分别在什么时候发生</li>
-          <li>为什么模型树的拟合曲线比回归树平滑</li>
-        </ul>
-      </div>
-
-      <h2>一、把“选择类别”改成“预测数值”</h2>
+      <h2 id="一-把-选择类别-改成-预测数值">一、把“选择类别”改成“预测数值”</h2>
       <p>第 3 章的分类树会连续提出问题，最后在叶节点给出“是”或“否”等类别。回归树的结构相似，只是叶节点换成连续数值。书中最简单的叶节点直接使用所在区域目标值的平均数：</p>
       <pre data-code-id="regression-tree-leaf-error"><code class="language-python">def regLeaf(dataSet):
     return float(np.mean(dataSet[:, -1]))
@@ -142,7 +137,7 @@ def regErr(dataSet):
       </ol>
       <p><code>tolS</code>像“这次分组至少要带来多少收益”，<code>tolN</code>像“每组至少要有多少人”。前者太小、后者太小时，树会不断细分；限制太强时，树又可能没有足够表达能力。</p>
 
-      <h2>五、预剪枝参数对树大小的影响</h2>
+      <h2 id="五-预剪枝参数对树大小的影响">五、预剪枝参数对树大小的影响</h2>
       <div class="knn-table-wrap" role="region" aria-label="预剪枝参数与节点数量" tabindex="0">
         <table class="knn-table">
           <thead><tr><th>参数 ops</th><th>含义</th><th>节点数量</th></tr></thead>
@@ -155,14 +150,14 @@ def regErr(dataSet):
       </div>
       <p>这叫<strong>预剪枝</strong>：树在生长过程中就根据规则提前停止。它速度快，但参数如果设得过严，可能把原本有用的分支也阻止掉。</p>
 
-      <h2>六、后剪枝：先长出来，再决定是否合并</h2>
+      <h2 id="六-后剪枝-先长出来-再决定是否合并">六、后剪枝：先长出来，再决定是否合并</h2>
       <p>后剪枝先使用较宽松的参数生成复杂树，然后使用独立测试数据，从树的底部开始判断两个叶节点是否应该合并：</p>
       <p class="knn-formula">不合并误差 = 左侧误差 + 右侧误差</p>
       <p class="knn-formula">合并误差 = 所有测试样本相对两个叶节点平均值的误差</p>
       <p>只有合并误差更小时才合并。本次在 <code>ex2test.txt</code> 上剪枝后，节点数由 399 减少到 281。</p>
       <aside class="knn-note knn-note-warning"><strong>节点少不自动等于更好：</strong>剪枝的依据应是测试数据上的误差是否降低，而不是单纯追求更小的树。本周先复现了书中合并流程，下周还要补做剪枝前后的测试 RSS 对比。</aside>
 
-      <h2>七、模型树：叶节点里不再只有一个数字</h2>
+      <h2 id="七-模型树-叶节点里不再只有一个数字">七、模型树：叶节点里不再只有一个数字</h2>
       <p>模型树的叶节点保存一条线性模型。进入某个叶节点后，不是直接返回平均值，而是继续计算：</p>
       <p class="knn-formula">ŷ = w₀ + w₁x₁ + ... + wₙxₙ</p>
       <p>在 <code>exp2.txt</code> 上生成的模型树只有 3 个节点，两个叶节点分别为：</p>
@@ -170,7 +165,7 @@ def regErr(dataSet):
 右叶节点：[3.468779, 1.185217]</code></pre>
       <p>每个叶节点的第一项是截距，第二项是一次项系数。因为区域内部仍能随输入变化，所以图中的模型树曲线是分段直线，而不是水平台阶。</p>
 
-      <h2>八、三种回归方法的实际比较</h2>
+      <h2 id="八-三种回归方法的实际比较">八、三种回归方法的实际比较</h2>
       <p>书中使用自行车速度与智商数据比较回归树、模型树和标准线性回归。训练集和测试集各有 200 条数据，预测值与真实值的相关系数为：</p>
       <div class="knn-table-wrap" role="region" aria-label="三种回归方法相关系数" tabindex="0">
         <table class="knn-table">
@@ -220,11 +215,26 @@ def regErr(dataSet):
       <p class="knn-summary-words"><span>切分</span><span>递归</span><span>台阶</span><span>剪枝</span><span>局部模型</span></p>
       <p>回归树通过不断<strong>切分</strong>和<strong>递归</strong>建立区域，每个叶节点输出常数，因此形成<strong>台阶</strong>；为了避免树追随噪声，需要预剪枝或后<strong>剪枝</strong>；模型树再把叶节点升级成<strong>局部模型</strong>，让每个区域内部继续保持线性变化。</p>
       <p>如果只用一句话总结第七周，那就是：树模型不是只会做分类，它也可以把复杂的回归关系拆成多个容易处理的小区域。</p>
+      <nav class="study-review" aria-label="本周回顾">
+        <h2>读完，试着回答</h2>
+        <ol>
+          <li><a href="#一-把-选择类别-改成-预测数值">回归树和分类树的叶节点各保存什么？</a></li>
+          <li><a href="#五-预剪枝参数对树大小的影响">tolS 和 tolN 怎样影响树的大小？</a></li>
+          <li><a href="#六-后剪枝-先长出来-再决定是否合并">后剪枝在什么条件下会合并叶节点？</a></li>
+          <li><a href="#七-模型树-叶节点里不再只有一个数字">模型树为什么能拟合局部斜率？</a></li>
+        </ol>
+      </nav>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
-      <a class="article-pagination-link article-pagination-link-prev" href="week6-regression-learning-review.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：第六周回归学习复盘</span></a>
-      <a class="article-pagination-link article-pagination-link-next" href="week8-kmeans-clustering-learning-review.html"><span class="article-pagination-link-text">下一篇：第八周K均值聚类复盘</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></a>
+    <nav class="article-pagination" aria-label="机器学习与深度学习周报系列翻页">
+      <a class="article-pagination-link article-pagination-link-prev" href="week6-regression-learning-review.html">
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">第六周学习复盘：从一条直线开始理解回归</span>
+      </a>
+      <a class="article-pagination-link article-pagination-link-next" href="week8-kmeans-clustering-learning-review.html">
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">第八周学习复盘：从一堆点到几个簇</span>
+      </a>
     </nav>
   </main>
 </body>

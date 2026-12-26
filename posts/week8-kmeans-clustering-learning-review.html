@@ -35,21 +35,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-week8-kmeans-clustering-learning-review.css?v=fa556ddb">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-week8-kmeans-clustering-learning-review.css?v=5a5ceeb3">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -60,7 +63,7 @@
   <script src="../surface-highlights.js?v=46fd80c0" defer></script>
   <!-- /partial:article-assets -->
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第八周学习复盘：从一堆点到几个簇","description":"第八周机器学习实战总结：复现标准K均值、二分K均值、球面距离和地图地点聚类，用真实结果理解质心、簇与SSE。","image":"https://yezizhuang.top/assets/kmeans-week8-comparison.png","url":"https://yezizhuang.top/posts/week8-kmeans-clustering-learning-review.html","datePublished":"2026-09-07","dateModified":"2026-09-07","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第八周学习复盘：从一堆点到几个簇","description":"第八周机器学习实战总结：复现标准K均值、二分K均值、球面距离和地图地点聚类，用真实结果理解质心、簇与SSE。","image":"https://yezizhuang.top/assets/kmeans-week8-comparison.png","url":"https://yezizhuang.top/posts/week8-kmeans-clustering-learning-review.html","datePublished":"2026-09-07","dateModified":"2026-12-26","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
   </script>
 </head>
 <body class="article-page knn-article-page" data-post-id="week8-kmeans-clustering-learning-review">
@@ -80,32 +83,24 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.09.07 · 学习札记 · 约 10 分钟</p>
-      <h1>第八周学习复盘：<span class="article-title-topic">从一堆点到几个簇</span></h1>
-      <p class="article-deck">这一周第一次学习无监督聚类：不给标准答案，只根据样本之间的距离，把相近的数据放到一起。</p>
+      <p class="meta">2026.09.07 · 学习周报 8 · 约 10 分钟</p>
+      <h1><span class="sr-only">第八周学习复盘：</span><span class="article-title-topic">从一堆点到几个簇</span></h1>
+      <p class="article-deck">没有现成标签时，K 均值会按距离把样本分组。换一个起点，分出来的簇也可能变。 <a class="article-jump" href="#十一-第八周最值得保留的认识">看本周小结 <span aria-hidden="true">↓</span></a></p>
     </header>
 
     <article class="article-body knn-guide">
-      <p class="article-lead">本周复现了《机器学习实战》第 10 章的标准 K 均值、二分 K 均值、球面距离和地图地点聚类。代码主线不长，但和前面的分类算法不同：训练数据没有类别标签，算法需要自己寻找数据中的分组结构。</p>
+      <p class="article-lead">看着一堆没有标签的点，如果让我自己划出几组，第一步该把中心放在哪里？</p>
+      <p><a href="python-knn-basic-algorithm.html">K 近邻</a>借助邻居已有的类别作判断。这里没有标签，只能从点之间的距离开始。《机器学习实战》第 10 章依次练习了标准 K 均值、二分 K 均值、球面距离和地图地点聚类。</p>
+      <aside class="study-result" aria-label="本周结果">
+        <p>标准 K 均值将 80 条数据分为 4 簇，最终 SSE 为 149.954305。二分 K 均值把另一组数据分为 3 簇，最终 SSE 为 106.749499。地点案例把 69 个地点分成 5 簇。两次 SSE 来自不同数据，不能直接比较高低。</p>
+      </aside>
 
-      <aside class="knn-note"><strong>本周实际结果：</strong>标准 K 均值将 80 条数据分为 4 簇，最终 SSE 为 149.954305；二分 K 均值将另一组数据分为 3 簇，最终 SSE 为 106.749499；地点案例使用 69 条数据分成 5 簇。</aside>
-
-      <div class="knn-at-a-glance" aria-label="本文内容">
-        <p class="knn-eyebrow">这篇复盘主要记录</p>
-        <ul>
-          <li>簇、质心和 K 分别是什么</li>
-          <li>标准 K 均值为什么要反复分配和更新</li>
-          <li>SSE 能说明什么，不能说明什么</li>
-          <li>二分 K 均值与普通 K 均值有什么区别</li>
-        </ul>
-      </div>
-
-      <h2>一、K均值在解决什么问题</h2>
+      <h2 id="一-k均值在解决什么问题">一、K均值在解决什么问题</h2>
       <p>假设桌上混放着很多红豆、绿豆和黄豆，但颜色标签被遮住了。可以先随便选几个代表，再把每颗豆子放到离它最近的代表旁边，接着根据每堆豆子的平均位置重新选择代表。反复几次后，相近的豆子就会聚到一起。</p>
       <p>在 K 均值中，每一堆叫作<strong>簇</strong>，代表位置叫作<strong>质心</strong>，K 表示最终想分成多少簇。算法只根据特征和距离工作，并不知道每簇在现实中应该叫什么名字。</p>
       <blockquote class="knn-principle">分类是“根据已有答案学习怎样判断”，聚类是“没有答案时先看看数据自然分成了哪些组”。</blockquote>
 
-      <h2>二、标准K均值的四个步骤</h2>
+      <h2 id="二-标准k均值的四个步骤">二、标准K均值的四个步骤</h2>
       <ol>
         <li>在每个特征的取值范围内随机生成 K 个质心。</li>
         <li>计算每个样本到所有质心的距离，把它分给最近的质心。</li>
@@ -119,7 +114,7 @@
     # 再用每一簇样本的平均值更新质心</code></pre>
       <p>这和“分小组后重新选每组中心位置”很像。第一次代表是随机的，所以不同的初始质心可能走向不同的最终结果。</p>
 
-      <h2>三、距离为什么要平方</h2>
+      <h2 id="三-距离为什么要平方">三、距离为什么要平方</h2>
       <p>书中使用欧氏距离，也就是平面上两点之间的直线距离：</p>
       <p class="knn-formula">distance = √((x₁-x₂)² + (y₁-y₂)²)</p>
       <p>每个样本分簇后，代码还会保存它到所属质心的<strong>距离平方</strong>。所有距离平方相加就是 SSE：</p>
@@ -144,7 +139,7 @@
       <p>K 均值每一轮都会让当前 SSE 不再增大，但它找到的可能只是<strong>局部最优</strong>。可以把它想成在有很多山谷的地面上放下一颗球：球会滚到附近的低处，却不一定滚到全局最低处。初始质心落在不同位置，最终簇和 SSE 就可能不同。</p>
       <aside class="knn-note knn-note-warning"><strong>本周还不能据此判断算法稳定：</strong>当前示例固定随机种子是为了让每次运行结果一致。后续仍要比较不同种子，并尝试多次初始化后选择 SSE 较小的一次。</aside>
 
-      <h2>六、二分K均值怎样工作</h2>
+      <h2 id="六-二分k均值怎样工作">六、二分K均值怎样工作</h2>
       <p>二分 K 均值一开始把全部样本看成一个簇，然后每次挑一个现有簇拆成两簇。选择拆分对象时，会同时计算：</p>
       <p class="knn-formula">拆分后的两簇 SSE + 其他未拆分簇的 SSE</p>
       <p>哪一种拆法让总 SSE 最小，就采用哪一种。重复拆分，直到达到指定的 K。它不是一次随机生成 K 个质心，而是逐步细分，因此在一些数据上可能比标准 K 均值得到更好的结果。</p>
@@ -185,15 +180,30 @@
         <li><span>04</span><div><strong>进入第 11 章</strong><p>先理解支持度、置信度和 Apriori 的基本思路。</p></div></li>
       </ol>
 
-      <h2>十一、第八周最值得保留的认识</h2>
+      <h2 id="十一-第八周最值得保留的认识">十一、第八周最值得保留的认识</h2>
       <p class="knn-summary-words"><span>无标签</span><span>距离</span><span>质心</span><span>SSE</span><span>初始化</span></p>
       <p>K 均值在<strong>无标签</strong>数据中根据<strong>距离</strong>分组，通过反复更新<strong>质心</strong>降低<strong>SSE</strong>；但结果会受到 K 和随机<strong>初始化</strong>影响，所以一次运行得到的图不能自动代表唯一正确的分组。</p>
       <p>如果只用一句话总结第八周，那就是：聚类不是给数据找到标准答案，而是提供一种观察数据结构的方法。</p>
+      <nav class="study-review" aria-label="本周回顾">
+        <h2>读完，试着回答</h2>
+        <ol>
+          <li><a href="#一-k均值在解决什么问题">簇、质心和 K 分别指什么？</a></li>
+          <li><a href="#二-标准k均值的四个步骤">为什么要反复分配样本、更新中心？</a></li>
+          <li><a href="#三-距离为什么要平方">SSE 衡量的是哪一种误差？</a></li>
+          <li><a href="#六-二分k均值怎样工作">二分 K 均值如何决定下一步拆哪个簇？</a></li>
+        </ol>
+      </nav>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
-      <a class="article-pagination-link article-pagination-link-prev" href="week7-regression-tree-learning-review.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：第七周树回归学习复盘</span></a>
-      <a class="article-pagination-link article-pagination-link-next" href="week9-association-analysis-fp-growth-review.html"><span class="article-pagination-link-text">下一篇：第九周关联分析复盘</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></a>
+    <nav class="article-pagination" aria-label="机器学习与深度学习周报系列翻页">
+      <a class="article-pagination-link article-pagination-link-prev" href="week7-regression-tree-learning-review.html">
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">第七周学习复盘：让决策树也能预测连续数值</span>
+      </a>
+      <a class="article-pagination-link article-pagination-link-next" href="week9-association-analysis-fp-growth-review.html">
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">第九周学习复盘：从购物篮中寻找关联规则</span>
+      </a>
     </nav>
   </main>
 </body>

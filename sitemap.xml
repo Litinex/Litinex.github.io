@@ -2,25 +2,25 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://yezizhuang.top/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/about.html</loc>
-    <lastmod>2026-04-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/archive.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week23-mt-dataset-mask-encoder-decoder.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -32,55 +32,55 @@
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week22-deep-rnn-bidirectional-leakage.html</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week21-bptt-rnn-gru-lstm-comparison.html</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week20-rnn-scratch-concise-perplexity.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week19-sequence-text-language-model-data.html</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week18-resnet-densenet-controlled-comparison.html</loc>
-    <lastmod>2026-11-17</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week17-batchnorm-resnet-densenet-review.html</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week16-alexnet-vgg-nin-googlenet-review.html</loc>
-    <lastmod>2026-11-02</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week15-convolution-pooling-lenet-review.html</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week14-model-parameters-device-house-validation-review.html</loc>
-    <lastmod>2026-10-18</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -98,7 +98,7 @@
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week13-backprop-initialization-house-price-review.html</loc>
-    <lastmod>2026-10-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -110,7 +110,7 @@
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week12-mlp-regularization-review.html</loc>
-    <lastmod>2026-10-05</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -122,7 +122,7 @@
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week11-linear-softmax-regression-review.html</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -140,37 +140,37 @@
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week10-pytorch-tensor-autograd-review.html</loc>
-    <lastmod>2026-09-21</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week9-association-analysis-fp-growth-review.html</loc>
-    <lastmod>2026-09-14</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week8-kmeans-clustering-learning-review.html</loc>
-    <lastmod>2026-09-07</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week7-regression-tree-learning-review.html</loc>
-    <lastmod>2026-08-31</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week6-regression-learning-review.html</loc>
-    <lastmod>2026-08-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/week5-adaboost-learning-review.html</loc>
-    <lastmod>2026-08-16</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -200,67 +200,67 @@
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/python-tuple-basic-usage.html</loc>
-    <lastmod>2026-06-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/python-str-basic-operations.html</loc>
-    <lastmod>2026-06-17</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/python-list-basic-usage.html</loc>
-    <lastmod>2026-06-17</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/python-if-elif-else.html</loc>
-    <lastmod>2026-05-28</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/python-operators.html</loc>
-    <lastmod>2026-05-17</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/python-input-and-output.html</loc>
-    <lastmod>2026-04-30</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/python-strings-definition-and-operations.html</loc>
-    <lastmod>2026-04-29</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/python-literals-and-variables.html</loc>
-    <lastmod>2026-04-28</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/llm-nlp-era-summary.html</loc>
-    <lastmod>2026-04-26</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/notes-template.html</loc>
-    <lastmod>2026-04-18</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://yezizhuang.top/posts/life-fragments.html</loc>
-    <lastmod>2026-04-10</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

@@ -125,6 +125,28 @@ async function checkResumeAndSearch(page, origin) {
   assert.ok(await page.locator(".music-playlist-empty").isVisible(), "Empty search shows a message");
 }
 
+async function checkSearchWhilePlaying(page, origin) {
+  await page.goto(origin + "/index.html");
+  await page.locator(".music-collapsed-button").click();
+  await page.locator(".music-play").click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "快速找文章" }).click();
+  const field = page.getByRole("combobox", { name: "输入文章关键词" });
+  await field.fill("第23周");
+  await field.press("Enter");
+  await page.waitForURL("**/posts/week23-*.html");
+  const article = page.frameLocator(".music-shell-frame");
+  await article.locator(".article-header h1").waitFor();
+  assert.equal(await field.isVisible(), false, "Search closes before the player takes over navigation");
+  assert.equal(await page.evaluate(() => window.testAudios[0].paused), false);
+  await article.getByRole("button", { name: "快速找文章" }).click();
+  await article.getByRole("combobox").fill("第21周");
+  await article.getByRole("option").first().click();
+  await page.waitForURL("**/posts/week21-*.html");
+  assert.equal(await page.evaluate(() => window.testAudios.length), 1, "Article search keeps a single player");
+  assert.equal(await page.evaluate(() => window.testAudios[0].paused), false);
+}
+
 async function run() {
   const server = createStaticServer();
   await listen(server, 0);
@@ -138,7 +160,10 @@ async function run() {
     const page = await context.newPage();
     await checkContinuousPlayback(page, origin);
     await checkResumeAndSearch(page, origin);
-    console.log("PASS: music keeps playing across pages, Media Session, resume state and playlist search");
+    const searchPage = await context.newPage();
+    searchPage.setDefaultTimeout(7000);
+    await checkSearchWhilePlaying(searchPage, origin);
+    console.log("PASS: music keeps playing across pages and quick search, Media Session, resume state and playlist search");
   } finally {
     if (browser) await browser.close();
     await closeServer(server);

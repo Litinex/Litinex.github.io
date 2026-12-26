@@ -26,11 +26,12 @@ async function checkArticleLayout(page, origin) {
 async function checkMobileLayout(page, origin) {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(`${origin}/posts/week12-mlp-regularization-review.html`, { waitUntil: "domcontentloaded" });
-  assert.equal(await page.locator("details").evaluate((details) => details.open), false, "Mobile TOC starts closed");
+  assert.equal(await page.locator(".article-toc details").evaluate((details) => details.open), false, "Mobile TOC starts closed");
+  assert.equal(await page.locator("[data-series-card]").evaluate((details) => details.open), false, "Series index starts closed");
   await page.locator(".article-toc summary").press("Enter");
   await page.getByRole("link", { name: "三、三种激活函数", exact: true }).click();
   const mobile = await page.evaluate(() => ({
-    open: document.querySelector("details").open,
+    open: document.querySelector(".article-toc details").open,
     headingTop: document.getElementById("三-三种激活函数").getBoundingClientRect().top,
     toolbarBottom: document.querySelector(".article-toolbar").getBoundingClientRect().bottom,
     overflow: document.documentElement.scrollWidth > innerWidth,
@@ -75,6 +76,54 @@ async function checkArchive(page, origin) {
   assert.equal(new URL(page.url()).searchParams.get("p"), "2");
   await categories.getByRole("button", { name: "学习札记", exact: true }).click();
   assert.equal(new URL(page.url()).searchParams.has("p"), false, "Changing category resets pagination");
+}
+
+async function checkBranding(page, origin) {
+  const paths = ["/index.html", "/archive.html", "/about.html", "/404.html", "/posts/python-tuple-basic-usage.html"];
+  for (const path of paths) {
+    await page.goto(origin + path);
+    const brand = page.getByRole("link", { name: "风迁夏回首页", exact: true });
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const style = await brand.evaluate((el) => ({
+        text: el.innerText.trim(),
+        image: getComputedStyle(el, "::before").backgroundImage,
+        icons: el.querySelectorAll("img, svg").length,
+      }));
+      assert.deepEqual(style, { text: "风迁夏回", image: "none", icons: 0 }, path + " uses a text wordmark at " + width);
+    }
+    assert.equal(await page.locator(".editorial-seal, [title='夏回印']").count(), 0, path + " omits the personal seal");
+    if (path === "/index.html") {
+      assert.ok(await page.locator(".colophon-author img").isVisible(), "The author's avatar stays in the profile");
+    }
+  }
+}
+
+async function checkTextLists(page, origin) {
+  for (const path of ["/index.html", "/archive.html"]) {
+    await page.goto(origin + path);
+    const cards = page.locator(".post-card");
+    assert.ok(await cards.count(), path + " lists articles");
+    assert.equal(await cards.locator("img, picture").count(), 0, path + " has a text-only article list");
+    const thumbnails = await page.evaluate(() => performance.getEntriesByType("resource")
+      .filter(({ name }) => /post-covers-data\.js|\/assets\/covers\//.test(name)));
+    assert.equal(thumbnails.length, 0, path + " does not fetch article thumbnails or their index");
+  }
+}
+
+async function checkWeeklyCategory(page, origin) {
+  const archive = new URL("/archive.html", origin);
+  archive.searchParams.set("category", "学习札记");
+  for (const [query, week] of [["第23周", "第二十三周"], ["第六周", "第六周"]]) {
+    archive.searchParams.set("q", query);
+    await page.goto(archive.href);
+    const entry = page.getByRole("region", { name: "历史文章" }).getByRole("listitem")
+      .filter({ has: page.getByRole("link", { name: new RegExp(week + "学习复盘") }) });
+    assert.ok(await entry.isVisible(), query + " finds the expected weekly report");
+    const visibleText = await entry.innerText();
+    assert.ok(visibleText.includes(week), query + " displays its week number");
+    assert.ok(visibleText.includes("学习札记"), query + " keeps the selected category next to the week number");
+  }
 }
 
 async function checkArchiveTags(page, origin) {
@@ -179,6 +228,57 @@ async function checkMobileArchive(page, origin) {
   assert.ok(await pythonSeries.isVisible(), "Desktop keeps the series panel visible");
 }
 
+async function collectArchiveLinks(page, maxArticles) {
+  const titles = page.locator("[data-archive-list] .post-card-title:visible");
+  const next = page.getByRole("button", { name: "下一页", exact: true });
+  const actual = [];
+  for (let index = 0; index < maxArticles; index++) {
+    actual.push(...await titles.evaluateAll((links) => links.map((link) => link.getAttribute("href"))));
+    if (!(await next.isVisible()) || await next.isDisabled()) return actual.sort();
+    await next.click();
+    await page.reload();
+  }
+  assert.fail("Archive pagination never reached its last page");
+}
+
+async function checkSeriesLink(page, origin) {
+  // A post can share the category and keywords without belonging to the series.
+  const addStandalonePost = async (route) => {
+    const response = await route.fetch();
+    const extraPost = {
+      id: "standalone", href: "posts/standalone.html", date: "2026-04-28",
+      title: "Python 入门资料推荐", category: "Python 入门",
+    };
+    const body = (await response.text()) + `\nwindow.__BLOG_POSTS__.push(${JSON.stringify(extraPost)});`;
+    await route.fulfill({ response, body });
+  };
+  const postsRoute = "**/posts-data.js?*";
+  await page.route(postsRoute, addStandalonePost);
+  try {
+    await page.goto(origin + "/index.html");
+    const { expected, total } = await page.evaluate(() => ({
+      expected: window.__BLOG_POSTS__.filter((post) => post.series?.id === "python-intro")
+        .map((post) => post.href).sort(),
+      total: window.__BLOG_POSTS__.length,
+    }));
+    const seriesLink = page.getByRole("link", { name: /^Python 入门\s*\d+ 篇$/ });
+    assert.ok((await seriesLink.innerText()).includes(`${expected.length} 篇`));
+    await seriesLink.click();
+    await page.waitForURL("**/archive.html?*");
+
+    const status = page.locator("[data-archive-search-count]");
+    const summary = await status.innerText();
+    assert.ok(summary.includes(`找到 ${expected.length} 篇文章`),
+      `Opening the homepage series must show its advertised count, got ${summary}`);
+    assert.deepEqual(await collectArchiveLinks(page, total), expected,
+      "Only series articles appear, including after a page reload");
+    await page.getByRole("button", { name: "全部", exact: true }).click();
+    assert.ok((await status.innerText()).includes(`共 ${total} 篇文章`), "All clears the series filter");
+  } finally {
+    await page.unroute(postsRoute, addStandalonePost);
+  }
+}
+
 async function run() {
   const server = createStaticServer();
   await listen(server, 0);
@@ -196,6 +296,10 @@ async function run() {
       archive: checkArchive,
       "archive-mobile": checkMobileArchive,
       "archive-tags": checkArchiveTags,
+      "weekly-category": checkWeeklyCategory,
+      "text-lists": checkTextLists,
+      branding: checkBranding,
+      "series-link": checkSeriesLink,
     };
     const selected = process.argv[2];
     if (selected) {

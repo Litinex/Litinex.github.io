@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-  <title>Python 中的运算符 | 风迁夏回</title>
-  <meta name="description" content="Python 运算符示例：加减乘除、整除、取余、幂运算，以及输入两个数计算和与差。">
+  <title>Python 运算符，分清除法、整除和取余 | 风迁夏回</title>
+  <meta name="description" content="用 10 和 4 比较七种算术运算，再从键盘输入两个数，计算它们的和与差。">
   <meta name="robots" content="index,follow">
   <meta name="theme-color" content="#111318">
   <script>
@@ -25,31 +25,34 @@
     })();
   </script>
   <link rel="canonical" href="https://yezizhuang.top/posts/python-operators.html">
-  <meta property="og:title" content="Python 中的运算符 | 风迁夏回">
-  <meta property="og:description" content="Python 运算符示例：加减乘除、整除、取余、幂运算，以及输入两个数计算和与差。">
+  <meta property="og:title" content="Python 运算符，分清除法、整除和取余 | 风迁夏回">
+  <meta property="og:description" content="用 10 和 4 比较七种算术运算，再从键盘输入两个数，计算它们的和与差。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://yezizhuang.top/posts/python-operators.html">
-  <meta property="og:image" content="https://yezizhuang.top/assets/hero-sky-1280.jpg">
+  <meta property="og:image" content="https://yezizhuang.top/assets/lake-morning.webp">
   <meta property="og:site_name" content="风迁夏回">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-python-operators.css?v=9d03f0bf">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-python-operators.css?v=e3378723">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -63,11 +66,11 @@
     {
       "@context": "https://schema.org",
       "@type": "BlogPosting",
-      "headline": "Python 中的运算符",
-      "description": "Python 运算符示例：加减乘除、整除、取余、幂运算，以及输入两个数计算和与差。",
+      "headline": "Python 运算符，分清除法、整除和取余",
+      "description": "用 10 和 4 比较七种算术运算，再从键盘输入两个数，计算它们的和与差。",
       "url": "https://yezizhuang.top/posts/python-operators.html",
       "datePublished": "2026-04-30",
-      "dateModified": "2026-05-17",
+      "dateModified": "2026-12-26",
       "inLanguage": "zh-CN",
       "author": {
         "@type": "Person",
@@ -97,34 +100,39 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.04.30 · Python 入门</p>
-      <h1>Python 中的运算符</h1>
+      <p class="meta">2026.04.30 · Python 入门 · 约 2 分钟</p>
+      <h1>Python 运算符，分清除法、整除和取余</h1>
+      <p class="article-deck">10 个苹果，每袋装 4 个。能装满几袋，最后还剩几个？</p>
     </header>
 
     <article class="article-body">
-      <pre data-code-id="python-operators-example"><code>print("10 + 4 = ", 10 + 4) #加
-print("10 - 4 = ", 10 - 4) #减
-print("10 * 4 = ", 10 * 4) #乘
-print("10 / 4 = ", 10 / 4) #除
-print("10 // 4 = ", 10 // 4) #整除
-print("10 % 4 = ", 10 % 4) #取余/求模
-print("10 ** 4 = ", 10 ** 4) #幂指数
-
-#案例1：要求输入两个数x与y，分别输出x+y的结果和x-y的结果
-#注意：由于计算机底层是基于二进制来进行数据的存储和处理的，而二进制是无法精确表示所有的小数的，因此涉及到浮点数的运算时，可能损失精度。
-x = input()
-y = input()
-print(float(x) + float(y), float(x) - float(y))</code></pre>
+      <h2>把 10 和 4 放进七个算式</h2>
+      <p>先盯住分苹果的问题。<code>10 / 4</code> 得到 2.5，<code>10 // 4</code> 告诉我们能装满 2 袋，<code>10 % 4</code> 给出了剩下的 2 个。</p>
+      <pre data-code-id="python-operators-example"><code class="language-python">print("10 + 4 =", 10 + 4)
+print("10 - 4 =", 10 - 4)
+print("10 * 4 =", 10 * 4)
+print("10 / 4 =", 10 / 4)
+print("10 // 4 =", 10 // 4)
+print("10 % 4 =", 10 % 4)
+print("10 ** 4 =", 10 ** 4)</code></pre>
+      <p>可以拿 <code>2 * 4 + 2</code> 验算，总数正好回到 10。这里的 <code>**</code> 表示乘方，<code>10 ** 4</code> 就是四个 10 相乘。</p>
+      <h2>输入两个小数，算和与差</h2>
+      <p>上次用 <code>int()</code> 把输入转成整数。这次换成 <code>float()</code>，试着输入 <code>3.5</code> 和 <code>1.2</code>。</p>
+      <pre data-code-id="python-operators-float"><code class="language-python">x = float(input("第一个数："))
+y = float(input("第二个数："))
+print("和 =", x + y)
+print("差 =", x - y)</code></pre>
+      <p>再试试 <code>0.1</code> 和 <code>0.2</code>。有些十进制小数无法用有限位二进制精确表示，屏幕上可能会多出一小段尾数。</p>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
+    <nav class="article-pagination" aria-label="Python 入门系列翻页">
       <a class="article-pagination-link article-pagination-link-prev" href="python-input-and-output.html">
-        <span class="article-pagination-link-arrow" aria-hidden="true">←</span>
-        <span class="article-pagination-link-text">上一篇：Python中输入与输出</span>
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">Python 输入与输出，从问候到求和</span>
       </a>
       <a class="article-pagination-link article-pagination-link-next" href="python-if-elif-else.html">
-        <span class="article-pagination-link-text">下一篇：Python中if elif else用法</span>
-        <span class="article-pagination-link-arrow" aria-hidden="true">→</span>
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">Python 条件判断，写好 if、elif 和 else</span>
       </a>
     </nav>
   </main>

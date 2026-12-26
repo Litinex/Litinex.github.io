@@ -3,117 +3,6 @@
 
   const safeText = (value) => (typeof value === "string" ? value.trim() : "");
 
-  const posts = Array.isArray(window.__BLOG_POSTS__)
-    ? window.__BLOG_POSTS__.filter((post) => safeText(post?.href) && safeText(post?.title))
-    : [];
-
-  function normalizeDate(value) {
-    const text = safeText(value);
-    const match = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    return match ? `${match[1]}-${match[2]}-${match[3]}` : "";
-  }
-
-  function dateValue(value) {
-    const normalized = normalizeDate(value);
-    if (!normalized) return 0;
-    const date = new Date(`${normalized}T00:00:00+08:00`);
-    return Number.isNaN(date.getTime()) ? 0 : date.getTime();
-  }
-
-  function seriesIndex(post) {
-    const raw = post?.series?.index;
-    const parsed = Number.isFinite(raw) ? raw : Number.parseInt(String(raw || ""), 10);
-    return Number.isFinite(parsed) ? parsed : 0;
-  }
-
-  function sortOldestFirst(items) {
-    return items.slice().sort((a, b) => {
-      const dateDiff = dateValue(a?.date) - dateValue(b?.date);
-      if (dateDiff !== 0) return dateDiff;
-
-      const aSeries = safeText(a?.series?.id);
-      const bSeries = safeText(b?.series?.id);
-      if (aSeries && aSeries === bSeries) {
-        return seriesIndex(a) - seriesIndex(b);
-      }
-
-      return safeText(a?.title).localeCompare(safeText(b?.title), "zh-Hans-CN");
-    });
-  }
-
-  function currentPostKey() {
-    const pathname = String(window.location?.pathname || "").replace(/\\/g, "/");
-    const file = pathname.split("/").filter(Boolean).pop() || "";
-    return file.endsWith(".html") ? `posts/${file}` : "";
-  }
-
-  function postLinkFromHere(post) {
-    const href = safeText(post?.href);
-    if (!href) return "";
-
-    const pathname = String(window.location?.pathname || "").replace(/\\/g, "/");
-    const inPostsDirectory = pathname.includes("/posts/");
-    if (!inPostsDirectory) return href;
-
-    const file = href.split("/").filter(Boolean).pop();
-    return file || href;
-  }
-
-  function renderArticlePagination() {
-    if (posts.length === 0) return;
-
-    const nav = document.querySelector(".article-pagination");
-    if (!nav) return;
-
-    const ordered = sortOldestFirst(posts);
-    const currentHref = currentPostKey();
-    const currentIndex = ordered.findIndex((post) => safeText(post.href) === currentHref);
-    if (currentIndex < 0) return;
-
-    const previousPost = ordered[currentIndex - 1] || null;
-    const nextPost = ordered[currentIndex + 1] || null;
-
-    function buildLink(post, direction) {
-      const isPrevious = direction === "prev";
-      const className = `article-pagination-link article-pagination-link-${isPrevious ? "prev" : "next"}`;
-      const arrow = document.createElement("span");
-      arrow.className = "article-pagination-link-arrow";
-      arrow.setAttribute("aria-hidden", "true");
-      arrow.textContent = isPrevious ? "←" : "→";
-
-      const text = document.createElement("span");
-      text.className = "article-pagination-link-text";
-
-      if (!post) {
-        const disabled = document.createElement("span");
-        disabled.className = `${className} is-disabled`;
-        disabled.setAttribute("aria-disabled", "true");
-        text.textContent = isPrevious ? "已经是最早一篇" : "已经是最新一篇";
-        disabled.appendChild(text);
-        return disabled;
-      }
-
-      const link = document.createElement("a");
-      link.className = className;
-      link.href = postLinkFromHere(post);
-      const label = document.createElement("span");
-      label.className = "article-pagination-label";
-      const directionText = document.createTextNode(isPrevious ? "上一篇" : "下一篇");
-      if (isPrevious) {
-        label.append(arrow, directionText);
-      } else {
-        label.append(directionText, arrow);
-      }
-      text.textContent = safeText(post.title);
-      link.append(label, text);
-
-      return link;
-    }
-
-    nav.innerHTML = "";
-    nav.append(buildLink(previousPost, "prev"), buildLink(nextPost, "next"));
-  }
-
   function renderReadingProgress() {
     if (document.querySelector("[data-reading-progress]")) return;
 
@@ -424,17 +313,10 @@
     ].filter(Boolean);
     note.textContent = parts.join(" · ");
 
-    const seal = document.createElement("span");
-    seal.className = "editorial-seal editorial-seal--sm";
-    seal.setAttribute("aria-hidden", "true");
-    seal.title = "夏回印";
-    seal.innerHTML = "<span>夏</span><span>回</span>";
-
-    colophon.append(note, seal);
+    colophon.appendChild(note);
     articleBody.appendChild(colophon);
   }
 
-  renderArticlePagination();
   renderReadingProgress();
   renderTableOfContents();
   renderArticleColophon();

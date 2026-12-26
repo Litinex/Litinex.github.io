@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
   <title>第二十一周学习复盘：BPTT、GRU与LSTM对照 | 风迁夏回</title>
-  <meta name="description" content="学习8.7与9.1—9.2，展开BPTT和门控方程，记录RNN、GRU、LSTM固定100轮的字符级训练、状态核对与验证困惑度。">
+  <meta name="description" content="在同一段文本上训练 100 轮，对比 RNN、GRU 和 LSTM，沿时间轴看梯度与记忆如何传递。">
   <meta name="robots" content="index,follow">
   <meta name="theme-color" content="#111318">
   <script>
@@ -26,7 +26,7 @@
   </script>
   <link rel="canonical" href="https://yezizhuang.top/posts/week21-bptt-rnn-gru-lstm-comparison.html">
   <meta property="og:title" content="第二十一周学习复盘：BPTT、GRU与LSTM对照 | 风迁夏回">
-  <meta property="og:description" content="学习8.7与9.1—9.2，展开BPTT和门控方程，记录RNN、GRU、LSTM固定100轮的字符级训练、状态核对与验证困惑度。">
+  <meta property="og:description" content="在同一段文本上训练 100 轮，对比 RNN、GRU 和 LSTM，沿时间轴看梯度与记忆如何传递。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://yezizhuang.top/posts/week21-bptt-rnn-gru-lstm-comparison.html">
   <meta property="og:image" content="https://yezizhuang.top/assets/pytorch-week21-bptt-gradients.png">
@@ -35,21 +35,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-0714dc5e8007de6b.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=12e2e8d0">
-  <link rel="stylesheet" href="../assets/fonts/page-week21-bptt-rnn-gru-lstm-comparison.css?v=e5384056">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/page-week21-bptt-rnn-gru-lstm-comparison.css?v=4e57f86b">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=1608d45f">
-  <script src="../posts-data.js?v=1d8ca218" defer></script>
-  <script src="../related-posts-data.js?v=f91dab4a" defer></script>
-  <script src="../taxonomy.js?v=b9eabe42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <script src="../post-order.js?v=4c86cad6" defer></script>
+  <script src="../posts-data.js?v=e0b7e89c" defer></script>
+  <script src="../article-index.js?v=6ce09988" defer></script>
+  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../related-posts-data.js?v=505db967" defer></script>
+  <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
-  <script src="../article-reader.js?v=3a9eb4ae" defer></script>
-  <script src="../learning-progress.js?v=3e347b8f" defer></script>
-  <script src="../article-recommendations.js?v=2b7a58a3" defer></script>
+  <script src="../article-reader.js?v=f5c16e3b" defer></script>
+  <script src="../learning-progress.js?v=6daa5bc5" defer></script>
+  <script src="../article-recommendations.js?v=365a379a" defer></script>
   <script src="../code-blocks.js?v=74f8fbb6" defer></script>
   <script src="../ambient-background.js?v=355ba8ac" defer></script>
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
@@ -60,7 +63,7 @@
   <script src="../surface-highlights.js?v=46fd80c0" defer></script>
   <!-- /partial:article-assets -->
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第二十一周学习复盘：BPTT、GRU与LSTM对照","description":"学习8.7与9.1—9.2，展开BPTT和门控方程，记录RNN、GRU、LSTM固定100轮的字符级训练、状态核对与验证困惑度。","image":"https://yezizhuang.top/assets/pytorch-week21-bptt-gradients.png","url":"https://yezizhuang.top/posts/week21-bptt-rnn-gru-lstm-comparison.html","datePublished":"2026-12-07","dateModified":"2026-12-07","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
+    {"@context":"https://schema.org","@type":"BlogPosting","headline":"第二十一周学习复盘：BPTT、GRU与LSTM对照","description":"在同一段文本上训练 100 轮，对比 RNN、GRU 和 LSTM，沿时间轴看梯度与记忆如何传递。","image":"https://yezizhuang.top/assets/pytorch-week21-bptt-gradients.png","url":"https://yezizhuang.top/posts/week21-bptt-rnn-gru-lstm-comparison.html","datePublished":"2026-12-07","dateModified":"2026-12-26","inLanguage":"zh-CN","author":{"@type":"Person","name":"风迁夏回"},"publisher":{"@type":"Person","name":"风迁夏回"}}
   </script>
 </head>
 <body class="article-page knn-article-page" data-post-id="week21-bptt-rnn-gru-lstm-comparison">
@@ -80,21 +83,24 @@
     </header>
     <!-- /partial:article-header -->
     <header class="article-header">
-      <p class="meta">2026.12.07 · 学习札记 · 约 12 分钟</p>
-      <h1>第二十一周学习复盘：<span class="article-title-topic">BPTT、GRU与LSTM对照</span></h1>
-      <p class="article-deck">从时间梯度路径与门控公式出发，记录三种循环网络在固定预算下的实际表现。</p>
+      <p class="meta">2026.12.07 · 学习周报 21 · 约 12 分钟</p>
+      <h1><span class="sr-only">第二十一周学习复盘：</span><span class="article-title-topic">BPTT、GRU与LSTM对照</span></h1>
+      <p class="article-deck">在这次单种子、短语料的对照中，基础 RNN 的验证困惑度最低。这个结果只适用于本次设置。 <a class="article-jump" href="#六-这次固定设置下的实际结果">看实验结果 <span aria-hidden="true">↓</span></a></p>
     </header>
 
     <article class="article-body knn-guide">
-      <p class="article-lead">第20周把字符送进了基础RNN，第21周继续追问：误差怎样沿时间传回来，为什么需要“门”，LSTM为什么同时传递两份状态？本周按本地《动手学深度学习》2.0版8.7、9.1—9.2展开BPTT、GRU与LSTM，并完成三模型的固定预算训练。</p>
-      <p><b>本周完成：</b>8个编号示例、9项自动测试和3张实验图。三模型各训练100轮，验证困惑度分别为RNN 8.5414、GRU 8.8720、LSTM 9.9796，平滑一元基线为16.9121。博客实际发布于2026年12月7日，周报日期按周序为12月13日。</p>
-      <h2>一、把时间反向传播拆成四步</h2>
+      <p class="article-lead">误差怎样沿时间传回来？GRU 的门控制了什么？到了 LSTM，为什么每一步都要往后传两份状态？</p>
+      <p><a href="week20-rnn-scratch-concise-perplexity.html">上周写出了最基本的 RNN</a>。这周按《动手学深度学习》2.0 版第 8.7、9.1—9.2 节，把时间反向传播拆开，再用同一段文本训练三种循环网络。</p>
+      <aside class="study-result" aria-label="本周结果">
+        <p>各训练 100 轮后，验证困惑度分别为 RNN 8.5414、GRU 8.8720、LSTM 9.9796。平滑一元基线为 16.9121。这组数字来自同一份短语料和一个随机种子，只能说明这一次训练的结果。</p>
+      </aside>
+      <h2 id="一-把时间反向传播拆成四步">一、把时间反向传播拆成四步</h2>
       <p>可以把循环状态看成一张不断传下去的便条：当前内容既依赖新输入，也依赖上一张便条。反向传播沿这些依赖关系计算“前面的量改一点，最后结果会改多少”。同一循环权重在各步反复使用，因此它的梯度要累加不同时间位置的贡献。</p>
       <p>先用可手算的例子h[t]=0.5×h[t−1]+x[t]，初始状态0，输入依次1、2、3、4，损失取最后状态本身。前向结果为1、2.5、4.25、6.125。完整反向传播对四个输入的梯度依次为0.125、0.25、0.5、1，共享权重梯度为5.75。</p>
       <p>在第2步后detach，最后结果仍是6.125，但前两个输入不再连到最后损失，输入梯度变为0、0、0.5、1，权重梯度为5.5。这里早期输入仍会影响已传下来的状态数值；被切断的是反向路径。初始状态在完整图中的梯度为0.0625，截断后与最后损失没有计算图连接。</p>
       <figure class="knn-figure"><picture><source type="image/webp" srcset="../assets/pytorch-week21-bptt-gradients-800.webp 800w, ../assets/pytorch-week21-bptt-gradients.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)"><img src="../assets/pytorch-week21-bptt-gradients.png" alt="完整与截断BPTT的输入梯度，以及标量线性链的梯度连乘示意" width="1920" height="768" loading="lazy" decoding="async"></picture><figcaption>左图两种路径前向状态相同，早期输入梯度不同；右图仅为标量线性链。</figcaption></figure>
       <p>右图只展示线性链h[t]=w×h[t−1]的梯度|w|^T：小于1时衰减，大于1时增长。真实非线性RNN还有激活导数与矩阵连乘，不能把这张示意图当作三种网络梯度稳定性的实验证明。</p>
-      <h2>二、GRU用门控制保留与更新</h2>
+      <h2 id="二-gru用门控制保留与更新">二、GRU用门控制保留与更新</h2>
       <p>GRU的更新门决定保留多少旧状态，重置门控制旧信息怎样进入候选状态。门值在0到1之间，可以理解为可学习的比例旋钮。以PyTorch采用的方程为例，更新状态写成H'=z×H+(1−z)×n；z接近1时偏向保留旧状态，接近0时偏向采用候选n。</p>
       <pre data-code-id="week21-gru-gates"><code class="language-python"># x_r/x_z/x_n与h_r/h_z/h_n来自各自的线性变换，含偏置
 r = torch.sigmoid(x_r + h_r)
@@ -103,13 +109,13 @@ n = torch.tanh(x_n + r * h_n)
 next_hidden = n + z * (hidden - n)</code></pre>
       <p><b>教材与PyTorch存在一个需要明确的差别：</b>教材手写候选式先把重置门乘在H上再做隐藏矩阵变换；PyTorch先做隐藏线性变换再乘门，两式通常不等价。本周手动展开的是PyTorch兼容变体，与nn.GRUCell核对，不声称教材原始手写式和它逐项等价。</p>
       <p>示例采用非零输入、非零初始H和float64，单步最大输出差异为0.000e+00。自动测试进一步比较输入、初始H与全部单元参数的梯度，并检查门值范围。</p>
-      <h2>三、LSTM同时维护H与C</h2>
+      <h2 id="三-lstm同时维护h与c">三、LSTM同时维护H与C</h2>
       <p>LSTM可以理解为一份持续修改的记忆C，加上对外使用的状态H。遗忘门f决定留下多少旧记忆，输入门i决定写入多少候选内容g，输出门o决定当前展示多少记忆：</p>
       <pre data-code-id="week21-lstm-memory"><code class="language-python">next_memory = forget_gate * memory + input_gate * candidate
 next_hidden = output_gate * torch.tanh(next_memory)</code></pre>
       <p>本周按PyTorch的i、f、g、o排列拆分线性输出，分别计算sigmoid或tanh，与nn.LSTMCell比较。H的最大绝对差异为0.000e+00，C的差异为0.000e+00；测试还比较输入、初始H、初始C与全部参数梯度。</p>
       <p>门控提供可学习的信息通路，但不保证任何初始化与训练预算下都能学得更好。本次短语料字符预测没有专门测试长距离记忆能力，不能从后面的困惑度排名推断门控的长期价值。</p>
-      <h2>四、分块训练要处理全部状态</h2>
+      <h2 id="四-分块训练要处理全部状态">四、分块训练要处理全部状态</h2>
       <p>三模型使用统一的(batch,time)词元输入，内部独热编码为(time,batch,28)，输出logits为(time,batch,28)。单层、单向、隐藏维数128时，RNN和GRU各传递一份(1,batch,128)状态；LSTM传递同形状的(H,C)两份状态。</p>
       <pre data-code-id="week21-detach-all"><code class="language-python">def detach_state(state):
     if isinstance(state, tuple):
@@ -121,7 +127,7 @@ next_hidden = output_gate * torch.tanh(next_memory)</code></pre>
       <p>实验方案在训练前写定：单层单向、隐藏维数128、CPU单线程、确定性算法；每个模型重设seed=42，所有权重N(0,0.01)、全部偏置0，包括LSTM遗忘门偏置。不同结构的权重形状不同，这里统一的是初始化规则与分布，不能称为同一套初始权重。</p>
       <p>优化器为SGD，学习率1.0，梯度裁剪阈值1.0；batch32、时间步35，顺序采样seed=42+epoch。每轮8批、8960目标，各100轮、800次更新。第1、20、40、60、80、100轮验证，报告固定第100轮，没有选最佳轮次或为了排名重新训练。</p>
       <p>完整评估在各划分从零状态开始，batch1、保留尾段：训练9999个后继目标、验证3999个。先按全部目标加权平均负对数似然，再取指数得到困惑度。一元基线只拟合训练字符频次，Laplace平滑alpha=1，评估同样3999个验证目标。在线训练指标来自参数不断更新时的8960目标，与固定权重完整评估分开记录。</p>
-      <h2>六、这次固定设置下的实际结果</h2>
+      <h2 id="六-这次固定设置下的实际结果">六、这次固定设置下的实际结果</h2>
       <div class="knn-table-wrap" role="region" aria-label="固定第100轮三模型结果" tabindex="0"><table class="knn-table"><thead><tr><th>模型</th><th>参数量</th><th>在线训练困惑度</th><th>完整训练困惑度</th><th>验证困惑度</th><th>训练及定期验证秒数</th></tr></thead><tbody><tr><td>RNN</td><td>23,836</td><td>6.7218</td><td>6.8209</td><td>8.5414</td><td>5.21</td></tr><tr><td>GRU</td><td>64,284</td><td>8.7872</td><td>8.7694</td><td>8.8720</td><td>9.05</td></tr><tr><td>LSTM</td><td>84,508</td><td>10.1440</td><td>10.2360</td><td>9.9796</td><td>7.55</td></tr></tbody></table></div>
       <p>困惑度越低越好。三者均低于一元基线16.9121，本次RNN最好。GRU和LSTM还在下降，固定100轮只说明这个预算下的表现，没有测量各自充分调参后的上限。本周RNN重新初始化训练，第20周的旧结果没有混入比较。</p>
       <figure class="knn-figure"><picture><source type="image/webp" srcset="../assets/pytorch-week21-recurrent-perplexity-800.webp 800w, ../assets/pytorch-week21-recurrent-perplexity.webp 1920w" sizes="(min-width: 1200px) 960px, (min-width: 720px) 840px, calc(100vw - 62px)"><img src="../assets/pytorch-week21-recurrent-perplexity.png" alt="三模型在线训练困惑度和固定轮次验证困惑度，含一元字符基线" width="1920" height="768" loading="lazy" decoding="async"></picture><figcaption>固定100轮，验证指标包含全部3999个后继目标。门控模型本次未超过RNN。</figcaption></figure>
@@ -138,11 +144,27 @@ next_hidden = output_gate * torch.tanh(next_memory)</code></pre>
       <p>第22周按9.3—9.4学习深层与双向循环网络，核对层数、方向数和状态形状，区分单向因果生成与双向编码，设计小规模深度对照并检查未来信息泄漏。</p>
       <p>以下链接使用与本地教材一致的2.0旧版站；当前教材主站已调整章节编号：</p>
       <ul><li><a href="https://zh-v2.d2l.ai/chapter_recurrent-neural-networks/bptt.html">8.7 通过时间反向传播</a></li><li><a href="https://zh-v2.d2l.ai/chapter_recurrent-modern/gru.html">9.1 门控循环单元</a></li><li><a href="https://zh-v2.d2l.ai/chapter_recurrent-modern/lstm.html">9.2 长短期记忆网络</a></li><li><a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.GRU.html">PyTorch GRU候选状态方程说明</a></li></ul>
+      <aside class="study-record" aria-label="实验记录">本周完成 8 个编号示例、9 项自动测试和 3 张实验图。本文发布于 2026 年 12 月 7 日。周报按周序记为 12 月 13 日。</aside>
+      <nav class="study-review" aria-label="本周回顾">
+        <h2>读完，试着回答</h2>
+        <ol>
+          <li><a href="#一-把时间反向传播拆成四步">同一份参数在不同时间步的梯度怎样合并？</a></li>
+          <li><a href="#二-gru用门控制保留与更新">重置门和更新门分别控制什么？</a></li>
+          <li><a href="#三-lstm同时维护h与c">LSTM 里的 H 和 C 各自传递什么？</a></li>
+          <li><a href="#四-分块训练要处理全部状态">分块训练时要对哪些状态截断梯度？</a></li>
+        </ol>
+      </nav>
     </article>
 
-    <nav class="article-pagination" aria-label="文章导航">
-      <a class="article-pagination-link article-pagination-link-prev" href="week20-rnn-scratch-concise-perplexity.html"><span class="article-pagination-link-arrow" aria-hidden="true">←</span><span class="article-pagination-link-text">上一篇：RNN从零实现、隐状态与困惑度</span></a>
-      <a class="article-pagination-link article-pagination-link-next" href="week22-deep-rnn-bidirectional-leakage.html"><span class="article-pagination-link-text">下一篇：深层循环网络、双向编码与未来泄漏</span><span class="article-pagination-link-arrow" aria-hidden="true">→</span></a>
+    <nav class="article-pagination" aria-label="机器学习与深度学习周报系列翻页">
+      <a class="article-pagination-link article-pagination-link-prev" href="week20-rnn-scratch-concise-perplexity.html">
+        <span class="article-pagination-label"><span class="article-pagination-link-arrow" aria-hidden="true">←</span>系列上一篇</span>
+        <span class="article-pagination-link-text">第二十周学习复盘：RNN从零实现、隐状态与困惑度</span>
+      </a>
+      <a class="article-pagination-link article-pagination-link-next" href="week22-deep-rnn-bidirectional-leakage.html">
+        <span class="article-pagination-label">系列下一篇<span class="article-pagination-link-arrow" aria-hidden="true">→</span></span>
+        <span class="article-pagination-link-text">第二十二周学习复盘：深层循环网络、双向编码与未来泄漏</span>
+      </a>
     </nav>
   </main>
 </body>
