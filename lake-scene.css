@@ -69,3 +69,38 @@ html[data-theme="light"] .home-page[data-tone="dark"] {
   --primary: var(--ink-strong);
   text-shadow: 0 0 12px var(--bg);
 }
+
+/* Mouse and touch follow the painting. Keyboard users get the same actions
+   without a permanent toolbar across the landscape. */
+.home-banner[data-lake-hit]:not([data-lake-hit=""]) { cursor: pointer; }
+.home-banner .lake-action {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 72px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.home-banner .lake-action:focus-visible {
+  outline: 2px solid var(--ink-strong);
+  outline-offset: 2px;
+}
+
+.lake-action:focus-visible::after {
+  content: attr(aria-label);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--bg);
+  color: var(--ink-strong);
+  font: 14px/1.8 var(--font-serif);
+  padding: 2px 10px;
+  border-radius: 5px;
+}

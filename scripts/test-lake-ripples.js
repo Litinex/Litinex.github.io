@@ -10,7 +10,8 @@ const frameCount = 30;
 // Sample open water away from the boat, falling leaves and the moon's reflection.
 const scenarios = [
   { width: 1440, input: "mouse", x: 0.42, y: 0.79, theme: "dark" },
-  { width: 390, input: "touch", x: 0.18, y: 0.86, theme: "light" },
+  // The moving fishing line now crosses the old sample at 18% on a phone.
+  { width: 390, input: "touch", x: 0.43, y: 0.86, theme: "light" },
 ];
 
 async function countPaintedFrames(page, scenario, count) {

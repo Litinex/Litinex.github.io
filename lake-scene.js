@@ -23,11 +23,13 @@
   // Keep the animation and pointer positions in logical units, before CSS crops the painting.
   const wide = {
     width: 1536, height: 512, water: 344, reflection: 886,
+    origin: { x: 0, y: 0 },
     sky: new Path2D("M730 0H1000V95L965 114 925 143 888 155 852 178 830 170 807 160 788 163 730 202Z"),
     orbit: { x: 879, high: 109, low: 203, radius: 18 }
   };
   const narrow = {
     width: 888, height: 888, water: 722, reflection: 237,
+    origin: { x: -648, y: 376 },
     sky: new Path2D("M550 0H888V414L850 402 816 422 784 415 756 427 721 438 694 425 665 420 620 389 597 397 566 407 550 402Z"),
     orbit: { x: 738, high: 266, low: 468, radius: 21 }
   };
@@ -44,6 +46,16 @@
   let suspended = false;
   let midnightTimer;
   const ripples = [];
+  let skiff = ctx && window.createLakeSkiff?.();
+  const lamps = {
+    spring: [1261, 1299, 316], summer: [1264, 1302, 314],
+    autumn: [1252, 1291, 317], winter: [1258, 1299, 316]
+  };
+  const waterline = new Path2D("M0 344H1080L1105 374L1320 384L1450 390L1395 438L1310 467L1190 512H0Z");
+  const started = { boat: -100, pavilion: -100, pine: -100, hills: -100 };
+  let activeUntil = 0;
+  let gust;
+  let flock;
 
   // A distributed sequence keeps the landscape stable between paused frames.
   const seed = index => (index * 0.61803398875) % 1;
@@ -137,6 +149,89 @@
     haze(reflection + drift * 121, water + 4, 230, 10, color, opacity * 0.72);
   }
 
+  function drawFlock(day) {
+    const age = seconds - started.hills;
+    if (!flock || age > 5) return;
+    const strength = Math.sin(Math.PI * age / 5);
+    haze(flock.x - 38 * age, flock.y + 7, 170, 19, "#f6f5e9", strength * 0.38);
+    ctx.save();
+    for (let i = 0; i < 6; i++) {
+      const t = clamp((age - i * 0.11) / 4.3);
+      const x = flock.x + i * 13 - t * (138 + i * 16);
+      const y = flock.y - 86 * (2 * t - t * t) + Math.sin(i * 4) * 15 + 4 * Math.sin(t * 11 + i);
+      const wing = (5 + i % 3) * Math.sin(t * 37 + i * 3);
+      ctx.globalAlpha = clamp(5 * Math.min(t, 1 - t));
+      ctx.fillStyle = day > 0.55 ? "#253e3c" : "#fff5d9";
+      ctx.strokeStyle = day > 0.55 ? "#fff7df88" : "#243f4066";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(x - 10, y + wing);
+      ctx.quadraticCurveTo(x - 4, y - 2, x, y);
+      ctx.quadraticCurveTo(x + 5, y - 3, x + 10, y + wing - 2);
+      ctx.quadraticCurveTo(x + 4, y, x, y + 2.4);
+      ctx.quadraticCurveTo(x - 4, y, x - 10, y + wing);
+      ctx.stroke();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawPavilion(day) {
+    const [left, right, y] = lamps[season];
+    const age = seconds - started.pavilion;
+    const lit = ease(clamp(age * 4)) * ease(clamp((4 - age) / 2.5));
+    const night = 1 - day;
+    if (!lit && !night) return;
+    for (const x of [left, right]) {
+      const flicker = 0.85 + 0.15 * Math.sin(seconds * 3 + x);
+      haze(x, y, 25 + lit * 28, 28 + lit * 31, "#ffac39", (night * 0.25 + lit * 0.72) * flicker);
+      if (lit) {
+        ctx.save();
+        ctx.globalAlpha = lit;
+        ctx.fillStyle = "#fff6bc";
+        ctx.beginPath();
+        ctx.ellipse(x, y, 3.5, 6, 0, 0, tau);
+        ctx.fill();
+        ctx.restore();
+        haze(x, 409, 11, 30, "#ffc260", lit * 0.46);
+      }
+      ctx.save();
+      ctx.fillStyle = "#ffe7a6";
+      for (let i = 0; i < 17; i++) {
+        const wave = Math.sin(seconds * 2.8 + 5.7 * i + x);
+        ctx.globalAlpha = (0.2 * night + 0.65 * lit) * (0.55 + 0.4 * wave);
+        ctx.fillRect(x - 5 + wave * 4, 391 + i * 3, 4 + 10 * seed(i), 1);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawGust(day) {
+    const age = seconds - started.pine;
+    if (!gust || age > 4) return;
+    const colors = {
+      spring: ["#fff1e7", "#f098a4"], summer: ["#bfc875", "#649464"],
+      autumn: ["#ec882b", "#c0441c"], winter: ["#fffffc", "#d9ebfd"]
+    }[season];
+    for (let i = 0; i < 26; i++) {
+      const t = clamp((age - seed(i * 7) * 0.54) / (2.1 + seed(i) * 1.3));
+      if (t === 0 || t === 1) continue;
+      const spin = i + t * 10;
+      const x = gust.x + 74 * (seed(i * 9) - 0.5) - (85 + seed(i) * 145) * t + 22 * Math.sin(spin);
+      const y = gust.y + Math.sin(i) * 23 + (185 + 73 * seed(i * 13)) * t - 27 * Math.sin(t * Math.PI);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(spin);
+      ctx.globalAlpha = clamp(7 * Math.min(t, 1 - t)) * (0.7 + day * 0.27);
+      ctx.fillStyle = colors[i % 2];
+      ctx.beginPath();
+      const size = season === "winter" ? 2.4 : 5;
+      ctx.ellipse(0, 0, size, 0.7 + 1.6 * Math.abs(Math.cos(spin)), 0, 0, tau);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function drawReflections(day) {
     const { reflection, water } = view;
     ctx.save();
@@ -154,6 +249,8 @@
 
   function drawRipples() {
     ctx.save();
+    ctx.translate(view.origin.x, view.origin.y);
+    ctx.clip(waterline);
     ctx.lineWidth = 1.6;
     for (const ripple of ripples) {
       for (let ring = 0; ring < 3; ring++) {
@@ -267,10 +364,17 @@
     drawBirds(ease(clamp((day - 0.45) / 0.55)));
     drawMist(day);
     drawReflections(day);
+    if (ripples.length) drawRipples();
+    ctx.save();
+    ctx.translate(view.origin.x, view.origin.y);
+    drawPavilion(day);
+    skiff?.draw(ctx, seconds, day, seconds - started.boat);
+    drawFlock(day);
+    drawGust(day);
+    ctx.restore();
     if (season === "winter") drawSnow();
     else if (season === "summer") drawFireflies(1 - day);
     else drawLeaves();
-    if (ripples.length) drawRipples();
 
     syncPaper(day);
   }
@@ -286,12 +390,19 @@
     const next = target();
     const changing = plates[next] && light !== next;
     const elapsed = now - lastTick;
-    // Limit idle scenery only. Ripples and theme changes follow the display.
-    if (!changing && !ripples.length && elapsed < 1000 / 24 - 1) return;
+    // Only idle scenery is throttled. Every interaction follows the display.
+    if (!changing && !ripples.length && seconds >= activeUntil && elapsed < 1000 / 24 - 1) return;
     lastTick = now;
     seconds += Math.min(elapsed, 100) / 1000;
     if (changing) light = clamp(light + (next ? 1 : -1) * elapsed / turnDuration);
     render();
+  }
+
+  function resetActions() {
+    ripples.length = 0;
+    activeUntil = 0;
+    for (const key of Object.keys(started)) started[key] = -100;
+    delete banner.dataset.lakeHit;
   }
 
   function updateMotion() {
@@ -304,10 +415,11 @@
     } else {
       cancelAnimationFrame(frame);
       frame = 0;
-      ripples.length = 0;
+      resetActions();
       if (plates[target()]) light = target();
     }
     canvas.dataset.running = String(Boolean(frame));
+    for (const button of shortcuts) button.hidden = !frame || (button.dataset.subject === "boat" && !skiff);
     render();
   }
 
@@ -316,6 +428,8 @@
     frame = 0;
     view = null;
     plates = [];
+    resetActions();
+    for (const button of shortcuts) button.hidden = true;
     delete root.dataset.lake;
     delete document.body.dataset.tone;
     document.body.style.removeProperty("--bg");
@@ -355,9 +469,17 @@
       canvas.height = image.naturalHeight;
       ctx.setTransform(canvas.width / view.width, 0, 0, canvas.height / view.height, 0, 0);
       canvas.dataset.season = season;
-      ripples.length = 0;
+      resetActions();
+      layoutShortcuts();
     }
-    plates[next] = image;
+    try {
+      plates[next] = skiff ? skiff.prepare(image, view.origin) : image;
+    } catch (error) {
+      // A browser may forbid canvas readback on local files. Keep the original painting.
+      if (error.name !== "SecurityError") throw error;
+      skiff = null;
+      plates[next] = image;
+    }
     root.dataset.lake = "ready";
     updateMotion();
   }
@@ -371,25 +493,114 @@
     midnightTimer = setTimeout(checkCalendar, midnight - now + 100);
   }
 
-  function touchWater(event) {
-    if (!view || !canMove() || event.target.closest("a, button")) return;
-    // Map screen coordinates through the same cover scale and crop used in CSS.
+  // Both the pointer and the keyboard focus rings use the same object-fit crop.
+  function projection() {
     const rect = canvas.getBoundingClientRect();
     const scale = Math.max(rect.width / view.width, rect.height / view.height);
     const [left, top] = getComputedStyle(canvas).objectPosition.split(" ").map(parseFloat);
-    const x = (event.clientX - rect.left - (rect.width - view.width * scale) * left / 100) / scale;
-    const y = (event.clientY - rect.top - (rect.height - view.height * scale) * top / 100) / scale;
-    if (y < view.water || x < 0 || x > view.width * 0.9) return;
-    if (x > view.width * (view === narrow ? 0.53 : 0.71) && y < view.water + 45) return;
+    return {
+      rect, scale,
+      x: rect.left + (rect.width - view.width * scale) * left / 100 + view.origin.x * scale,
+      y: rect.top + (rect.height - view.height * scale) * top / 100 + view.origin.y * scale
+    };
+  }
+
+  function subject(x, y) {
+    const mobile = view === narrow;
+    const toSun = Math.hypot(x + view.origin.x - view.orbit.x, y + view.origin.y - view.orbit.high);
+    if (toSun < (mobile ? 48 : 32)) return "sky";
+    if (skiff && Math.abs(x - skiff.position(seconds)) < 60 &&
+      Math.abs(y - 381) < (mobile ? 41 : 26)) return "boat";
+    if (Math.abs(x - 1278) < 65 && Math.abs(y - 312) < 48) return "pavilion";
+    if (x > 1130 && y > 128 && y < 353 && (x > 1250 || y > 198)) return "pine";
+    if (x > 658 && y < 332 && y > (mobile ? -110 : 27)) return "hills";
+    const transform = ctx.getTransform();
+    if (ctx.isPointInPath(waterline, x * transform.a, y * transform.d)) return "water";
+    return "";
+  }
+
+  function rippleAt(x, y) {
     if (ripples.length === 5) ripples.shift();
     ripples.push({ x, y, start: seconds });
+  }
+
+  function interact(name, x, y) {
+    if (name === "sky") {
+      document.querySelector("[data-theme-toggle]")?.click();
+      return;
+    }
+    if (name === "water") {
+      rippleAt(x, y);
+      return;
+    }
+    if (name === "boat") {
+      rippleAt(skiff.position(seconds) - 32, 397);
+      if (seconds - started.boat < 2.25) return;
+    }
+    if (name === "pine") gust = { x, y };
+    if (name === "hills") flock = { x, y };
+    started[name] = seconds;
+    activeUntil = Math.max(activeUntil, seconds + (name === "hills" ? 5 : 4));
+  }
+
+  function pointAtScene(event) {
+    if (!frame || !canMove() || event.target.closest("a, button, h1, .hero-poem-source")) {
+      delete banner.dataset.lakeHit;
+      return;
+    }
+    const { rect, scale, x: left, y: top } = projection();
+    const x = (event.clientX - left) / scale;
+    const y = (event.clientY - top) / scale;
+    const hit = event.clientX >= rect.left && event.clientX <= rect.right ? subject(x, y) : "";
+    if (event.type === "click") {
+      if (hit && window.getSelection()?.isCollapsed !== false) interact(hit, x, y);
+    } else if (event.pointerType === "mouse" && hit !== banner.dataset.lakeHit) {
+      banner.dataset.lakeHit = hit;
+    }
+  }
+
+  const shortcuts = [];
+  const landmarks = [
+    ["boat", "让渔翁提竿", 875, 382],
+    ["pavilion", "点亮亭灯", 1278, 315],
+    ["pine", "轻摇松枝", 1380, 185],
+    ["hills", "惊起山鸟", 1030, 186]
+  ];
+
+  function layoutShortcuts() {
+    if (!view) return;
+    const box = banner.getBoundingClientRect();
+    const { x, y, scale } = projection();
+    shortcuts.forEach((button, index) => {
+      const [, , px, py] = landmarks[index];
+      // The pine can be cropped on tablets. Keep the focus label on the visible branch.
+      const center = x + px * scale - box.left;
+      button.style.left = `clamp(52px, ${center}px, 100% - 52px)`;
+      button.style.top = y + py * scale - box.top + "px";
+    });
   }
 
   if (!ctx) {
     useStaticLake();
     return;
   }
-  banner.addEventListener("click", touchWater);
+  for (const [name, label, x, y] of landmarks) {
+    const button = document.createElement("button");
+    button.className = "lake-action";
+    button.dataset.subject = name;
+    button.type = "button";
+    button.hidden = true;
+    button.setAttribute("aria-label", label);
+    button.addEventListener("click", () => {
+      if (frame && canMove()) interact(name, x, y);
+    });
+    banner.append(button);
+    shortcuts.push(button);
+  }
+  new ResizeObserver(layoutShortcuts).observe(banner);
+  banner.addEventListener("click", pointAtScene);
+  banner.addEventListener("pointermove", pointAtScene, { passive: true });
+  banner.addEventListener("pointerleave", () => { delete banner.dataset.lakeHit; });
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     updateMotion();
