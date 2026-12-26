@@ -37,7 +37,7 @@ async function checkCalendar(context, origin) {
     const scenario = `${date} ${width}px ${query}`;
     assert.equal(await page.locator(lake).getAttribute("data-season"), season, scenario);
     const mobile = width <= 700 ? "-mobile" : "";
-    assert.deepEqual(requests, [`/assets/lake-${season}-light${mobile}-v1.webp`],
+    assert.deepEqual(requests, [`/assets/lake-${season}-light${mobile}-v2.webp`],
       `${scenario} should load only the visible seasonal painting`);
     await page.close();
   }

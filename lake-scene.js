@@ -20,16 +20,16 @@
     return seasons[Math.floor(monthFromMarch / 3)];
   }
 
-  // Coordinates refer to the original paintings, before object-fit crops the edges.
+  // Keep the animation and pointer positions in logical units, before CSS crops the painting.
   const wide = {
     width: 1536, height: 512, water: 344, reflection: 886,
     sky: new Path2D("M730 0H1000V95L965 114 925 143 888 155 852 178 830 170 807 160 788 163 730 202Z"),
     orbit: { x: 879, high: 109, low: 203, radius: 18 }
   };
   const narrow = {
-    width: 888, height: 888, water: 722, reflection: 455,
-    sky: new Path2D("M550 0H888V324L850 325 810 338 780 337 745 355 720 386 704 416 670 424 640 410 615 423 550 456Z"),
-    orbit: { x: 738, high: 266, low: 456, radius: 21 }
+    width: 888, height: 888, water: 722, reflection: 237,
+    sky: new Path2D("M550 0H888V414L850 402 816 422 784 415 756 427 721 438 694 425 665 420 620 389 597 397 566 407 550 402Z"),
+    orbit: { x: 738, high: 266, low: 468, radius: 21 }
   };
 
   let view;
@@ -145,7 +145,7 @@
       const wave = seconds * 2.1 + i * 3.5;
       const offset = (seed(i) - 0.5) * 59 + 7 * Math.sin(wave);
       const depth = (i * 19) % 119;
-      if (view === wide && depth > 22 && depth < 56) continue;
+      if (depth > 22 && depth < 56) continue; // Keep glints off the fishing boat.
       ctx.globalAlpha = (0.5 + 0.48 * Math.sin(wave * 1.4)) * (0.72 - day * 0.21);
       ctx.fillRect(reflection + offset, water + 5 + depth, 4 + 12 * seed(i * 3), 1.25);
     }
@@ -336,7 +336,7 @@
     const image = new Image();
     image.fetchPriority = "high";
     image.src = "assets/lake-" + nextSeason + "-" + (next ? "light" : "dark") +
-      (nextView === narrow ? "-mobile" : "") + "-v1.webp";
+      (nextView === narrow ? "-mobile" : "") + "-v2.webp";
     try {
       await image.decode();
     } catch {
@@ -350,8 +350,10 @@
       view = nextView;
       season = nextSeason;
       light = next;
-      canvas.width = view.width;
-      canvas.height = view.height;
+      // Draw the painting at its native resolution, with the same scale for every effect.
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      ctx.setTransform(canvas.width / view.width, 0, 0, canvas.height / view.height, 0, 0);
       canvas.dataset.season = season;
       ripples.length = 0;
     }
