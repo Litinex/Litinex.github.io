@@ -1,0 +1,71 @@
+/* Leave the static painting in place when scripting or image decoding is unavailable. */
+html[data-lake] .home-banner::before,
+html:not([data-lake]) .lake-scene {
+  display: none;
+}
+
+.lake-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 12%, #000 77%, transparent);
+}
+
+@media (min-width: 2100px) {
+  .lake-scene {
+    max-width: 2170px;
+    margin-inline: auto;
+    mask-image:
+      linear-gradient(transparent, #000 12%, #000 81%, transparent),
+      linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+@media (max-width: 960px) {
+  .lake-scene { object-position: 58% center; }
+}
+
+@media (max-width: 700px) {
+  .lake-scene {
+    object-position: center 72%;
+    mask-image: linear-gradient(transparent, #000 12%, #000 85%, transparent);
+  }
+}
+
+/* The paper and ink wait for the opposite painting to decode, even on a slow connection. */
+html[data-theme="dark"] .home-page[data-tone="light"] {
+  --bg: #fbfaf6;
+  --card-bg-solid: #fff;
+  --line-strong: rgba(20, 24, 30, 0.18);
+  --ink: #2f403e;
+  --muted: #5c6c69;
+  --ink-strong: #1a3433;
+  --muted-strong: #405754;
+  --primary: #246d61;
+}
+
+html[data-theme="light"] .home-page[data-tone="dark"] {
+  --bg: #0d1c21;
+  --card-bg-solid: #1a2129;
+  --line-strong: rgba(210, 225, 242, 0.18);
+  --ink: #d6e1de;
+  --muted: #9db3b4;
+  --ink-strong: #f3f0e9;
+  --muted-strong: #bed0cf;
+  --primary: #90cdbf;
+}
+
+.home-page:has(.lake-scene[data-sky="twilight"]) :is(.site-nav a, .hero-link) {
+  transition: none;
+}
+
+.lake-scene[data-sky="twilight"] + .site-banner-content {
+  --muted-strong: var(--ink-strong);
+  --primary: var(--ink-strong);
+  text-shadow: 0 0 12px var(--bg);
+}

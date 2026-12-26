@@ -21,6 +21,7 @@
       }
       if (!theme) theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
       root.dataset.theme = theme;
+      root.dataset.lake = "loading";
       if (meta) meta.content = theme === "light" ? "#edf0f4" : "#111318";
     })();
   </script>
@@ -42,6 +43,8 @@
   <!-- /font-assets -->
   <link rel="stylesheet" href="styles.css?v=b7c8b900">
   <link rel="stylesheet" href="writing-heatmap.css?v=17b5f8ec">
+  <link rel="stylesheet" href="lake-scene.css?v=13dce96a">
+  <script src="lake-scene.js?v=97d50e0a" defer onerror="delete document.documentElement.dataset.lake"></script>
   <script src="ambient-background.js?v=355ba8ac" defer></script>
   <!-- partial:post-index -->
   <script src="post-order.js?v=4c86cad6" defer></script>
@@ -117,6 +120,7 @@
     <!-- /partial:site-header -->
 
     <section class="site-banner home-banner" aria-label="首页横幅">
+      <canvas class="lake-scene" aria-hidden="true"></canvas>
       <div class="site-banner-content">
         <h1 data-hero-poem>行到水穷处，<br>坐看云起时。</h1>
         <p class="hero-poem-source" data-hero-poem-source>王维 ·《终南别业》</p>
