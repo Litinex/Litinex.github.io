@@ -130,11 +130,6 @@
       tracks.set(series.id, track);
     }
     const populated = Array.from(tracks.values()).sort((a, b) => b.count - a.count);
-    const seriesCount = document.querySelector("[data-series-count]");
-    if (seriesCount) {
-      seriesCount.textContent = String(populated.length);
-      seriesCount.parentElement.hidden = !populated.length;
-    }
 
     if (populated.length > 0) {
       trackList.innerHTML = "";

@@ -99,6 +99,48 @@ async function checkBranding(page, origin) {
   }
 }
 
+async function checkAuthorContacts(page, origin) {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto(origin + "/about.html");
+  const contacts = page.locator(".profile-sidebar address");
+  const qq = contacts.getByRole("button", { name: /复制 QQ/ });
+  const number = (await qq.innerText()).match(/\d{5,}/)?.[0];
+  assert.ok(number, "The about page shows a QQ number");
+  const mail = contacts.getByRole("link", { name: /邮箱/ });
+  const address = (await mail.innerText()).match(/\S+@\S+/)?.[0];
+  assert.ok(address, "The about page shows an email address");
+
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ["/index.html", "/about.html"]) {
+      await page.goto(origin + path);
+      const github = contacts.getByRole("link", { name: /GitHub.*Litinex/ });
+      assert.equal(await github.getAttribute("href"), "https://github.com/Litinex");
+      assert.equal(await github.getAttribute("target"), "_blank");
+      assert.equal(await mail.getAttribute("href"), "mailto:" + address);
+      assert.ok(await contacts.evaluate((el) => el.scrollWidth <= el.clientWidth),
+        `${path} contacts fit the author card at ${width}px`);
+
+      // Exercise both clipboard outcomes without changing the developer's clipboard.
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, "clipboard", {
+          value: { writeText: async (text) => { window.copiedText = text; } },
+        });
+      });
+      await qq.press("Enter");
+      assert.equal(await page.evaluate(() => window.copiedText), number);
+      const status = contacts.getByRole("status");
+      assert.ok((await status.innerText()).includes("已复制"));
+      await page.evaluate(() => {
+        navigator.clipboard.writeText = async () => { throw new DOMException("Denied", "NotAllowedError"); };
+      });
+      await qq.click();
+      const fallback = await status.innerText();
+      assert.ok(fallback.includes(number) && !fallback.includes("已复制"), "Blocked copying leaves the QQ number readable");
+    }
+  }
+}
+
 async function checkTextLists(page, origin) {
   for (const path of ["/index.html", "/archive.html"]) {
     await page.goto(origin + path);
@@ -299,6 +341,7 @@ async function run() {
       "weekly-category": checkWeeklyCategory,
       "text-lists": checkTextLists,
       branding: checkBranding,
+      contacts: checkAuthorContacts,
       "series-link": checkSeriesLink,
     };
     const selected = process.argv[2];

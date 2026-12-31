@@ -383,7 +383,10 @@ kbd {
   vertical-align: baseline;
 }
 
-.sr-only {
+.sr-only,
+.preface-sidebar .contact-label,
+.colophon-about a .contact-value,
+.colophon-about button:enabled .contact-value {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1936,19 +1939,51 @@ html:has(.sky-viewer[open]) { overflow: hidden; }
   font: italic 1rem/1.45 Georgia, "Times New Roman", serif;
   color: var(--muted-strong);
 }
-.colophon-motto { margin: 13px 0 0; font-size: 0.86rem; line-height: 1.85; }
-.colophon-meta {
+.author-contacts {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  margin-top: 20px;
-  padding-top: 17px;
+  gap: 3px;
+  padding-top: 12px;
   border-top: 1px solid var(--line);
-  font-size: 0.8rem;
-  color: var(--muted);
+  font: 500 0.85rem/1.5 var(--font-sans);
+  color: var(--muted-strong);
 }
-.colophon-meta > * + * { border-left: 1px solid var(--line); }
-.colophon-meta strong { display: block; font-size: 1.08rem; font-weight: 600; color: var(--ink-strong); }
+.contact-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.contact-action svg { flex: none; color: var(--ink-strong); }
+.contact-action:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--capsule-fill-subtle);
+  color: var(--primary);
+}
+.contact-action:not(:disabled):is(:hover, :focus-visible) svg { color: inherit; }
+.contact-action:disabled { cursor: text; user-select: text; }
+.contact-value { overflow-wrap: anywhere; }
+.contact-feedback {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 0.82rem;
+}
+.contact-feedback:not(:empty) { margin-top: 6px; }
+.contact-feedback span { user-select: all; color: var(--ink-strong); }
+.colophon-about .author-contacts {
+  margin-top: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+}
+.colophon-about .contact-action {
+  flex-direction: column;
+  gap: 5px;
+}
+.colophon-about .contact-action:disabled .contact-value { font-size: 0.75rem; }
 .editorial-colophon a:hover, .editorial-colophon a:hover strong { color: var(--primary); }
 .editorial-colophon h3, .preface-prose h2 {
   margin: 0 0 16px;
@@ -2185,13 +2220,7 @@ html:has(.sky-viewer[open]) { overflow: hidden; }
 
 .preface-author { display: flex; gap: 18px; align-items: center; }
 .preface-author-meta span { display: block; margin-top: 3px; font-size: 0.85rem; color: var(--muted); }
-.preface-sidebar-note {
-  margin: 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  font: 400 0.9rem/2 var(--font-serif);
-  color: var(--muted);
-}
+.preface-sidebar { gap: 18px; }
 .about-content { padding-block: var(--panel-space); }
 .preface-prose + .preface-prose { margin-top: 30px; }
 .preface-prose h2 { font-size: 1.32rem; margin-bottom: 10px; }
@@ -2237,15 +2266,18 @@ html:has(.sky-viewer[open]) { overflow: hidden; }
   .archive-taxonomy-panel { padding-top: 6px; }
   .archive-taxonomy-panel > summary { display: list-item; line-height: 2.35; font-size: 0.87rem; }
   .archive-taxonomy-options { padding-top: 10px; }
+}
+@media (min-width: 721px) and (max-width: 1040px) {
   .preface-sidebar { flex-direction: row; align-items: center; justify-content: space-between; }
-  .preface-sidebar-note { border: 0; padding: 0; }
+  .preface-sidebar .author-contacts { border: 0; padding: 0; }
 }
 @media (max-width: 720px) {
   .editorial-page-intro h1 { font-size: 1.72rem; }
   .about-page .editorial-page-intro span { display: block; }
   .editorial-page-intro p { font-size: 0.9rem; margin-top: 6px; }
   .editorial-page-intro { padding-block: 28px; }
-  .preface-sidebar-note, .archive-search-hint { display: none; }
+  .preface-sidebar { padding: var(--panel-space); }
+  .archive-search-hint { display: none; }
   .preface-prose p { font-size: 0.98rem; }
   .archive-search-meta { margin-top: 8px; }
   .archive-category-filters { gap: 3px; justify-content: space-between; padding-bottom: 10px; }
