@@ -3,6 +3,8 @@
   const root = document.documentElement;
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const portrait = window.matchMedia("(max-aspect-ratio: 9/10)");
+  const assetBase = document.currentScript?.src || document.baseURI;
   const namespace = "http://www.w3.org/2000/svg";
   // One fixed name plus aria-checked keeps the switch semantics unambiguous.
   const label = "浅色外观";
@@ -141,20 +143,133 @@
     // Cap the step so a throttled tab slows the motion instead of teleporting it.
     const elapsed = Math.min(0.05, Math.max(0, (timestamp - motion.lastTime) / 1000));
     motion.lastTime = timestamp;
+    if (sky?.ready) advanceSky(elapsed);
     advanceSpring(motion, elapsed, 18, 0.86);
     // The pixels finish more slowly so the rearrangement remains visible.
     advanceSpring(pixelMotion, elapsed, 10, 0.92);
     if (isAtRest(motion) && isAtRest(pixelMotion)) {
       settleMotion();
-      return;
+      if (!sky?.ready) return;
+    } else {
+      renderMotion();
     }
-    renderMotion();
     motion.frameId = window.requestAnimationFrame(animateMotion);
   }
 
+  function startMotion() {
+    if (motion.frameId) return;
+    motion.lastTime = performance.now();
+    motion.frameId = window.requestAnimationFrame(animateMotion);
+  }
+
+  let sky = null;
+  let preparedPainting = null;
+
+  function skyLayer(tone) {
+    const layer = document.createElement("div");
+    layer.className = "sky-layer";
+    layer.dataset.skyTone = tone;
+    layer.setAttribute("aria-hidden", "true");
+    return layer;
+  }
+
+  function finishSky() {
+    if (!sky) return;
+    if (sky.light?.parentNode === sky.night || sky.light?.parentNode === sky.day) {
+      document.body.prepend(sky.light);
+    }
+    sky.day.remove();
+    sky.night.remove();
+    delete document.body.dataset.skyFrom;
+    delete document.body.dataset.skyTone;
+    sky.light?.style.removeProperty("opacity");
+    sky = null;
+  }
+
+  function drawSky() {
+    const { start, position, day, night, light, effects } = sky;
+    const daylight = Math.min(1, Math.max(0, position));
+    day.style.opacity = daylight;
+    const time = Math.abs(daylight - start) * 1000;
+    for (const effect of effects ?? []) effect.currentTime = time;
+    // Exchange stars and highlights while their canvas is transparent.
+    if (light) light.style.opacity = Math.abs(2 * daylight - 1);
+    const tone = daylight < 0.5 ? "dark" : "light";
+    // Once the ink matches the destination, inherit from the root again.
+    // A theme sync from another page then changes the ink and glass together.
+    const override = tone === appliedTheme ? "" : tone;
+    if (document.body.dataset.skyTone === override) return;
+    document.body.dataset.skyTone = override;
+    const activeLayer = tone === "dark" ? night : day;
+    if (light && light.parentNode !== activeLayer && !light.closest("dialog")) activeLayer.append(light);
+  }
+
+  function advanceSky(elapsed) {
+    // The first paint installs paused keyframes at the current exposure. Read
+    // them once on a frame, without forcing a layout inside the click handler.
+    sky.effects ??= document.getAnimations().filter((effect) => effect.animationName?.startsWith("sky-"));
+    // A second click changes the destination without throwing away velocity.
+    advanceSpring(sky, elapsed, 7.8, 0.9);
+    if (Math.abs(sky.position - sky.target) < 1 / 255 && Math.abs(sky.velocity) < 0.08) {
+      finishSky();
+      return;
+    }
+    drawSky();
+  }
+
+  function preparePainting(theme) {
+    // Warm just the other exposure on pointer or keyboard intent. Styles and
+    // scripts live beside one another even when the article is in posts/.
+    if (preparedPainting?.theme === theme) return preparedPainting.ready;
+    const property = theme === "light" ? "--day-painting" : "--night-painting";
+    const background = getComputedStyle(root).getPropertyValue(property).trim();
+    const source = background.match(/^url\("(.+)"\)$/)?.[1];
+    if (!source) return;
+    const image = new Image();
+    image.src = new URL(source, assetBase).href;
+    const ready = image.decode().catch(() => {
+      // Fade to the layer's fallback color and allow a retry next time.
+      if (preparedPainting?.image === image) preparedPainting = null;
+    });
+    preparedPainting = { theme, image, ready };
+    return ready;
+  }
+
+  async function transitionSky(from, to, ready) {
+    const target = to === "light" ? 1 : 0;
+    if (sky) {
+      sky.target = target;
+      if (sky.position === target) finishSky();
+      else drawSky();
+      return;
+    }
+
+    const start = from === "light" ? 1 : 0;
+    const transition = {
+      day: skyLayer("light"), night: skyLayer("dark"),
+      light: document.querySelector(".sky-light"),
+      start, position: start, target, velocity: 0, ready: false, effects: null,
+    };
+    sky = transition;
+    document.body.dataset.skyFrom = from;
+    document.body.prepend(sky.night, sky.day);
+    drawSky();
+
+    await ready;
+    // A second click can cancel this switch while the image decodes.
+    if (sky !== transition) return;
+    sky.ready = true;
+    startMotion();
+  }
+
   function applyTheme(theme, { animate = false } = {}) {
+    const previous = appliedTheme;
     appliedTheme = theme === "light" ? "light" : "dark";
     const isLight = appliedTheme === "light";
+    const moving = animate && !reducedMotion.matches && !document.hidden;
+    const changeSky = moving && previous !== appliedTheme && root.dataset.scene !== "lake";
+    // Resolve the responsive URL before invalidating the whole theme.
+    const painting = changeSky && !sky ? preparePainting(appliedTheme) : null;
     // Writing the same value back would only re-trigger the mutation observer.
     if (root.dataset.theme !== appliedTheme) root.dataset.theme = appliedTheme;
     if (metaThemeColor) metaThemeColor.content = themeColors[appliedTheme];
@@ -164,12 +279,12 @@
     }
     motion.target = isLight ? 1 : 0;
     pixelMotion.target = motion.target;
-    if (!animate || reducedMotion.matches || document.hidden) {
-      settleMotion();
-    } else if (!motion.frameId) {
-      motion.lastTime = performance.now();
-      motion.frameId = window.requestAnimationFrame(animateMotion);
+    if (!moving) {
+      stopMotion();
+      return;
     }
+    startMotion();
+    if (changeSky) transitionSky(previous, appliedTheme, painting);
   }
 
   function mount() {
@@ -186,6 +301,13 @@
     target.appendChild(button);
     applyTheme(appliedTheme);
 
+    function warmAlternate() {
+      if (!sky && !reducedMotion.matches && root.dataset.scene !== "lake") {
+        preparePainting(appliedTheme === "light" ? "dark" : "light");
+      }
+    }
+    button.addEventListener("pointerenter", warmAlternate);
+    button.addEventListener("focus", warmAlternate);
     button.addEventListener("click", () => {
       const nextTheme = appliedTheme === "light" ? "dark" : "light";
       try {
@@ -202,13 +324,22 @@
     }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   }
 
+  function stopMotion() {
+    finishSky();
+    settleMotion();
+  }
+
+  portrait.addEventListener("change", () => {
+    preparedPainting = null;
+    finishSky();
+  });
   reducedMotion.addEventListener("change", () => {
-    if (reducedMotion.matches) settleMotion();
+    if (reducedMotion.matches) stopMotion();
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) settleMotion();
+    if (document.hidden) stopMotion();
   });
-  window.addEventListener("pagehide", settleMotion);
+  window.addEventListener("pagehide", stopMotion);
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) applyTheme(getStoredTheme() || appliedTheme);
   });

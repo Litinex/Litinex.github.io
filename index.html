@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="dark" data-home>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,62 +7,68 @@
   <title>风迁夏回 | 个人博客</title>
   <meta name="description" content="一个关于写作、技术与日常观察的个人博客。记录长期学习、项目复盘和生活片段。">
   <meta name="robots" content="index,follow">
+  <!-- partial:theme-init -->
   <meta name="theme-color" content="#111318">
   <script>
     (() => {
       const root = document.documentElement;
       const meta = document.querySelector('meta[name="theme-color"]');
-      let theme = "";
+      let theme = "dark";
+      if (root.hasAttribute("data-home") && new URLSearchParams(location.search).has("season")) {
+        root.dataset.scene = "lake";
+        root.dataset.lake = "loading";
+        theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
       try {
         const stored = localStorage.getItem("blog-theme");
         if (stored === "light" || stored === "dark") theme = stored;
       } catch (error) {
-        // Storage can be blocked; fall back to the system preference.
+        // A blocked preference store leaves the initial sky intact.
       }
-      if (!theme) theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
       root.dataset.theme = theme;
-      root.dataset.lake = "loading";
       if (meta) meta.content = theme === "light" ? "#edf0f4" : "#111318";
     })();
   </script>
+  <!-- /partial:theme-init -->
   <link rel="canonical" href="https://yezizhuang.top/">
   <meta property="og:title" content="风迁夏回 | 个人博客">
   <meta property="og:description" content="一个关于写作、技术与日常观察的个人博客。记录长期学习、项目复盘和生活片段。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yezizhuang.top/">
-  <meta property="og:image" content="https://yezizhuang.top/assets/lake-morning.webp">
+  <meta property="og:image" content="https://yezizhuang.top/assets/sky-midnight.webp">
   <meta property="og:site_name" content="风迁夏回">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
   <!-- font-assets -->
-  <link rel="preload" href="assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/noto-serif-sc-3b7e71f962cd0418.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="assets/fonts/common.css?v=b0350269">
   <!-- /font-assets -->
-  <link rel="stylesheet" href="styles.css?v=b7c8b900">
+  <link rel="stylesheet" href="styles.css?v=35b0e341">
   <link rel="stylesheet" href="writing-heatmap.css?v=17b5f8ec">
   <link rel="stylesheet" href="lake-scene.css?v=75d3e7ac">
   <script src="lake-skiff.js?v=baaa0160" defer></script>
-  <script src="lake-scene.js?v=84c8328a" defer onerror="delete document.documentElement.dataset.lake"></script>
+  <script src="lake-scene.js?v=9fb6af75" defer onerror="delete document.documentElement.dataset.lake"></script>
+  <script src="sky-scene.js?v=54e48b1e" defer></script>
   <script src="ambient-background.js?v=355ba8ac" defer></script>
   <!-- partial:post-index -->
   <script src="post-order.js?v=4c86cad6" defer></script>
   <script src="posts-data.js?v=e0b7e89c" defer></script>
   <script src="article-index.js?v=6ce09988" defer></script>
-  <script src="quick-search.js?v=e060298f" defer></script>
+  <script src="quick-search.js?v=d4af0a24" defer></script>
   <!-- /partial:post-index -->
   <script src="music-playlist.js?v=dd8fb6e2" defer></script>
   <script src="music-player.js?v=3bd0e03f" defer></script>
-  <script src="hero-poem.js?v=4644bbc7" defer></script>
-  <script src="home-essays.js?v=31ba29ba" defer></script>
+  <script src="hero-poem.js?v=08fb5f3b" defer></script>
+  <script src="home-essays.js?v=2eb1aa22" defer></script>
   <script src="learning-progress.js?v=6daa5bc5" defer></script>
   <script src="writing-heatmap.js?v=d4eb918c" defer></script>
   <script src="views.js?v=452498db" defer></script>
-  <script src="theme-toggle.js?v=790264f4" defer></script>
+  <script src="theme-toggle.js?v=9ce8f37a" defer></script>
   <script src="page-transitions.js?v=909c2440" defer></script>
-  <script src="surface-highlights.js?v=46fd80c0" defer></script>
+  <script src="surface-highlights.js?v=ff96e4e9" defer></script>
   <script src="site-uptime.js?v=2fc99771" defer></script>
   <script type="application/ld+json">
     {
@@ -112,34 +118,78 @@
       </a>
       <div class="header-actions">
         <nav class="site-nav" aria-label="主导航">
-          <a href="index.html" aria-current="page">主页</a>
-          <a href="archive.html">归档</a>
-          <a href="about.html">关于</a>
+          <a href="index.html" aria-current="page">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7.5 9 7.5v9a2 2 0 0 1-2 2h-5v-7h-4v7H5a2 2 0 0 1-2-2Z"/></svg>
+            主页
+          </a>
+          <a href="archive.html">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9M3 4h18v5H3zM9 13h6"/></svg>
+            归档
+          </a>
+          <a href="about.html">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
+            关于
+          </a>
         </nav>
       </div>
     </header>
     <!-- /partial:site-header -->
 
-    <section class="site-banner home-banner" aria-label="首页横幅">
+    <section class="site-banner home-banner" aria-label="今日诗句">
       <canvas class="lake-scene" aria-hidden="true"></canvas>
       <div class="site-banner-content">
-        <h1 data-hero-poem>行到水穷处，<br>坐看云起时。</h1>
-        <p class="hero-poem-source" data-hero-poem-source>王维 ·《终南别业》</p>
-        <a class="hero-link" href="#essays">
-          <svg class="hero-link-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M8 3v10M4.5 9.5 8 13l3.5-3.5"/>
+        <h1 data-hero-poem aria-live="polite" aria-atomic="true">行到水穷处，<br><span>坐看云起时。</span></h1>
+        <div class="poem-credit">
+          <p class="hero-poem-source" data-hero-poem-source>王维 ·《终南别业》</p>
+          <button type="button" data-change-poem aria-label="换一句诗" title="换一句诗" hidden>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 4v5h-5M4 20v-5h5M4 9a8.4 8.4 0 0 1 14-3l2 3M20 15a8.4 8.4 0 0 1-14 3l-2-3"/>
+            </svg>
+          </button>
+        </div>
+        <div class="hero-actions">
+          <a class="hero-link" href="#essays">
+            翻阅文章
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 3v14M4.5 11.5 10 17l5.5-5.5"/>
+            </svg>
+          </a>
+          <a class="random-essay" data-random-essay hidden>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h2c5 0 7 12 12 12h4m-3-3 3 3-3 3M3 18h2c1.7 0 3-1 4.5-3m5-6c1.2-2 2-3 4-3h2.5M18 3l3 3-3 3"/>
+            </svg>
+            随机一篇
+          </a>
+        </div>
+      </div>
+      <div class="sky-controls" hidden>
+        <button type="button" data-sky-motion aria-label="暂停动效" title="暂停动效">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path class="sky-pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+            <path class="sky-play" d="M7 4.6a.8.8 0 0 1 1.2-.7l12 7.4a.8.8 0 0 1 0 1.4l-12 7.4a.8.8 0 0 1-1.2-.7z"/>
           </svg>
-          <span>翻阅文章</span>
-        </a>
+        </button>
+        <button type="button" data-sky-view aria-haspopup="dialog" aria-label="全屏观景" title="全屏观景">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path class="sky-expand" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+            <path class="sky-collapse" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>
+          </svg>
+        </button>
       </div>
     </section>
+    <dialog class="sky-viewer" aria-label="云宫观景"></dialog>
 
     <main class="page-main fuwari-main">
       <div class="fuwari-grid editorial-book-flow">
         <div class="content-column">
           <section class="post-feed" id="essays">
             <div class="section-heading editorial-rule-head">
-              <h2>近期文章</h2>
+              <h2>
+                <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 21 16 8M6 18l1-7L15 3a4.25 4.25 0 0 1 6 6l-2 2h-4l2 2-4 4-7 1Z"/>
+                </svg>
+                近期文章
+              </h2>
               <a class="text-link" href="archive.html">
                 全部 <span data-home-post-count>0</span> 篇
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -183,17 +233,19 @@
             <div class="colophon-author">
               <a href="about.html" aria-label="关于风迁夏回">
                 <picture>
-                  <source type="image/webp" srcset="assets/avatar.webp 512w" sizes="60px">
-                  <img class="colophon-avatar" src="assets/avatar.jpg?v=a5f97371" alt="风迁夏回头像" width="60" height="60" decoding="async">
+                  <source type="image/webp" srcset="assets/avatar.webp 512w" sizes="84px">
+                  <img class="colophon-avatar" src="assets/avatar.jpg?v=a5f97371" alt="风迁夏回头像" width="84" height="84" decoding="async">
                 </picture>
               </a>
+              <strong><a href="about.html">风迁夏回</a></strong>
               <p class="colophon-sign">May all the beauty be blessed.</p>
             </div>
             <p class="colophon-motto">记录长期学习、算法复盘与日常观察。</p>
-            <p class="colophon-meta">
-              始于 2026 年春 · 已录 <strong data-home-post-count>0</strong> 篇 ·
-              <span class="site-uptime">已行 <span class="site-uptime-value" data-site-uptime data-site-start="2026-04-25T20:42:08+08:00">0 日</span></span>
-            </p>
+            <div class="colophon-meta">
+              <a href="archive.html"><strong data-home-post-count>0</strong>文章</a>
+              <a href="#series"><strong data-series-count>0</strong>系列</a>
+              <span class="site-uptime" title="始于 2026 年春"><strong class="site-uptime-value" data-site-uptime data-site-start="2026-04-25T20:42:08+08:00">0 日</strong>已行</span>
+            </div>
           </section>
 
           <section class="colophon-index">
@@ -217,7 +269,7 @@
             </form>
           </section>
 
-          <section class="colophon-tracks" data-colophon-tracks hidden>
+          <section class="colophon-tracks" id="series" data-colophon-tracks hidden>
             <h3>系列导读</h3>
             <ul class="colophon-track-list" data-colophon-track-list></ul>
           </section>
@@ -232,7 +284,6 @@
 
     <footer class="site-footer">
       <p>© 2026 风迁夏回</p>
-      <span class="site-footer-links"><a href="feed.xml" data-no-transition="true">RSS</a><span aria-hidden="true"> · </span><a href="about.html">自序与通信</a></span>
     </footer>
   </div>
 </body>

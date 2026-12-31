@@ -2,7 +2,7 @@
   const motionAllowed = window.matchMedia(
     "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
   );
-  const surfaceSelector = ".profile-card, .music-player";
+  const surfaceSelector = ".site-header, .article-toolbar, .colophon-about, .music-player";
   let activeSurface = null;
   let frameId = 0;
   let pointerX = 0;

@@ -8,6 +8,7 @@
 - `posts/`：文章页面，每篇一个 HTML
 - `posts-data.js`：所有文章的元数据（标题、日期、分类、标签、系列等），首页、归档、推荐和站点地图都从这里读取
 - `partials/`：公共片段，构建时自动填进各个页面
+  - `theme-init.html`：在载入样式前选定日夜和首页景色
   - `site-header.html`：根目录页面的页头导航
   - `article-header.html`：文章页的页头导航
   - `article-assets.html`：文章页统一引用的样式和脚本
@@ -50,9 +51,21 @@ node scripts/build-site-assets.js
 
 页头只显示「风迁夏回」四个字，个人头像留在作者资料区。诗句下方保留作者和出处，不放个人印章。首页和归档用标题、摘要、日期和阅读时间组织文章，不显示装饰性缩略图。图表和示例图片放在正文中需要解释的地方，配上说明文字。构建仍保留已有的 `post-covers-data.js` 插图索引，文章列表不会请求它。
 
-### 首页山水
+### 星空云宫
 
-`lake-scene.js` 按访客当地日期选景。3 月入春，6 月入夏，9 月入秋，12 月入冬。用 `/?season=spring`、`/?season=summer`、`/?season=autumn` 或 `/?season=winter` 可以预览各季，移除参数即恢复自动选择。日夜随原有主题开关变化。
+首次访问默认显示星空，导航栏的月亮和太阳可以切换日夜。所有页面共用 `blog-theme` 偏好。首页可换诗、随机读一篇文章，也可在右下角暂停动效或进入观景模式。夜间点击天空可以引出流星，按 Esc 或点击收起按钮返回。
+
+横竖两版各用一幅 Krea2 星空原画固定构图。晨景取色自作者的云宫原画，用同一套 Krea2 工作流绘制晨空，再在 ComfyUI 中按天际线合成。夜景单独调整屋瓦、墙面和石阶的曝光，窗格、廊下和灯笼的暖光保留在底图中。浏览器按屏幕宽高比选择 `assets/sky-*.webp`，横版 2048 × 1152，竖版 1152 × 2048。每对底图共用裁切、建筑轮廓和瀑布坐标。更新夜景时，把 `styles.css` 中对应图片的版本号改为文件 SHA-256 前八位。
+
+`sky-scene.js` 按原图坐标记录屋檐轮廓与窗灯位置。星点和流星经过屋檐时会被挡住，窗光和庭灯独立变化。更换构图时应同步调整这些坐标。运行 `node scripts/test-sky-night-lighting.js` 比较昼夜外墙和窗灯亮度，`node scripts/test-sky-night-motion.js` 检查流星遮挡与窗光变化。
+
+切换外观时，`theme-toggle.js` 等待目标底图解码，再按同一进度调整天空、玻璃和诗句。中途再次点击会从当前位置折返。运行 `node scripts/test-sky-alignment.js` 检查屋檐与露台是否对齐，`node scripts/test-sky-transition.js` 检查慢加载和中途折返，`node scripts/test-theme-smoothness.js` 检查诗句是否闪变。
+
+`sky-scene.js` 用透明 Canvas 叠加光效，观景模式共用这块画布。滚出首屏或切到其他标签页时停止绘制。手动暂停会保存在本机，开启系统“减少动态效果”时首次进入保持静态。运行 `node scripts/test-sky-scene.js` 检查日夜、手机构图、动效开关与观景交互。
+
+### 四季湖景
+
+在首页地址后加 `?season=auto` 可打开四季湖景。`lake-scene.js` 按访客当地日期选景。3 月入春，6 月入夏，9 月入秋，12 月入冬。用 `/?season=spring`、`/?season=summer`、`/?season=autumn` 或 `/?season=winter` 可以预览各季，移除参数即回到星空云宫。日夜随主题开关变化。
 
 四季底图以 ImageGen 生成的山水构图为参考，通过本地 ComfyUI 的 Krea 2 Turbo 重绘山林和湖面。日月、飞鸟、水光、涟漪和季节动效由 Canvas 绘制。
 

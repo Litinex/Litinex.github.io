@@ -36,7 +36,13 @@ async function checkNavigation(page, origin) {
   const nav = await page.locator(".site-nav").boundingBox();
   await scrollLineTo(page, ".essay-title", nav.y + nav.height / 2);
   const visible = PNG.sync.read(await header.screenshot());
-  await page.locator(".page-main").evaluate((main) => { main.style.visibility = "hidden"; });
+  // Keep the glass panels and their outlines in both samples. Only remove the ink.
+  await page.addStyleTag({ content: `
+    .page-main, .page-main * {
+      -webkit-text-fill-color: transparent !important;
+      text-shadow: none !important;
+    }
+  ` });
   const hidden = PNG.sync.read(await header.screenshot());
   const bleed = countBleedPixels(visible, hidden);
   return bleed > 20 ? `${bleed} high-contrast pixels from article text show through the navigation` : "";
@@ -99,6 +105,9 @@ async function run() {
   try {
     browser = await chromium.launch({ executablePath: browserExecutablePath() });
     const page = await browser.newPage({ reducedMotion: "reduce" });
+    await page.addInitScript(() => {
+      localStorage.setItem("blog-theme", matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    });
     await page.route("**/*", (route) =>
       new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     const failures = [];

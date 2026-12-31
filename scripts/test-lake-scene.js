@@ -22,7 +22,7 @@ async function checkCalendar(context, origin) {
     ["01-01", 390, "winter"],
     ["02-28", 1440, "winter", "?season=unknown"],
   ];
-  for (const [date, width, season, query = ""] of cases) {
+  for (const [date, width, season, query = "?season=auto"] of cases) {
     // Resizing a loaded homepage can start a second painting request during navigation.
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date(`2026-${date}T00:05:00+08:00`));

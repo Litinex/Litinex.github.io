@@ -1,0 +1,21 @@
+<meta name="theme-color" content="#111318">
+<script>
+  (() => {
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    let theme = "dark";
+    if (root.hasAttribute("data-home") && new URLSearchParams(location.search).has("season")) {
+      root.dataset.scene = "lake";
+      root.dataset.lake = "loading";
+      theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    try {
+      const stored = localStorage.getItem("blog-theme");
+      if (stored === "light" || stored === "dark") theme = stored;
+    } catch (error) {
+      // A blocked preference store leaves the initial sky intact.
+    }
+    root.dataset.theme = theme;
+    if (meta) meta.content = theme === "light" ? "#edf0f4" : "#111318";
+  })();
+</script>

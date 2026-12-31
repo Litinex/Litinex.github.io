@@ -1,5 +1,6 @@
 (() => {
   const root = document.documentElement;
+  if (root.dataset.scene !== "lake") return;
   const canvas = document.querySelector(".lake-scene");
   const banner = canvas.closest(".home-banner");
   const ctx = canvas.getContext("2d");

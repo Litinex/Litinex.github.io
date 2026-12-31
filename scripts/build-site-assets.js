@@ -9,7 +9,7 @@ const rootDir = path.resolve(__dirname, "..");
 const baseUrl = "https://yezizhuang.top";
 const siteTitle = "风迁夏回";
 const siteDescription = "一个关于写作、技术与日常观察的个人博客。记录长期学习、项目复盘和生活片段。";
-const defaultOgImage = `${baseUrl}/assets/lake-morning.webp`;
+const defaultOgImage = `${baseUrl}/assets/sky-midnight.webp`;
 
 const staticPages = [
   { path: "/", lastmod: "2026-06-20", changefreq: "weekly", priority: "1.0", useLatestPostDate: true },

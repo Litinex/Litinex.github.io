@@ -43,6 +43,21 @@ function measureTransition(png, layout) {
   };
 }
 
+// A roof or a star can cross a probe. A seam shifts the whole row in the
+// same direction, unlike isolated edges and fine texture in the painting.
+function measurePaintedSeam(png, bannerBottom) {
+  const row = Math.ceil(bannerBottom);
+  return Math.max(...[0, 1, 2].map((channel) => {
+    const difference = [];
+    for (let x = 0; x < png.width; x++) {
+      const offset = (row * png.width + x) * 4 + channel;
+      difference.push(png.data[offset] - png.data[offset - png.width * 4]);
+    }
+    difference.sort((a, b) => a - b);
+    return Math.abs(difference[Math.floor(png.width / 2)]);
+  }));
+}
+
 async function run() {
   const server = createStaticServer();
   await listen(server, 0);
@@ -63,8 +78,12 @@ async function run() {
 
       for (const theme of ["dark", "light"]) {
         const scenario = `${viewport.width}px ${theme}`;
-        const layout = await page.evaluate((nextTheme) => {
+        const layout = await page.evaluate(async (nextTheme) => {
           document.documentElement.dataset.theme = nextTheme;
+          const background = getComputedStyle(document.body, "::before").backgroundImage;
+          const painting = new Image();
+          painting.src = background.match(/url\("([^"]+)"\)/)[1];
+          await painting.decode();
           const banner = document.querySelector(".home-banner").getBoundingClientRect();
           const main = document.querySelector(".page-main").getBoundingClientRect();
           return {
@@ -75,11 +94,21 @@ async function run() {
           };
         }, theme);
         const screenshot = await page.screenshot();
+        const seam = measurePaintedSeam(PNG.sync.read(screenshot), layout.bannerBottom);
+        if (seam > maxSeamDifference) {
+          failures.push(`${scenario}: visible seam across the painting (${seam} > ${maxSeamDifference}).`);
+        }
         if (process.env.TRANSITION_SCREENSHOT_DIR) {
           await page.screenshot({ path: path.join(process.env.TRANSITION_SCREENSHOT_DIR,
             `home-transition-${viewport.width}-${theme}.png`) });
         }
-        const measurement = measureTransition(PNG.sync.read(screenshot), layout);
+        // Repeat the original, strict per-pixel edge checks on a flat sky.
+        // Retain the real page geometry, shadows, tint and gradient layers.
+        const flatSky = await page.addStyleTag({ content: `
+          :root { --sky: linear-gradient(#8296b5, #8296b5) !important; }
+        ` });
+        const measurement = measureTransition(PNG.sync.read(await page.screenshot()), layout);
+        await flatSky.evaluate((node) => node.remove());
         console.log(`${scenario}: rectangle edge=${measurement.edgeDifference}, bottom seam=${measurement.seamDifference}`);
         if (measurement.edgeDifference > maxEdgeDifference) {
           failures.push(`${scenario}: visible rectangle edge (${measurement.edgeDifference} > ${maxEdgeDifference}).`);

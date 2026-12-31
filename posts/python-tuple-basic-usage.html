@@ -7,46 +7,52 @@
   <title>Python 元组 tuple，用成绩单练习统计 | 风迁夏回</title>
   <meta name="description" content="先练元组的索引、切片、count 和 index，再用十行成绩单计算个人总分、各科统计和优秀学生名单。">
   <meta name="robots" content="index,follow">
+  <!-- partial:theme-init -->
   <meta name="theme-color" content="#111318">
   <script>
     (() => {
       const root = document.documentElement;
       const meta = document.querySelector('meta[name="theme-color"]');
-      let theme = "";
+      let theme = "dark";
+      if (root.hasAttribute("data-home") && new URLSearchParams(location.search).has("season")) {
+        root.dataset.scene = "lake";
+        root.dataset.lake = "loading";
+        theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
       try {
         const stored = localStorage.getItem("blog-theme");
         if (stored === "light" || stored === "dark") theme = stored;
       } catch (error) {
-        // Storage can be blocked; fall back to the system preference.
+        // A blocked preference store leaves the initial sky intact.
       }
-      if (!theme) theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
       root.dataset.theme = theme;
       if (meta) meta.content = theme === "light" ? "#edf0f4" : "#111318";
     })();
   </script>
+  <!-- /partial:theme-init -->
   <link rel="canonical" href="https://yezizhuang.top/posts/python-tuple-basic-usage.html">
   <meta property="og:title" content="Python 元组 tuple，用成绩单练习统计 | 风迁夏回">
   <meta property="og:description" content="先练元组的索引、切片、count 和 index，再用十行成绩单计算个人总分、各科统计和优秀学生名单。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://yezizhuang.top/posts/python-tuple-basic-usage.html">
-  <meta property="og:image" content="https://yezizhuang.top/assets/lake-morning.webp">
+  <meta property="og:image" content="https://yezizhuang.top/assets/sky-midnight.webp">
   <meta property="og:site_name" content="风迁夏回">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <!-- font-assets -->
-  <link rel="preload" href="../assets/fonts/noto-serif-sc-959b3e1a2239c663.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/noto-serif-sc-3b7e71f962cd0418.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/fonts/fallback.css?v=dbc4f18c">
-  <link rel="stylesheet" href="../assets/fonts/common.css?v=9ffa4e7e">
+  <link rel="stylesheet" href="../assets/fonts/common.css?v=b0350269">
   <link rel="stylesheet" href="../assets/fonts/page-python-tuple-basic-usage.css?v=61d75885">
   <!-- /font-assets -->
   <!-- partial:article-assets -->
   <link rel="alternate" type="application/rss+xml" title="风迁夏回" href="https://yezizhuang.top/feed.xml">
-  <link rel="stylesheet" href="../styles.css?v=b7c8b900">
+  <link rel="stylesheet" href="../styles.css?v=35b0e341">
   <script src="../post-order.js?v=4c86cad6" defer></script>
   <script src="../posts-data.js?v=e0b7e89c" defer></script>
   <script src="../article-index.js?v=6ce09988" defer></script>
-  <script src="../quick-search.js?v=e060298f" defer></script>
+  <script src="../quick-search.js?v=d4af0a24" defer></script>
   <script src="../related-posts-data.js?v=505db967" defer></script>
   <script src="../taxonomy.js?v=205285a8" defer></script>
   <script src="../article-images.js?v=2d5510b7" defer></script>
@@ -58,9 +64,9 @@
   <script src="../music-playlist.js?v=dd8fb6e2" defer></script>
   <script src="../music-player.js?v=3bd0e03f" defer></script>
   <script src="../views.js?v=452498db" defer></script>
-  <script src="../theme-toggle.js?v=790264f4" defer></script>
+  <script src="../theme-toggle.js?v=9ce8f37a" defer></script>
   <script src="../page-transitions.js?v=909c2440" defer></script>
-  <script src="../surface-highlights.js?v=46fd80c0" defer></script>
+  <script src="../surface-highlights.js?v=ff96e4e9" defer></script>
   <!-- /partial:article-assets -->
   <script type="application/ld+json">
     {
@@ -92,9 +98,18 @@
       </a>
       <div class="header-actions">
         <nav class="article-site-nav" aria-label="主导航">
-          <a href="../index.html">主页</a>
-          <a href="../archive.html" aria-current="true">归档</a>
-          <a href="../about.html">关于</a>
+          <a href="../index.html">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7.5 9 7.5v9a2 2 0 0 1-2 2h-5v-7h-4v7H5a2 2 0 0 1-2-2Z"/></svg>
+            主页
+          </a>
+          <a href="../archive.html" aria-current="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9M3 4h18v5H3zM9 13h6"/></svg>
+            归档
+          </a>
+          <a href="../about.html">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
+            关于
+          </a>
         </nav>
       </div>
     </header>

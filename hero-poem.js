@@ -2,6 +2,7 @@
   const target = document.querySelector("[data-hero-poem]");
   if (!target) return;
   const sourceTarget = document.querySelector("[data-hero-poem-source]");
+  const changeButton = document.querySelector("[data-change-poem]");
 
   const setTitle = (poem) => {
     const base = (document.title || "").split("|")[0].trim() || "风迁夏回";
@@ -39,10 +40,12 @@
     target.classList.toggle("is-long-verse", poem.length > 12);
     if (parts.length === 2 && parts[0].length >= 4 && parts[1].length >= 4) {
       target.textContent = "";
+      const secondLine = document.createElement("span");
+      secondLine.textContent = parts[1];
       target.append(
         document.createTextNode(`${parts[0]}，`),
         document.createElement("br"),
-        document.createTextNode(parts[1])
+        secondLine
       );
       return;
     }
@@ -66,9 +69,20 @@
     }
   };
 
+  const controller = new AbortController();
+  let manualSelection = false;
+  if (changeButton) {
+    changeButton.hidden = false;
+    changeButton.addEventListener("click", () => {
+      manualSelection = true;
+      controller.abort();
+      const choices = fallbackPoems.filter(entry => entry.content !== target.textContent);
+      setPoem(choices[Math.floor(Math.random() * choices.length)]);
+    });
+  }
+
   const requestPoem = async () => {
     const endpoint = "https://v1.jinrishici.com/all.json";
-    const controller = new AbortController();
     const timeoutMs = 2500;
     const timer = window.setTimeout(() => controller.abort(), timeoutMs);
 
@@ -84,6 +98,7 @@
       }
 
       const data = await response.json();
+      if (manualSelection) return;
       const content = (data && data.content ? String(data.content) : "").trim();
       if (!content) {
         throw new Error("Empty poem content");
@@ -95,7 +110,7 @@
         origin: data && data.origin ? String(data.origin) : "",
       });
     } catch (error) {
-      setPoem(pickFallback());
+      if (!manualSelection) setPoem(pickFallback());
     } finally {
       window.clearTimeout(timer);
     }

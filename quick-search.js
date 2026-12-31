@@ -15,8 +15,9 @@
   trigger.setAttribute("aria-label", "快速找文章");
   trigger.setAttribute("aria-haspopup", "dialog");
   trigger.setAttribute("aria-keyshortcuts", "Control+k Meta+k");
-  trigger.title = "快速找文章 (" + (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl + K") + ")";
-  trigger.innerHTML = icon;
+  const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
+  trigger.title = `快速找文章 (${shortcut})`;
+  trigger.innerHTML = `${icon}<span>搜索文章</span><kbd>${shortcut}</kbd>`;
   actions.appendChild(trigger);
 
   const dialog = document.createElement("dialog");
