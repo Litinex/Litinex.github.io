@@ -216,7 +216,7 @@ body[data-sky-from] :is(.post-feed, .activity-card, .continue-learning-card, .co
   .about-content, .preface-sidebar, .article-toc, .hero-link) {
   animation: sky-glass var(--sky-playback);
 }
-body[data-sky-from] :is(.site-header, .article-toolbar, .sky-controls button) {
+body[data-sky-from] :is(.site-header, .article-toolbar) {
   animation: sky-chrome var(--sky-playback);
 }
 body[data-sky-from] .article-shell::before { animation: sky-paper var(--sky-playback); }
@@ -1637,75 +1637,61 @@ html:has(.quick-search[open]) { overflow: hidden; }
   }
 }
 
-/* The framed view and the full painting use the same moving light layer. */
-.sky-light {
+/* CSS keeps the correct still visible until the first complete frame. */
+.sky-painting, .sky-light {
   z-index: -3;
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
+  visibility: hidden;
 }
-.sky-controls {
-  position: absolute;
-  right: var(--outer-gutter);
-  bottom: 6px;
-  display: flex;
-  gap: 9px;
-}
-.sky-controls button {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid var(--glass-edge);
-  color: var(--ink-strong);
-  --pane-light: var(--glint);
-  background: linear-gradient(130deg, var(--pane-light), transparent), var(--chrome);
-  box-shadow: inset 0 1px 0 var(--glint), var(--shadow-soft);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-.sky-controls button:hover { color: var(--gold); background-color: var(--surface-strong); }
-.sky-controls button:active { scale: .95; }
-.sky-controls :is(.sky-play, .sky-collapse),
-.sky-controls [data-paused] .sky-pause,
-.sky-viewer .sky-expand { display: none; }
-.sky-controls [data-paused] .sky-play, .sky-viewer .sky-collapse { display: block; }
+body[data-palace] > :is(.sky-painting, .sky-light) { visibility: visible; }
 
-html:has(.sky-viewer[open]) { overflow: hidden; }
-.sky-viewer {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: none;
-  background: var(--bg) var(--sky) var(--sky-x) var(--sky-y) / cover no-repeat;
+/* When the sky is playing, crossfade only the reading veils. */
+body[data-palace][data-sky-from]::after { opacity: 0; }
+body[data-palace] > .sky-layer { background: transparent; }
+body[data-palace] > .sky-layer::before { content: none; }
+
+/* The upper veil follows the painting while the lower one protects the
+   reader's chosen glass tone. Neither the header nor the feed cycles. */
+body[data-palace]::after, body[data-palace] > .sky-layer::after {
+  background: linear-gradient(transparent calc(var(--sky-height) * .64), var(--sky-shadow) calc(var(--sky-height) + 135px));
 }
-.sky-viewer::backdrop { background: var(--bg); }
-.sky-viewer .sky-light { z-index: 0; }
-.sky-viewer .sky-controls {
-  bottom: calc(env(safe-area-inset-bottom) + 24px);
-  right: calc(env(safe-area-inset-right) + 24px);
+.home-banner[data-sky-tone] {
+  --sky-playback: 1s linear calc((var(--dusk) - 1) * 1s) paused both;
 }
-@media (max-width: 700px) {
-  .sky-controls { gap: 7px; }
-  .sky-controls button { width: 38px; height: 38px; }
+.home-banner[data-sky-tone] .site-banner-content { animation: sky-verse var(--sky-playback); }
+.home-banner[data-sky-tone] .hero-link { animation: sky-glass var(--sky-playback); }
+.home-banner[data-sky-tone]::before, .home-banner[data-sky-tone]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: calc(0px - var(--toolbar-height) - var(--header-y)) 0 auto;
+  height: calc(var(--sky-height) + 95px);
+  mask-image: linear-gradient(black 57%, transparent);
+}
+.home-banner[data-sky-tone]::before {
+  background: linear-gradient(90deg, rgb(247 249 255 / 84%) 10%, rgb(245 248 255 / 56%) 38%, transparent 65%);
+  opacity: calc(1 - var(--dusk));
+}
+.home-banner[data-sky-tone]::after {
+  background: linear-gradient(90deg, rgb(5 16 40 / 64%) 10%, rgb(5 16 40 / 34%) 40%, transparent 63%);
+  opacity: var(--dusk);
 }
 @media (max-aspect-ratio: 9/10) {
-  .home-banner .sky-controls {
-    left: max(5vw, var(--gutter));
-    right: auto;
-    bottom: 2px;
+  body[data-palace]::after, body[data-palace] > .sky-layer::after {
+    background: linear-gradient(transparent calc(var(--sky-height) * .7), var(--sky-shadow) calc(var(--sky-height) + 80px));
   }
+  .home-banner[data-sky-tone]::before, .home-banner[data-sky-tone]::after {
+    mask-image: radial-gradient(ellipse 96% calc(.5 * var(--sky-height)) at 30% calc(.31 * var(--sky-height)), black 18%, transparent);
+  }
+  .home-banner[data-sky-tone]::before { background: rgb(247 249 255 / 86%); }
+  .home-banner[data-sky-tone]::after { background: rgb(5 16 40 / 67%); }
 }
+
 @media (orientation: landscape) and (max-height: 500px) {
   html:not([data-scene]) .home-page { --sky-height: 110svh; }
   html:not([data-scene]) .home-banner {

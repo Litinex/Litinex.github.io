@@ -175,39 +175,35 @@
 
   function finishSky() {
     if (!sky) return;
-    if (sky.light?.parentNode === sky.night || sky.light?.parentNode === sky.day) {
-      document.body.prepend(sky.light);
-    }
     sky.day.remove();
     sky.night.remove();
     delete document.body.dataset.skyFrom;
     delete document.body.dataset.skyTone;
-    sky.light?.style.removeProperty("opacity");
     sky = null;
   }
 
   function drawSky() {
-    const { start, position, day, night, light, effects } = sky;
+    const { start, position, day, night, effects } = sky;
     const daylight = Math.min(1, Math.max(0, position));
     day.style.opacity = daylight;
     const time = Math.abs(daylight - start) * 1000;
     for (const effect of effects ?? []) effect.currentTime = time;
-    // Exchange stars and highlights while their canvas is transparent.
-    if (light) light.style.opacity = Math.abs(2 * daylight - 1);
+    // The live painting supplies its own exposure behind the two text veils.
+    if (document.body.dataset.palace) night.style.opacity = 1 - daylight;
     const tone = daylight < 0.5 ? "dark" : "light";
     // Once the ink matches the destination, inherit from the root again.
     // A theme sync from another page then changes the ink and glass together.
     const override = tone === appliedTheme ? "" : tone;
     if (document.body.dataset.skyTone === override) return;
     document.body.dataset.skyTone = override;
-    const activeLayer = tone === "dark" ? night : day;
-    if (light && light.parentNode !== activeLayer && !light.closest("dialog")) activeLayer.append(light);
   }
 
   function advanceSky(elapsed) {
     // The first paint installs paused keyframes at the current exposure. Read
     // them once on a frame, without forcing a layout inside the click handler.
-    sky.effects ??= document.getAnimations().filter((effect) => effect.animationName?.startsWith("sky-"));
+    sky.effects ??= document.getAnimations().filter((effect) =>
+      effect.animationName?.startsWith("sky-") && !effect.effect.target.closest(".home-banner[data-sky-tone]")
+    );
     // A second click changes the destination without throwing away velocity.
     advanceSpring(sky, elapsed, 7.8, 0.9);
     if (Math.abs(sky.position - sky.target) < 1 / 255 && Math.abs(sky.velocity) < 0.08) {
@@ -220,6 +216,7 @@
   function preparePainting(theme) {
     // Warm just the other exposure on pointer or keyboard intent. Styles and
     // scripts live beside one another even when the article is in posts/.
+    if (document.body.dataset.palace) return;
     if (preparedPainting?.theme === theme) return preparedPainting.ready;
     const property = theme === "light" ? "--day-painting" : "--night-painting";
     const background = getComputedStyle(root).getPropertyValue(property).trim();
@@ -247,7 +244,6 @@
     const start = from === "light" ? 1 : 0;
     const transition = {
       day: skyLayer("light"), night: skyLayer("dark"),
-      light: document.querySelector(".sky-light"),
       start, position: start, target, velocity: 0, ready: false, effects: null,
     };
     sky = transition;

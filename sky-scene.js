@@ -1,23 +1,19 @@
 (() => {
   const root = document.documentElement;
   const banner = document.querySelector(".home-banner");
-  const controls = banner?.querySelector(".sky-controls");
-  const viewer = document.querySelector(".sky-viewer");
-  if (!controls || !viewer || root.dataset.scene === "lake") return;
+  if (!banner || root.dataset.scene === "lake" || !window.createSkyPainting || !window.createSkyEffects) return;
 
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  canvas.className = "sky-light";
-  canvas.setAttribute("aria-hidden", "true");
-  document.body.prepend(canvas);
-
-  const motionButton = controls.querySelector("[data-sky-motion]");
-  const viewButton = controls.querySelector("[data-sky-view]");
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const pauseKey = "blog-sky-paused";
-  const tau = 2 * Math.PI;
-  const random = (low, high) => low + Math.random() * (high - low);
+  const base = document.currentScript.src;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let staticMode = reduced.matches;
+  const period = 30;
+  const sunsetEnd = 10.8;
+  const lanternStart = 10.25;
+  const maxPixels = 2780000;
+  const masks = {
+    landscape: ["sky-masks-8f48292b.webp", "sky-light-c881be7a.webp"],
+    portrait: ["sky-masks-mobile-641fb166.webp", "sky-light-mobile-f8c1829c.webp"],
+  };
 
   // Coordinates belong to the paintings. Map them with the same cover crop as CSS.
   const landmarks = {
@@ -48,8 +44,6 @@
       ],
       dawn: [[1418, 262, 31], [1472, 267, 45], [1527, 230, 28], [1374, 371, 22], [1829, 345, 19]],
       falls: [[767, 844, 209], [786, 849, 270], [804, 847, 188], [826, 847, 142]],
-      // Height of the mist, width, drift in painting pixels per second.
-      mist: [[522, 520, 13], [664, 760, -24], [805, 980, 30]],
     },
     portrait: {
       skyline: [
@@ -70,367 +64,268 @@
       lanterns: [[358, 1439], [475, 1462], [617, 1463], [653, 1323], [778, 1333], [910, 1340]],
       dawn: [[826, 1112, 32], [876, 1119, 41], [922, 1097, 27], [770, 1214, 17], [1080, 1139, 22]],
       falls: [[766, 1378, 106], [793, 1378, 150], [820, 1380, 115], [835, 1381, 98]],
-      mist: [[1220, 530, 15], [1410, 670, -20], [1595, 820, 32]],
     },
   };
 
-  let width, height, artwork, scale, left, top, night, frameInterval, skyClip;
-  let stars = [];
-  let embers = [];
-  let trails = [];
-  let nextMeteor;
-  let elapsed = 0;
+  function smooth(start, end, value) {
+    const ratio = Math.max(0, Math.min(1, (value - start) / (end - start)));
+    return ratio * ratio * (3 - 2 * ratio);
+  }
+
+  function wantsNight() {
+    return root.dataset.theme === "light" ? 0 : 1;
+  }
+
+  // Never write the automatic exposure back to the reader's theme preference.
+  // Wind, water and flicker run on continuous time, independent of the sun.
+  let time = 0;
+  let night = wantsNight();
+  let phase = night ? sunsetEnd : 0;
+  let shift = null;
+  let lastLaunch = -Infinity;
+  function followTheme() {
+    const target = wantsNight();
+    if (!running()) {
+      night = target;
+      phase = target ? sunsetEnd : 0;
+      shift = null;
+      if (document.body.dataset.palace && !document.hidden) draw(0);
+      return;
+    }
+    if (!shift && target === night) return;
+    shift = { from: night, target, start: time };
+  }
+
+  function advance(seconds) {
+    time += seconds;
+    phase = (phase + seconds) % period;
+    if (!shift) {
+      const sunset = smooth(6.65, sunsetEnd, phase);
+      const sunrise = smooth(23.45, 28.35, phase);
+      night = sunset * (1 - sunrise);
+      return;
+    }
+
+    // Handle a second switch from the visible exposure, even mid-sunset.
+    const ratio = Math.min(1, (time - shift.start) / 1.08);
+    const progress = 1 - (1 - ratio) ** 1.5;
+    night = shift.from + (shift.target - shift.from) * progress;
+    if (progress === 1) {
+      phase = shift.target ? sunsetEnd : period - 1.45;
+      if (shift.target) lastLaunch = time;
+      shift = null;
+    }
+  }
+
+  let lastTint;
+  function shadeVerse() {
+    // Only the verse follows the sun. Do not re-style the article list,
+    // navigation or the rest of the document on each frame.
+    if (night === lastTint) return;
+    lastTint = night;
+    const tone = night < 0.5 ? "light" : "dark";
+    if (banner.dataset.skyTone !== tone) banner.dataset.skyTone = tone;
+    banner.style.setProperty("--dusk", night.toFixed(4));
+  }
+
+  function draw(seconds) {
+    advance(seconds);
+    // A manual nightfall begins with unlit lanterns, not a half-lit first frame.
+    const lanternAge = Math.min(phase - lanternStart, time - lastLaunch);
+    const wave = lanternAge > 0 && lanternAge < 1.3 ? lanternAge / 1.3 : 0;
+    const flightAge = (phase + 1.45) % period;
+    const frame = { time, phase, night, lanternAge, flightAge, wave, view };
+    painting.draw(frame);
+    effects.draw(frame);
+    shadeVerse();
+  }
+
+  function makeCanvas(className) {
+    const canvas = document.createElement("canvas");
+    canvas.className = className;
+    canvas.setAttribute("aria-hidden", "true");
+    return canvas;
+  }
+
+  let painting;
+  let effects;
+  let view;
+  let pending;
+  let suspended = false;
+  let inView = false;
   let lastFrame = null;
-  let requestId = 0;
-  let inView = true;
-  let paused = reducedMotion.matches;
-  const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+  let frameId = 0;
+  const light = makeCanvas("sky-light");
 
-  // Cache soft lights and mist once. No full-frame filters or pixel reads in the loop.
-  function texture(w, h, paint) {
-    const tile = document.createElement("canvas");
-    tile.width = w;
-    tile.height = h;
-    paint(tile.getContext("2d"));
-    return tile;
+  function visible() {
+    return !suspended && !document.hidden && !staticMode && inView;
   }
 
-  function glow(color, rays = false, core = "#fff") {
-    return texture(128, 128, (brush) => {
-      const gradient = brush.createRadialGradient(64, 64, 0, 64, 64, 64);
-      gradient.addColorStop(0, core);
-      gradient.addColorStop(0.09, color + "ef");
-      gradient.addColorStop(0.28, color + "69");
-      gradient.addColorStop(0.58, color + "26");
-      gradient.addColorStop(1, color + "00");
-      brush.fillStyle = gradient;
-      brush.fillRect(0, 0, 128, 128);
-      if (!rays) return;
-      brush.translate(64, 64);
-      brush.fillStyle = "#fff";
-      for (let arm = 0; arm < 4; arm++) {
-        brush.beginPath();
-        brush.moveTo(-3, 0);
-        brush.quadraticCurveTo(-0.7, -6, 0, -63);
-        brush.quadraticCurveTo(0.7, -6, 3, 0);
-        brush.fill();
-        brush.rotate(tau / 4);
-      }
-    });
-  }
-
-  function mistTexture() {
-    // Successively smaller curls form the wisps along the edges of each cloud.
-    return texture(384, 112, (brush) => {
-      for (let octave = 0; octave < 4; octave++) {
-        const radius = 42 / (2 ** octave);
-        const veil = brush.createRadialGradient(0, 0, 0, 0, 0, radius);
-        veil.addColorStop(0, "rgb(233 239 255 / 36%)");
-        veil.addColorStop(1, "rgb(207 222 245 / 0%)");
-        brush.fillStyle = veil;
-        for (let i = 0; i < 52 * 2 ** octave; i++) {
-          const x = random(-1, 1);
-          const y = 55 + Math.sin(6 * x) * 9 + random(-17, 17) * (1 - x * x);
-          brush.setTransform(1, 0, 0, 1, 192 + x * 148, y);
-          brush.globalAlpha = 1 - x * x;
-          brush.fillRect(-radius, -radius, radius * 2, radius * 2);
-        }
-      }
-    });
-  }
-
-  function resetMeteors() {
-    trails = [];
-    nextMeteor = elapsed + 1.1;
-  }
-
-  let light;
-  function prepareScene() {
-    const css = getComputedStyle(root);
-    const portrait = css.getPropertyValue("--sky-aspect").trim() === "portrait";
-    const [artWidth, artHeight] = portrait ? [1152, 2048] : [2048, 1152];
-    artwork = portrait ? landmarks.portrait : landmarks.landscape;
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    scale = Math.max(width / artWidth, height / artHeight);
-    left = (width - artWidth * scale) * parseFloat(css.getPropertyValue("--sky-x")) / 100;
-    top = (height - artHeight * scale) * parseFloat(css.getPropertyValue("--sky-y")) / 100;
-    // Clip the sky once per crop, so stars and meteor trails pass behind the eaves.
-    skyClip = new Path2D();
-    skyClip.moveTo(left, top);
-    for (const [x, y] of artwork.skyline) skyClip.lineTo(left + x * scale, top + y * scale);
-    skyClip.lineTo(left + artWidth * scale, top);
-    skyClip.closePath();
-    const compact = width < 760 || matchMedia("(pointer: coarse)").matches;
-    frameInterval = 1000 / (compact ? 20 : 30);
-    const resolution = Math.min(devicePixelRatio, compact ? 1.25 : 1.5, Math.sqrt(2400000 / (width * height)));
-    canvas.width = Math.round(width * resolution);
-    canvas.height = Math.round(height * resolution);
-    ctx.setTransform(resolution, 0, 0, resolution, 0, 0);
-    const starCount = Math.min(150, Math.round(width * height / 8000));
-    stars = Array.from({ length: starCount }, () => ({
-      x: random(0, width), y: random(0, height * 0.49),
-      radius: random(0.55, 1.65), phase: random(0, tau), speed: random(1, 3.2),
-    }));
-    embers = Array.from({ length: compact ? 22 : 50 }, () => ({
-      x: random(0, width), y: random(0, height), depth: random(0.3, 1),
-      phase: random(0, tau), speed: random(7, 19),
-    }));
-    resetMeteors();
-    light ??= {
-      star: glow("#b5dcff", true), glint: glow("#ffe5a3", true),
-      candle: glow("#ff9228", false, "#ffc364"),
-      gold: glow("#ffad47"), pearl: glow("#c6e4ff"), fog: mistTexture(),
-    };
-  }
-
-  function shine(sprite, x, y, radius, opacity, radiusY = radius) {
-    if (opacity <= 0 || x < -radius || y < -radius || x > width + radius || y > height + radius) return;
-    ctx.globalAlpha = Math.min(opacity, 1);
-    ctx.drawImage(sprite, x - radius, y - radiusY, radius * 2, radiusY * 2);
-  }
-
-  function drawGlints() {
-    const anchors = night ? artwork.stars : artwork.dawn;
-    anchors.forEach(([x, y, size], index) => {
-      const strength = (0.5 + 0.5 * Math.cos(elapsed * (1 + index % 4 * 0.24) + index * 3.8)) ** 3;
-      const radius = size * scale * (0.54 + 0.56 * strength);
-      shine(night ? light.star : light.glint, x * scale + left, y * scale + top, radius, 0.85 * strength);
-    });
-  }
-
-  function drawPalaceLights() {
-    artwork.windows.forEach(([x, y, size], index) => {
-      const phase = index * 2.4;
-      const warmth = 0.25 + 0.12 * Math.sin(elapsed * 1.7 + phase) + 0.05 * Math.sin(elapsed * 3.1 + index);
-      shine(light.candle, x * scale + left, y * scale + top, size * scale, warmth, size * scale * 0.56);
-    });
-    artwork.lanterns.forEach(([x, y], index) => {
-      const beat = Math.sin(2.7 * elapsed + index) + 0.5 * Math.sin(4.8 * elapsed + 5 * index);
-      shine(light.gold, x * scale + left, y * scale + top, 40 * scale, 0.25 + 0.09 * beat);
-    });
-  }
-
-  function illuminate() {
-    ctx.globalCompositeOperation = "lighter";
-    if (!night) return drawGlints();
-    ctx.save();
-    ctx.clip(skyClip);
-    drawGlints();
-    for (const star of stars) {
-      const flare = (0.5 + 0.5 * Math.sin(elapsed * star.speed + star.phase)) ** 5;
-      if (flare > 0.03) shine(light.star, star.x, star.y, star.radius * (3 + flare * 5), flare * 0.92);
-    }
-    drawMeteors();
-    ctx.restore();
-    drawPalaceLights();
-  }
-
-  function castMeteor(x, y) {
-    const length = Math.min(470, width * 0.42);
-    const angle = random(0.45, 0.75);
-    trails.push({ x, y, angle, length, born: elapsed, life: random(1.1, 1.45) });
-    if (trails.length > 4) trails.shift();
-  }
-
-  function drawMeteors() {
-    if (elapsed > nextMeteor) {
-      castMeteor(width * random(0.16, 0.62), height * random(0.28, 0.43));
-      nextMeteor = elapsed + random(6, 12);
-    }
-    trails = trails.filter((trail) => elapsed - trail.born < trail.life);
-    for (const { x, y, angle, length, born, life } of trails) {
-      const t = (elapsed - born) / life;
-      const power = Math.sin(Math.PI * t);
-      const tail = length * 0.65 * power;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(-angle);
-      ctx.translate(length * (1 - t), 0);
-      const streak = ctx.createLinearGradient(0, 0, Math.max(1, tail), 0);
-      streak.addColorStop(0, "#ffffff");
-      streak.addColorStop(0.16, "#bce6ffcf");
-      streak.addColorStop(0.52, "#74b9ff70");
-      streak.addColorStop(1, "#93c9ff00");
-      ctx.fillStyle = streak;
-      ctx.globalAlpha = power;
-      ctx.beginPath();
-      ctx.moveTo(0, -1.25);
-      ctx.lineTo(tail, 0);
-      ctx.lineTo(0, 1.25);
-      ctx.fill();
-      ctx.drawImage(light.pearl, -19, -19, 38, 38);
-      ctx.drawImage(light.star, -9, -9, 18, 18);
-      for (let i = 1; i <= 10; i++) {
-        ctx.globalAlpha = power * (1 - i / 11);
-        ctx.drawImage(light.pearl, i * tail * 0.07, Math.sin(i * 43) * i * t - 2, 5, 5);
-      }
-      ctx.restore();
-    }
-  }
-
-  function drawMist() {
-    ctx.globalCompositeOperation = "source-over";
-    artwork.mist.forEach(([level, size, speed], index) => {
-      const span = size * scale;
-      const cycle = span * 1.42;
-      const depth = 0.5 + 0.4 * index;
-      const offset = elapsed * speed * scale + index * cycle * 0.34 + pointer.x * depth;
-      const altitude = top + level * scale + pointer.y * depth;
-      for (let x = offset % cycle - cycle; x < width; x += cycle) {
-        const swell = Math.sin(x / cycle * 2.8 + elapsed * 0.33 + index);
-        const h = span * (0.28 + 0.07 * swell);
-        ctx.globalAlpha = (night ? 0.14 : 0.36) + index * 0.055;
-        ctx.drawImage(light.fog, x, altitude + swell * h * 0.24 - h / 2, span, h);
-      }
-    });
-  }
-
-  function drawWater() {
-    ctx.fillStyle = night ? "#c2e3ff" : "#fff3d6";
-    for (const [x, y, drop] of artwork.falls) {
-      const start = top + scale * y;
-      if (start > height) continue;
-      for (let line = 0; line < 8; line++) {
-        // Strands accelerate beyond the lip and dissolve into the spray.
-        const progress = (elapsed * (0.64 + line * 0.031) + line * 0.37 + x) % 1;
-        const spread = Math.sin(x + line * 5) * (6 + progress * 3);
-        ctx.globalAlpha = 0.48 * Math.sin(progress * Math.PI);
-        ctx.fillRect(left + scale * (x + spread), start + progress ** 2 * drop * scale,
-          1.45 * scale, (5 + 24 * progress) * scale);
-      }
-    }
-  }
-
-  function drawEmbers() {
-    ctx.globalCompositeOperation = "lighter";
-    for (const particle of embers) {
-      const { phase, speed, depth } = particle;
-      const progress = (particle.y / height + elapsed * speed / height) % 1;
-      const x = particle.x + 22 * Math.cos(elapsed * 0.41 + phase) + pointer.x * depth;
-      const y = height * (0.97 - progress * 0.77) + pointer.y * depth;
-      const brightness = Math.sin(progress * Math.PI) * (0.63 + 0.36 * Math.sin(elapsed * 1.7 + phase));
-      shine(night ? light.candle : light.gold, x, y, 9 * depth, brightness * 0.68);
-      if (!night) shine(light.glint, x, y, 3 * depth, brightness);
-    }
-  }
-
-  function paint(delta) {
-    // Keep the fog, particles and their clock alive across theme changes.
-    const isNight = (document.body.dataset.skyTone || root.dataset.theme) !== "light";
-    if (night !== isNight) {
-      night = isNight;
-      resetMeteors();
-    }
-    elapsed += delta;
-    const ease = 1 - Math.exp(-3.2 * delta);
-    pointer.x += (pointer.targetX - pointer.x) * ease;
-    pointer.y += (pointer.targetY - pointer.y) * ease;
-    ctx.clearRect(0, 0, width, height);
-    illuminate();
-    drawWater();
-    drawMist();
-    drawEmbers();
+  function running() {
+    return visible() && !!view && !!document.body.dataset.palace;
   }
 
   function tick(now) {
-    const delta = now - (lastFrame ?? now);
-    if (lastFrame === null || delta >= frameInterval - 1) {
-      paint(Math.min(delta, 120) / 1000);
+    frameId = 0;
+    if (!running()) return;
+    const highRate = painting.accelerated && (!view.phone || shift);
+    const interval = 1000 / (highRate ? 60 : 30);
+    const elapsed = lastFrame === null ? 0 : now - lastFrame;
+    if (lastFrame === null || elapsed >= interval - 1.5) {
+      draw(Math.min(elapsed / 1000, 0.12));
       lastFrame = now;
     }
-    requestId = requestAnimationFrame(tick);
+    frameId = requestAnimationFrame(tick);
   }
 
-  function syncPlayback() {
-    cancelAnimationFrame(requestId);
+  function stop() {
+    cancelAnimationFrame(frameId);
+    frameId = 0;
     lastFrame = null;
-    if (!paused && !document.hidden && (inView || viewer.open)) {
-      requestId = requestAnimationFrame(tick);
+  }
+
+  function showPoster() {
+    stop();
+    delete document.body.dataset.palace;
+    delete banner.dataset.skyTone;
+    banner.style.removeProperty("--dusk");
+    lastTint = undefined;
+  }
+
+  function mountPainting() {
+    const canvas = makeCanvas("sky-painting");
+    document.body.prepend(canvas, light);
+    painting = window.createSkyPainting(canvas);
+    painting.canvas.addEventListener("webglcontextlost", event => {
+      event.preventDefault();
+      suspended = true;
+      pending = null;
+      view = null;
+      showPoster();
+    });
+    painting.canvas.addEventListener("webglcontextrestored", () => {
+      painting = window.createSkyPainting(canvas);
+      suspended = false;
+      sync();
+    });
+  }
+
+  function sizing(form, style) {
+    const phone = form === "portrait";
+    const [w, h] = phone ? [1152, 2048] : [2048, 1152];
+    const { width, height } = light.getBoundingClientRect();
+    const scale = Math.max(width / w, height / h);
+    const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(maxPixels / (width * height)));
+    const vw = width / scale;
+    const vh = height / scale;
+    const x = (vw - w) * parseFloat(style.getPropertyValue("--sky-x")) / 100;
+    const y = (vh - h) * parseFloat(style.getPropertyValue("--sky-y")) / 100;
+    return { width, height, w, h, x, y, vw, vh, scale, dpr, phone, form, art: landmarks[form] };
+  }
+
+  function layout(form, style) {
+    const next = sizing(form, style);
+    if (!next.width || !next.height) return false;
+    if (view?.form === form && view.width === next.width && view.height === next.height &&
+        view.dpr === next.dpr && view.x === next.x && view.y === next.y) return true;
+    view = next;
+    for (const canvas of [painting.canvas, light]) {
+      canvas.width = Math.round(view.width * view.dpr);
+      canvas.height = Math.round(view.height * view.dpr);
     }
+    painting.layout(view);
+    effects.layout(view);
+    return true;
   }
 
-  function setLabel(button, text) {
-    button.setAttribute("aria-label", text);
-    button.title = text;
+  async function loadImage(source) {
+    const image = new Image();
+    image.decoding = "async";
+    image.src = new URL(source, base).href;
+    await image.decode();
+    return image;
   }
 
-  function refresh() {
-    motionButton.toggleAttribute("data-paused", paused);
-    setLabel(motionButton, paused ? "播放动效" : "暂停动效");
-    if (paused) {
-      canvas.width = canvas.height = 1;
-    } else {
-      prepareScene();
-    }
-    syncPlayback();
-  }
-
-  function readPreference() {
+  async function prepare(form, style) {
+    const request = { form };
+    pending = request;
+    showPoster();
     try {
-      paused = reducedMotion.matches || localStorage.getItem(pauseKey) === "1";
-    } catch {
-      paused = reducedMotion.matches;
-    }
-    refresh();
-  }
-
-  motionButton.addEventListener("click", () => {
-    paused = !paused;
-    try {
-      if (paused) localStorage.setItem(pauseKey, "1");
-      else localStorage.removeItem(pauseKey);
-    } catch {
-      // The current page still works in a storage-restricted browser.
-    }
-    refresh();
-  });
-
-  // Reparent the light layer so the animation keeps its phase in the native dialog.
-  viewButton.addEventListener("click", () => {
-    if (viewer.open) {
-      viewer.close();
+      if (!painting) mountPainting();
+      // Reuse the exact URLs (including version strings) already used by CSS.
+      const urls = ["--day-painting", "--night-painting"].map(property =>
+        style.getPropertyValue(property).trim().match(/^url\("(.+)"\)$/)[1]
+      );
+      if (painting.accelerated) urls.push(...masks[form].map(file => "assets/" + file));
+      const [images, bird] = await Promise.all([
+        Promise.all(urls.map(loadImage)),
+        effects ? null : loadImage("assets/sky-crane-fad92d59.webp"),
+      ]);
+      if (pending !== request) return;
+      if (!effects) effects = window.createSkyEffects(light, bird);
+      painting.install(images);
+      if (!layout(form, getComputedStyle(root))) {
+        pending = null;
+        return;
+      }
+    } catch (error) {
+      if (pending !== request) return;
+      console.warn("Using the static palace painting", error);
+      pending = null;
       return;
     }
-    viewer.append(canvas, controls);
-    setLabel(viewButton, "退出观景");
-    viewer.showModal();
-    viewButton.focus({ preventScroll: true });
-    syncPlayback();
-  });
-  viewer.addEventListener("close", () => {
-    document.body.prepend(canvas);
-    banner.append(controls);
-    setLabel(viewButton, "全屏观景");
-    viewButton.focus({ preventScroll: true });
-    syncPlayback();
-  });
-
-  function resetPointer() {
-    pointer.targetX = pointer.targetY = 0;
+    pending = null;
+    sync();
   }
-  for (const area of [banner, viewer]) {
-    area.addEventListener("pointermove", (event) => {
-      if (paused || event.pointerType !== "mouse") return;
-      pointer.targetX = (event.clientX / width - 0.5) * 48;
-      pointer.targetY = (event.clientY / height - 0.5) * 32;
-    }, { passive: true });
-    area.addEventListener("pointerleave", resetPointer);
-    area.addEventListener("click", (event) => {
-      if (paused || !night || event.target.closest("a, button, .site-banner-content")) return;
-      castMeteor(event.clientX, event.clientY + 24);
-    });
+
+  function sync() {
+    if (!visible()) {
+      stop();
+      if (staticMode) showPoster();
+      return;
+    }
+    const style = getComputedStyle(root);
+    const form = style.getPropertyValue("--sky-aspect").trim();
+    if (view?.form !== form) {
+      if (pending?.form !== form) prepare(form, style);
+      return;
+    }
+    pending = null;
+    if (!layout(form, style)) return;
+    // Allow a manual transition already using the CSS poster to finish first.
+    if (!document.body.dataset.palace && document.body.dataset.skyFrom) return;
+    draw(0);
+    document.body.dataset.palace = painting.accelerated ? "webgl" : "canvas";
+    if (!frameId) frameId = requestAnimationFrame(tick);
   }
 
   const visibility = new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
-    syncPlayback();
+    sync();
   });
   visibility.observe(banner);
-  reducedMotion.addEventListener("change", readPreference);
-  document.addEventListener("visibilitychange", syncPlayback);
-  window.addEventListener("resize", refresh);
-  controls.hidden = false;
-  viewButton.hidden = typeof viewer.showModal !== "function";
-  readPreference();
+  new MutationObserver(followTheme).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  new MutationObserver(() => {
+    if (!document.body.dataset.skyFrom && !document.body.dataset.palace) sync();
+  }).observe(document.body, { attributes: true, attributeFilter: ["data-sky-from"] });
+
+  const content = banner.querySelector(".site-banner-content");
+  const refreshText = () => effects?.measureText();
+  new ResizeObserver(refreshText).observe(content);
+  new MutationObserver(refreshText).observe(content, { childList: true, subtree: true });
+  document.fonts.ready.then(refreshText);
+  window.addEventListener("scroll", () => {
+    if (running()) refreshText();
+  }, { passive: true });
+  window.addEventListener("resize", sync);
+  document.addEventListener("visibilitychange", sync);
+  reduced.addEventListener("change", event => {
+    staticMode = event.matches;
+    sync();
+    if (staticMode) followTheme();
+  });
+  window.addEventListener("pagehide", () => { suspended = true; stop(); });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) { suspended = false; sync(); }
+  });
 })();

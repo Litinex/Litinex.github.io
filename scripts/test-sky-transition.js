@@ -47,15 +47,19 @@ async function delayedSunrise(page) {
   });
   const requested = page.waitForEvent("request", isDawn);
   const received = page.waitForEvent("requestfinished", isDawn);
+  return { requested, release, received };
+}
+
+async function switchWhileLoading(page, loading) {
   let waiting;
   try {
+    await loading.requested;
     await switchTheme(page);
-    await requested;
     waiting = await sampleFrames(page, 3);
   } finally {
-    release();
+    loading.release();
   }
-  await received;
+  await loading.received;
   return waiting;
 }
 
@@ -70,9 +74,9 @@ function checkBlend(label, frames, range, failures) {
   if (peak > 0.4 || middle < 3) failures.push(label + " must show a gradual transition in the actual painting");
 }
 
-async function checkSwitch(page, label, failures) {
+async function checkSwitch(page, label, failures, loading) {
   const night = await skyPixels(page);
-  const waiting = await delayedSunrise(page);
+  const waiting = await switchWhileLoading(page, loading);
   const sunrise = await sampleFrames(page, samplesPerSwitch);
   const day = sunrise.at(-1);
   const range = distance(day, night);
@@ -81,6 +85,7 @@ async function checkSwitch(page, label, failures) {
     failures.push(label + " must retain the night painting while daylight is loading");
   }
   checkBlend(label + " sunrise", [night, ...sunrise], range, failures);
+  await page.locator("body[data-palace]").waitFor({ state: "attached" });
 
   await switchTheme(page);
   const sunset = await sampleFrames(page, samplesPerSwitch);
@@ -115,10 +120,12 @@ async function run() {
       const start = new Date("2026-12-29T00:00:00Z");
       await page.clock.install({ time: start });
       await page.clock.pauseAt(new Date(start.getTime() + 1000));
-      await page.goto(origin);
+      // Autoplay warms both exposures as soon as the banner is visible.
+      const loading = await delayedSunrise(page);
+      await page.goto(origin, { waitUntil: "domcontentloaded" });
       await page.clock.runFor(500);
       await page.evaluate(() => Promise.all(document.body.getAnimations().map((animation) => animation.finished)));
-      await checkSwitch(page, viewport.width + "px", failures);
+      await checkSwitch(page, viewport.width + "px", failures, loading);
       await page.close();
     }
     assert.deepEqual(failures, []);

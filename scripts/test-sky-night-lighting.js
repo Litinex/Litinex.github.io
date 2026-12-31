@@ -4,8 +4,8 @@ const { browserExecutablePath, closeServer, createStaticServer, listen, requireW
 const { chromium } = requireWorkspaceDependency("playwright");
 const { PNG } = requireWorkspaceDependency("pngjs");
 
-// Original artwork coordinates, [left, top, right, bottom]. The full-screen
-// viewer at the same aspect ratio shows the whole scene without the page veil.
+// Original artwork coordinates, [left, top, right, bottom]. Use the exact
+// painting aspect ratio so the CSS background is not cropped.
 const scenes = [
   {
     viewport: { width: 1280, height: 720 },
@@ -43,17 +43,12 @@ function lighting(image, bounds, artworkWidth) {
 }
 
 async function capturePainting(page) {
-  await page.getByRole("button", { name: "全屏观景" }).click();
-  const viewer = page.getByRole("dialog", { name: "云宫观景" });
-  await viewer.evaluate(async (node) => {
+  await page.evaluate(async () => {
     const image = new Image();
-    image.src = getComputedStyle(node).backgroundImage.match(/^url\("(.+)"\)$/)[1];
+    image.src = getComputedStyle(document.body, "::before").backgroundImage.match(/^url\("(.+)"\)$/)[1];
     await image.decode();
   });
-  const frame = PNG.sync.read(await page.screenshot());
-  await page.keyboard.press("Escape");
-  await viewer.waitFor({ state: "hidden" });
-  return frame;
+  return PNG.sync.read(await page.screenshot());
 }
 
 async function checkScene(browser, origin, scene, failures) {
@@ -63,6 +58,8 @@ async function checkScene(browser, origin, scene, failures) {
     new URL(route.request().url()).origin === origin ? route.continue() : route.abort()
   );
   await page.goto(origin);
+  // Leave the theme switch operable and expose the painting under the cards.
+  await page.addStyleTag({ content: "body > *, body::after { opacity: 0 !important; }" });
   const night = await capturePainting(page);
   await page.getByRole("switch", { name: "浅色外观" }).click();
   const day = await capturePainting(page);

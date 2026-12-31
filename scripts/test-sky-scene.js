@@ -16,8 +16,9 @@ async function loadHome(page, origin) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-// Observe actual repaints on the decorative canvas, including in the modal.
+// Count actual repaints. A visible poster alone is not evidence of playback.
 function countSkyFrames() {
+  localStorage.setItem("blog-sky-paused", "1");
   window.skyFrames = 0;
   const clear = CanvasRenderingContext2D.prototype.clearRect;
   CanvasRenderingContext2D.prototype.clearRect = function (...args) {
@@ -53,7 +54,8 @@ async function checkSky(page, file) {
     image: getComputedStyle(document.body, "::before").backgroundImage,
     overflow: document.documentElement.scrollWidth - innerWidth,
     lines: document.querySelector("h1").offsetHeight / parseFloat(getComputedStyle(document.querySelector("h1")).lineHeight),
-    controls: [...document.querySelectorAll(".sky-controls button, .hero-actions a, [data-change-poem]")].map((button) => {
+    players: document.querySelectorAll(".sky-controls, .sky-viewer, [data-sky-motion], [data-sky-view]").length,
+    controls: [...document.querySelectorAll(".hero-actions a, [data-change-poem]")].map((button) => {
       const box = button.getBoundingClientRect();
       return button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
     }),
@@ -61,31 +63,16 @@ async function checkSky(page, file) {
   assert.ok(scene.image.includes(file), scene.image);
   assert.ok(scene.overflow <= 0, "No horizontal scrolling");
   assert.equal(Math.round(scene.lines), 2, "A long couplet still takes two lines");
-  assert.ok(scene.controls.every(Boolean), "The sky controls and poem actions are reachable and do not overlap");
-}
-
-async function checkViewer(page) {
-  const viewer = page.getByRole("dialog", { name: "云宫观景" });
-  await page.getByRole("button", { name: "全屏观景" }).click();
-  assert.ok(await viewer.isVisible());
-  assert.ok(await viewer.locator(".sky-light").isVisible());
-  await viewer.click({ position: { x: 240, y: 160 } });
-  await expectAnimation(page);
-  await viewer.getByRole("button", { name: "暂停动效" }).click();
-  await expectStill(page, "Pause should stop the animation in the viewer");
-  await page.keyboard.press("Escape");
-  await viewer.waitFor({ state: "hidden" });
-  await page.waitForFunction(() => document.activeElement.matches("[data-sky-view]"));
-  await page.reload();
-  await expectStill(page, "Pause is remembered across visits");
-  await page.getByRole("button", { name: "播放动效" }).click();
-  await expectAnimation(page);
+  assert.equal(scene.players, 0, "The automatic sky has no playback buttons or viewing dialog");
+  assert.equal(scene.controls.length, 3);
+  assert.ok(scene.controls.every(Boolean), "The poem and reading actions are reachable");
 }
 
 async function checkHomepage(page) {
   await checkSky(page, "sky-midnight.webp");
   await expectAnimation(page);
-  await checkViewer(page);
+  await page.reload();
+  await expectAnimation(page);
   await page.locator("[data-change-poem]").click();
   assert.notEqual(await page.locator("h1").textContent(), verse.content);
   const randomLink = await page.locator("[data-random-essay]").getAttribute("href");
@@ -98,7 +85,7 @@ async function checkHomepage(page) {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expectAnimation(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.getByRole("button", { name: "播放动效" }).waitFor();
+  await page.locator(".sky-light").waitFor({ state: "hidden" });
   await expectStill(page, "The scene follows a change to reduced motion");
 }
 
@@ -106,10 +93,12 @@ async function checkPhone(page) {
   await checkSky(page, "sky-midnight-mobile.webp");
   await expectStill(page, "Reduced motion should be respected on the first visit");
   assert.equal(await page.evaluate(() => window.skyFrames), 0);
-  await page.getByRole("button", { name: "播放动效" }).click();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await expectAnimation(page);
   await page.locator(".theme-toggle").click();
-  await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+  await page.waitForFunction(() =>
+    document.documentElement.dataset.theme === "light" && !document.body.dataset.skyFrom
+  );
   await checkSky(page, "sky-dawn-mobile.webp");
   await expectAnimation(page);
   await page.reload();
@@ -135,7 +124,7 @@ async function run() {
       await page.close();
     }
     assert.deepEqual(errors, []);
-    console.log("PASS: sky paintings, verse controls, real canvas playback, reduced motion, pause, viewer, offscreen suspension.");
+    console.log("PASS: autoplay without controls, legacy preference, verse, reading, offscreen suspension and reduced motion.");
   } finally {
     await browser?.close();
     await closeServer(server);

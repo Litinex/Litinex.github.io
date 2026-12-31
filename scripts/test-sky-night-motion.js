@@ -3,8 +3,8 @@ const { browserExecutablePath, closeServer, createStaticServer, listen, requireW
 
 const { chromium } = requireWorkspaceDependency("playwright");
 
-// CSS pixel rectangles on the original, uncropped viewer. Each roof spans
-// a path a meteor would cross when the visitor taps near the lower eave.
+// CSS pixel rectangles on an uncropped sky. Check the roof and the windows
+// during the automatic meteor, with no visitor input.
 const views = [
   {
     viewport: { width: 1280, height: 720 },
@@ -38,28 +38,19 @@ async function checkMotion(browser, origin, view, failures) {
   await page.route("**/*", (route) =>
     new URL(route.request().url()).origin === origin ? route.continue() : route.abort()
   );
-  await page.addInitScript(() => {
-    // Repeat the same star field and flight direction on each run.
-    let seed = 7453;
-    Math.random = () => {
-      seed = seed * 16807 % 2147483647;
-      return seed / 2147483647;
-    };
-  });
   const start = new Date("2026-12-31T00:00:00Z");
   await page.clock.install({ time: start });
   await page.clock.pauseAt(new Date(start.getTime() + 1000));
   await page.goto(origin);
-  await page.clock.runFor(600);
-  await page.getByRole("button", { name: "全屏观景" }).click();
-  const viewer = page.getByRole("dialog", { name: "云宫观景" });
-  const lights = viewer.locator(".sky-light");
-  const [x, y, , height] = view.roof;
+  const lights = page.locator("body[data-palace] > .sky-light");
+  await lights.waitFor({ state: "attached" });
+  await page.clock.runFor(48);
+  // The default theme starts at nightfall. Advance in frame-sized steps to
+  // avoid substituting a single long-hidden tab interval for the animation.
+  for (let i = 0; i < 74; i++) await page.clock.fastForward(100);
   const frames = [];
-  // Watch the idle sky for 1.2 s and keep sampling through the full flight.
   for (let i = 0; i < 36; i++) {
-    if (i === 12) await viewer.click({ position: { x: x + 5, y: y + height - 2 } });
-    await page.clock.runFor(100);
+    await page.clock.fastForward(100);
     frames.push(await lights.evaluate(sampleLights, view));
   }
   await page.close();

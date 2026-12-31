@@ -53,7 +53,7 @@ async function checkViewport(browser, origin, viewport, failures) {
   await page.clock.pauseAt(new Date(start.getTime() + 1000));
   await page.goto(origin);
   await page.clock.runFor(600);
-  await page.getByRole("button", { name: "暂停动效" }).evaluate((button) => button.click());
+  await page.locator("body[data-palace]").waitFor({ state: "attached" });
   await page.evaluate(() => document.fonts.ready);
   const clip = await page.getByRole("heading", { level: 1, name: /明月松间照/ }).boundingBox();
   await checkSwitch(page, clip, "light", failures);

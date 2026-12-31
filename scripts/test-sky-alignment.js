@@ -62,11 +62,13 @@ async function captureScene(page, view) {
     await image.decode();
   });
   const roof = await luminance(page, view.roof);
-  await page.getByRole("button", { name: "全屏观景" }).click();
+  // Isolate the same fixed background under the cards without a viewer UI.
+  const isolate = await page.addStyleTag({ content: `
+    body > *, body::after { visibility: hidden !important; }
+  ` });
   const terrace = await luminance(page, view.terrace);
   const sky = await luminance(page, { x: 35, y: 94, width: 190, height: 110 });
-  await page.keyboard.press("Escape");
-  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  await isolate.evaluate((style) => style.remove());
   const brightness = sky.pixels.reduce((sum, value) => sum + value, 0) / sky.pixels.length;
   return { roof, terrace, brightness };
 }
