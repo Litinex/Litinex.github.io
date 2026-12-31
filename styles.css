@@ -1662,7 +1662,23 @@ body[data-palace]::after, body[data-palace] > .sky-layer::after {
 .home-banner[data-sky-tone] {
   --sky-playback: 1s linear calc((var(--dusk) - 1) * 1s) paused both;
 }
-.home-banner[data-sky-tone] .site-banner-content { animation: sky-verse var(--sky-playback); }
+.home-banner[data-sky-tone] .site-banner-content {
+  animation: none;
+  text-shadow: 0 1px 1px var(--bg), 0 0 6px var(--bg);
+}
+/* Move the change of ink across the verse so the entire couplet never
+   passes through the same middle gray as the sky behind it. */
+@supports (background-clip: text) {
+  @media screen and (forced-colors: none) {
+    .home-banner[data-sky-tone] h1 {
+      --ink-edge: calc((var(--dusk) - .25) * 232%);
+      background-image: linear-gradient(112deg, #fff calc(var(--ink-edge) - 4%), #06152d calc(var(--ink-edge) + 4%));
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none;
+    }
+  }
+}
 .home-banner[data-sky-tone] .hero-link { animation: sky-glass var(--sky-playback); }
 .home-banner[data-sky-tone]::before, .home-banner[data-sky-tone]::after {
   content: "";
