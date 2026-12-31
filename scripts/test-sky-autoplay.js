@@ -37,34 +37,71 @@ async function sample(page) {
   return { ...state, light: sum / (data.length / 4) };
 }
 
-async function countFigures(page) {
-  return page.locator(".sky-light").evaluate((canvas) => {
-    // Look above the palace. Opaque dark feathers and lit lantern paper
-    // distinguish the two flights from transparent flares or a static photo.
-    const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height * 0.49).data;
-    let feathers = 0;
-    let amber = 0;
-    for (let index = 0; index < pixels.length; index += 4) {
-      if (pixels[index + 3] < 145) continue;
-      const red = pixels[index];
-      const green = pixels[index + 1];
-      const blue = pixels[index + 2];
-      if (red < 126 && green < 126 && blue < 126) feathers++;
-      if (red > 180 && red > green + 21 && green > blue + 36) amber++;
-    }
-    return { feathers, amber };
-  });
+// Rectangles in the visible painting at DPR 1. Count the window glow
+// independently from the lanterns in flight and the gilt edges of the roof.
+const views = [
+  {
+    viewport: { width: 1280, height: 720 },
+    windows: [840, 264, 99, 16],
+    openSky: [465, 118, 340, 227],
+    fallback: false,
+  },
+  {
+    viewport: { width: 390, height: 844 },
+    windows: [264, 516, 59, 17],
+    openSky: [32, 155, 343, 252],
+    fallback: true,
+  },
+];
+
+function countEffects(canvas, { windows, openSky }) {
+  const context = canvas.getContext("2d");
+  const glass = context.getImageData(...windows).data;
+  let windowGlow = 0;
+  for (let index = 0; index < glass.length; index += 4) {
+    const warmth = ((glass[index] - glass[index + 2]) * glass[index + 3]) / 255;
+    windowGlow = Math.max(windowGlow, warmth);
+  }
+
+  const sky = context.getImageData(...openSky).data;
+  let amberPixels = 0;
+  for (let index = 0; index < sky.length; index += 4) {
+    const red = sky[index],
+      green = sky[index + 1],
+      blue = sky[index + 2];
+    if (sky[index + 3] >= 145 && red > 180 && red > green + 50 && green > blue + 36) amberPixels++;
+  }
+  const aboveRoof = context.getImageData(0, 0, canvas.width, canvas.height * 0.49).data;
+  let feathers = 0;
+  for (let index = 0; index < aboveRoof.length; index += 4) {
+    if (
+      aboveRoof[index + 3] >= 145 &&
+      Math.max(aboveRoof[index], aboveRoof[index + 1], aboveRoof[index + 2]) < 126
+    )
+      feathers++;
+  }
+  // A few warm pixels also appear on the cranes' sunlit wings.
+  return { windowGlow, amberPixels, hasLanterns: amberPixels > 70, feathers };
 }
 
-async function checkCycle(browser, origin, viewport, fallback) {
-  const page = await browser.newPage({ viewport, reducedMotion: "no-preference", deviceScaleFactor: 1 });
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+async function capture(page, view, delay) {
+  await advance(page, delay);
+  const state = await sample(page);
+  const figures = await page.locator(".sky-light").evaluate(countEffects, view);
+  const checked = await page.getByRole("switch", { name: "浅色外观" }).getAttribute("aria-checked");
+  return { ...state, ...figures, checked };
+}
+
+async function toggle(page) {
+  await page.getByRole("switch", { name: "浅色外观" }).click();
+}
+
+async function loadScene(page, origin, fallback) {
   await page.route("**/*", (route) =>
     new URL(route.request().url()).origin === origin ? route.continue() : route.abort(),
   );
   await page.addInitScript((disableWebGL) => {
-    localStorage.setItem("blog-theme", "light");
+    if (!localStorage.getItem("blog-theme")) localStorage.setItem("blog-theme", "light");
     localStorage.setItem("blog-sky-paused", "1");
     if (!disableWebGL) return;
     const original = HTMLCanvasElement.prototype.getContext;
@@ -72,7 +109,6 @@ async function checkCycle(browser, origin, viewport, fallback) {
       return name === "webgl2" ? null : original.call(this, name, ...options);
     };
   }, fallback);
-
   const start = new Date("2026-12-31T00:00:00Z");
   await page.clock.install({ time: start });
   await page.clock.pauseAt(new Date(start.getTime() + 1000));
@@ -80,54 +116,83 @@ async function checkCycle(browser, origin, viewport, fallback) {
   await page.locator("body[data-palace]").waitFor({ state: "attached", timeout: 10000 });
   if (fallback) assert.equal(await page.locator("body").getAttribute("data-palace"), "canvas");
   await page.clock.runFor(400);
-  await advance(page, 1100);
-  const morning = await sample(page);
-  const birds = await countFigures(page);
+}
 
-  await advance(page, 11500);
-  const midnight = await sample(page);
-  const lights = await countFigures(page);
-  await advance(page, 18500);
-  const nextMorning = await sample(page);
-  const nextBirds = await countFigures(page);
-  const label = viewport.width + "px";
+function checkState(label, frame, reference, theme, failures) {
   console.log(
     label,
-    "day / night / day",
-    [morning, midnight, nextMorning].map((frame) => Math.round(frame.light)),
-    "crane pixels",
-    birds.feathers,
-    nextBirds.feathers,
+    "sky",
+    Math.round(frame.light),
+    "window",
+    frame.windowGlow.toFixed(1),
     "lantern pixels",
-    lights.amber,
+    frame.amberPixels,
+    "crane pixels",
+    frame.feathers,
   );
-  for (const frame of [morning, midnight, nextMorning]) {
-    assert.equal(frame.theme, "light");
-    assert.equal(frame.preference, "light");
-    assert.equal(frame.card, morning.card, "Reading surfaces must keep the selected theme");
-  }
-  assert.ok(
-    Math.min(morning.light, nextMorning.light) - midnight.light > 55,
-    "The sky must darken and brighten unaided",
-  );
-  assert.ok(Math.abs(morning.light - nextMorning.light) < 12, "The next cycle must return to the same exposure");
-  assert.notEqual(morning.verse, midnight.verse, "The poem must stay legible as the sky changes");
-  assert.equal(morning.verse, nextMorning.verse);
-  assert.ok(Math.min(birds.feathers, nextBirds.feathers) > 15, "Cranes should fly through both mornings");
-  assert.ok(lights.amber > 70, "Lit lanterns must rise into the sky without clicking");
-  assert.deepEqual(errors, []);
+  assert.equal(frame.theme, theme);
+  assert.equal(frame.preference, theme);
+  assert.equal(frame.checked, String(theme === "light"));
+  assert.equal(frame.card, reference.card);
+  if (frame.verse !== reference.verse || Math.abs(frame.light - reference.light) >= 12)
+    failures.push(label + " the sky or verse changed without the switch");
+  if (theme === "light" && (frame.windowGlow > 1 || frame.hasLanterns))
+    failures.push(label + " lamps lit during daylight");
+  if (theme === "dark" && frame.windowGlow < 4) failures.push(label + " windows went dark in night mode");
+}
+
+async function checkThemeControl(browser, origin, view, failures) {
+  const page = await browser.newPage({
+    viewport: view.viewport,
+    reducedMotion: "no-preference",
+    deviceScaleFactor: 1,
+  });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await loadScene(page, origin, view.fallback);
+  const label = view.viewport.width + "px";
+  // Wait beyond the old cycle, including a sample midway through it.
+  const day = await capture(page, view, 1100);
+  const idleDay = await capture(page, view, 11500);
+  const repeatDay = await capture(page, view, 18500);
+  await toggle(page);
+  const night = await capture(page, view, 3500);
+  const idleNight = await capture(page, view, 17000);
+  const repeatNight = await capture(page, view, 13000);
+  await page.reload();
+  await page.locator("body[data-palace]").waitFor({ state: "attached", timeout: 10000 });
+  await page.clock.runFor(400);
+  const restored = await capture(page, view, 2100);
+  await toggle(page);
+  const sunrise = await capture(page, view, 3900);
+  const steadyDay = await capture(page, view, 11000);
   await page.close();
+
+  for (const [name, frame] of Object.entries({ day, idleDay, repeatDay, sunrise, steadyDay }))
+    checkState(label + " " + name, frame, day, "light", failures);
+  for (const [name, frame] of Object.entries({ night, idleNight, repeatNight, restored }))
+    checkState(label + " " + name, frame, night, "dark", failures);
+  if (Math.min(day.light, sunrise.light) - night.light <= 55)
+    failures.push(label + " the switch must reach distinct day and night skies");
+  if (day.verse === night.verse) failures.push(label + " verse must match the chosen sky");
+  if (Math.min(day.feathers, repeatDay.feathers, sunrise.feathers) <= 15)
+    failures.push(label + " crane flights should continue in daylight");
+  if (!night.hasLanterns) failures.push(label + " switching to dark should launch lanterns");
+  if (idleNight.hasLanterns || repeatNight.hasLanterns || restored.hasLanterns)
+    failures.push(label + " idle time or a reload replayed the lantern launch");
+  assert.deepEqual(errors, []);
 }
 
 async function run() {
   const server = createStaticServer();
   await listen(server, 0);
   let browser;
+  const failures = [];
   try {
     const origin = "http://127.0.0.1:" + server.address().port;
     browser = await chromium.launch({ executablePath: browserExecutablePath() });
-    await checkCycle(browser, origin, { width: 1280, height: 720 }, false);
-    await checkCycle(browser, origin, { width: 390, height: 844 }, true);
+    for (const view of views) await checkThemeControl(browser, origin, view, failures);
+    assert.deepEqual(failures, []);
   } finally {
     await browser?.close();
     await closeServer(server);

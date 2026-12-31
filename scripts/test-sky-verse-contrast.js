@@ -15,14 +15,12 @@ const cases = [
     viewport: { width: 390, height: 844 },
     theme: "dark",
     verse: { author: "苏轼", content: "人生如逆旅，我亦是行人。", origin: "临江仙·送钱穆父" },
-    beforeTransition: 13800,
     sky: { x: 288, y: 380, width: 85, height: 65 },
   },
   {
     viewport: { width: 1440, height: 900 },
     theme: "light",
     verse: { author: "王勃", content: "落霞与孤鹜齐飞，秋水共长天一色。", origin: "滕王阁序" },
-    beforeTransition: 7500,
     sky: { x: 810, y: 110, width: 120, height: 120 },
   },
 ];
@@ -118,7 +116,7 @@ function verifyExposure(levels, theme) {
 }
 
 async function checkTransition(browser, origin, scenario, failures) {
-  const { viewport, theme, verse, beforeTransition } = scenario;
+  const { viewport, theme, verse } = scenario;
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: "no-preference" });
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
@@ -137,13 +135,12 @@ async function checkTransition(browser, origin, scenario, failures) {
   await page.evaluate(() => document.fonts.ready);
   const title = await locateStrokes(page, ".home-banner h1");
   const credit = await locateStrokes(page, ".hero-poem-source");
-  for (let elapsed = 0; elapsed < beforeTransition; elapsed += 100) await page.clock.fastForward(100);
-
-  // Sweep across dawn on the phone and dusk on desktop without any clicks.
+  // Measure the button-driven transition at the same real rendering cadence as the sky.
+  await page.getByRole("switch", { name: "浅色外观" }).click();
   const samples = [];
   const levels = [];
   for (let frame = 0; frame < 19; frame++) {
-    await page.clock.fastForward(100);
+    await page.clock.runFor(64);
     levels.push(await skyBrightness(page, scenario.sky));
     samples.push([await strokeContrast(page, title), await strokeContrast(page, credit)]);
   }
@@ -153,7 +150,7 @@ async function checkTransition(browser, origin, scenario, failures) {
     const values = samples.map((sample) => sample[index]);
     console.log(viewport.width, label, values.map((value) => value.toFixed(1)).join(" "));
     if (Math.min(...values) < 3)
-      failures.push(viewport.width + "px " + label + " fades into the sky during autoplay");
+      failures.push(viewport.width + "px " + label + " fades into the sky after switching themes");
   }
 }
 

@@ -105,7 +105,7 @@ window.createSkyEffects = function createSkyEffects(canvas, bird) {
     c.globalAlpha = limit(alpha);
     c.drawImage(sprite, x - r, y - ry, 2 * r, 2 * ry);
   }
-  function glimmers(context, scene, time, night) {
+  function glimmers(context, scene, { time, night, flightAge }) {
     const art = scene.art,
       lights = scene.lights;
     const after = smooth(0.42, 0.91, night);
@@ -129,7 +129,7 @@ window.createSkyEffects = function createSkyEffects(canvas, bird) {
         flare(context, lights.star, x, y, r * (1.12 + peak * 0.62), (0.12 + 0.7 * peak) * after);
       });
       {
-        const phase = (scene.phase - 19.4) / 1.76;
+        const phase = (flightAge - 8.6) / 1.76;
         if (phase >= 0 && phase < 1) {
           const x = scene.phone ? 905 - 555 * phase : 1130 - 615 * phase;
           const y = scene.phone ? 126 + 652 * phase : 12 + 373 * phase;
@@ -463,8 +463,7 @@ window.createSkyEffects = function createSkyEffects(canvas, bird) {
     brush.resetTransform();
     brush.clearRect(0, 0, canvas.width, canvas.height);
     brush.setTransform(scale, 0, 0, scale, sky.x * scale, sky.y * scale);
-    sky.phase = frame.phase;
-    glimmers(brush, sky, frame.time, frame.night);
+    glimmers(brush, sky, frame);
     stream(brush, sky, frame.time, frame.night);
     drawFlock(frame);
     drawLanterns(frame);

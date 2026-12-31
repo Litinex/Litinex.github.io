@@ -6,9 +6,7 @@
   const base = document.currentScript.src;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let staticMode = reduced.matches;
-  const period = 30;
-  const sunsetEnd = 10.8;
-  const lanternStart = 10.25;
+  const flightPeriod = 30;
   const maxPixels = 2780000;
   const masks = {
     landscape: ["sky-masks-8f48292b.webp", "sky-light-c881be7a.webp"],
@@ -67,28 +65,29 @@
     },
   };
 
-  function smooth(start, end, value) {
-    const ratio = Math.max(0, Math.min(1, (value - start) / (end - start)));
-    return ratio * ratio * (3 - 2 * ratio);
-  }
-
   function wantsNight() {
     return root.dataset.theme === "light" ? 0 : 1;
   }
 
-  // Never write the automatic exposure back to the reader's theme preference.
-  // Wind, water and flicker run on continuous time, independent of the sun.
+  // Only cranes and meteors repeat. Restoring a dark theme starts with lit
+  // windows, without replaying the lantern launch.
   let time = 0;
   let night = wantsNight();
-  let phase = night ? sunsetEnd : 0;
+  let flightAge = night ? 0 : 1.45;
   let shift = null;
-  let lastLaunch = -Infinity;
+  let lanternLaunch = null;
+
+  function settle(target) {
+    night = target;
+    shift = null;
+    flightAge = 0;
+    lanternLaunch = null;
+  }
+
   function followTheme() {
     const target = wantsNight();
     if (!running()) {
-      night = target;
-      phase = target ? sunsetEnd : 0;
-      shift = null;
+      settle(target);
       if (document.body.dataset.palace && !document.hidden) draw(0);
       return;
     }
@@ -98,22 +97,16 @@
 
   function advance(seconds) {
     time += seconds;
-    phase = (phase + seconds) % period;
-    if (!shift) {
-      const sunset = smooth(6.65, sunsetEnd, phase);
-      const sunrise = smooth(23.45, 28.35, phase);
-      night = sunset * (1 - sunrise);
-      return;
-    }
+    flightAge = (flightAge + seconds) % flightPeriod;
+    if (!shift) return;
 
     // Handle a second switch from the visible exposure, even mid-sunset.
     const ratio = Math.min(1, (time - shift.start) / 1.08);
     const progress = 1 - (1 - ratio) ** 1.5;
     night = shift.from + (shift.target - shift.from) * progress;
     if (progress === 1) {
-      phase = shift.target ? sunsetEnd : period - 1.45;
-      if (shift.target) lastLaunch = time;
-      shift = null;
+      settle(shift.target);
+      if (night) lanternLaunch = time;
     }
   }
 
@@ -130,11 +123,9 @@
 
   function draw(seconds) {
     advance(seconds);
-    // A manual nightfall begins with unlit lanterns, not a half-lit first frame.
-    const lanternAge = Math.min(phase - lanternStart, time - lastLaunch);
+    const lanternAge = lanternLaunch === null ? -1 : time - lanternLaunch;
     const wave = lanternAge > 0 && lanternAge < 1.3 ? lanternAge / 1.3 : 0;
-    const flightAge = (phase + 1.45) % period;
-    const frame = { time, phase, night, lanternAge, flightAge, wave, view };
+    const frame = { time, night, lanternAge, flightAge, wave, view };
     painting.draw(frame);
     effects.draw(frame);
     shadeVerse();
